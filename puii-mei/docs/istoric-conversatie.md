@@ -101,6 +101,17 @@ Rezumatul primei conversații de lucru (noiembrie 2026). Citește împreună cu 
   creșterii; 3) cifrele publice; 4) dashboard client; 5) navigare clară (breadcrumbs, „Înapoi” explicit);
   6) română / engleză.
 
+## Sesiunea 26–28 nov. 2026
+
+Rezumatul complet e în `docs/memorie-2026-11-27-28.md`. Pe scurt:
+- Publicate: Admin › Astăzi (#94), „De făcut azi” pentru gospodar (#95), rolurile manager local / zonal și client, plus
+  autentificarea cu nume de utilizator (#102).
+- Simularea demonstrativă e LIVE: 2 comune, 12 gospodării, 3.000 de pui, 20 de conturi cu parola `0000`.
+- Datele simulării sunt marcate ca „rădăcină temp”; la lansare se șterg cu `scripts/demo/simulare.mjs --purge`.
+- Refacerea pășunii între loturi: 14 zile.
+- Direcția de design pentru panouri: bara „glassy”.
+- Arhitectura ICA: review făcut (#101), decizia e în așteptare.
+
 ## Setări și servicii
 
 - Vercel: `DATABASE_URL` (Neon), `ADMIN_USER`, `ADMIN_PASSWORD`; de adăugat `SESSION_SECRET`, `RESEND_API_KEY`,
