@@ -57,6 +57,8 @@ export type LotStatus =
 
 /** Lot de producție – unitatea de bază a trasabilității. */
 export interface Lot {
+  /** Înregistrare din simulare („rădăcina temp”, vezi src/lib/sandbox.ts). */
+  _temp?: string;
   code: string;
   farmSlug: string;
   /** Specia crescută în lot. Lipsă = „pui” (loturile existente). */
@@ -114,6 +116,8 @@ export type PreorderStatus =
   | "anulata";
 
 export interface Preorder {
+  /** Înregistrare din simulare („rădăcina temp”, vezi src/lib/sandbox.ts). */
+  _temp?: string;
   id: string;
   number: string;
   createdAt: string;
@@ -466,6 +470,8 @@ export type UserStatus = "invitat" | "activ" | "dezactivat";
 
 /** Cont de utilizator al platformei (curierii nu au cont: primesc acces temporar pe tură). */
 export interface User {
+  /** Înregistrare din simulare („rădăcina temp”, vezi src/lib/sandbox.ts). */
+  _temp?: string;
   id: string;
   email: string;
   name: string;
