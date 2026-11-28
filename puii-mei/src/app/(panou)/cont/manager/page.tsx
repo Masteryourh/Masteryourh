@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { requireUser } from "@/server/session";
 import { communesFor, farmsInScope } from "@/server/territory";
 import { farmerDayBatch } from "@/server/farmer-day";
+import { careToday, todayRo } from "@/server/care";
+import { careCheckRepository } from "@/server/repositories/care-checks";
 import { lotRepository } from "@/server/repositories/catalog";
 import { userRepository } from "@/server/repositories/users";
 import { growthProgress, lotDay, lotStatus, statusLabels } from "@/lib/lots";
@@ -25,12 +27,20 @@ export default async function ManagerTodayPage() {
   const [communes, farms] = await Promise.all([communesFor(user), farmsInScope(user)]);
   // ICA pas 1: o singură citire pe colecție pentru tot teritoriul (înainte: ≈ 11 citiri pe gospodărie).
   const slugs = farms.map((f) => f.slug);
-  const [lots, items, people] = await Promise.all([lotRepository.byFarms(slugs, { all: true }), farmerDayBatch(slugs), userRepository.byFarm(slugs)]);
+  const [lots, items, people, care, checks] = await Promise.all([
+    lotRepository.byFarms(slugs, { all: true }),
+    farmerDayBatch(slugs),
+    userRepository.byFarm(slugs),
+    careToday(slugs),
+    careCheckRepository.forDay(slugs, todayRo()),
+  ]);
   const rows = farms.map((f) => ({
     farm: f,
     lot: lots.find((l) => l.farmSlug === f.slug && lotStatus(l) !== "livrat") ?? null,
     items: items.get(f.slug) ?? [],
     farmer: people.find((u) => u.farmSlug === f.slug && u.role === "gospodar") ?? null,
+    care: care.get(f.slug) ?? [],
+    notes: checks.filter((c) => c.farmSlug === f.slug && c.note),
   }));
   const populated = rows.filter((r) => r.lot);
   const birds = populated.reduce((s, r) => s + (r.lot?.reservedBirds ?? 0), 0);
@@ -56,7 +66,7 @@ export default async function ManagerTodayPage() {
           <ul className="mt-3 grid gap-3 lg:grid-cols-2">
             {rows
               .filter((r) => r.farm.commune === c)
-              .map(({ farm, lot, items, farmer }) => (
+              .map(({ farm, lot, items, farmer, care: farmCare, notes }) => (
                 <li key={farm.slug} data-gospodarie={farm.slug} className="rounded-2xl bg-white p-4 ring-1 ring-slate-200">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
@@ -86,6 +96,28 @@ export default async function ManagerTodayPage() {
                     </div>
                   ) : (
                     <p className="mt-3 text-sm text-slate-500">Fără lot în lucru. Poate primi un lot nou.</p>
+                  )}
+                  {farmCare.length > 0 && (
+                    <div className="mt-3 border-t border-slate-100 pt-3" data-care-farm={farm.slug}>
+                      <Label>Îngrijirea de azi</Label>
+                      {farmCare.map((c) => (
+                        <p key={c.lot.code} className="mt-1 text-sm">
+                          <span className="font-mono">{c.lot.code}</span>:{" "}
+                          <span className={cn("font-semibold tabular-nums", c.done === c.total ? "text-green-700" : "text-slate-900")}>
+                            {c.done}/{c.total} făcute
+                          </span>
+                        </p>
+                      ))}
+                      {notes.length > 0 && (
+                        <ul className="mt-1.5 space-y-1" aria-label="Observațiile gospodarului">
+                          {notes.map((n) => (
+                            <li key={n.id} data-care-note className="rounded-lg bg-amber-50 px-2.5 py-1.5 text-sm">
+                              „{n.note}” <span className="text-xs text-slate-500">· {n.lotCode}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
                   )}
                   <div className="mt-3 border-t border-slate-100 pt-3">
                     <Label>De făcut azi la gospodar · {items.length}</Label>

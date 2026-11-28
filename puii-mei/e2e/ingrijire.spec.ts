@@ -1,0 +1,106 @@
+import { expect, test, type Browser } from "@playwright/test";
+import { randomBytes, randomUUID, scryptSync } from "node:crypto";
+import pg from "pg";
+
+/**
+ * Sarcinile zilnice de îngrijire (mandat #62 7244222987): gospodarul bifează „Făcut”, observația e opțională și o vede
+ * managerul local; confirmarea e unică pe lot / zi / pas; alt gospodar nu poate confirma pe lotul altcuiva.
+ */
+const url = process.env.DATABASE_URL;
+test.describe.configure({ mode: "serial" });
+test.skip(!url, "necesită DATABASE_URL (PostgreSQL)");
+
+const S = Date.now().toString(36);
+const PW = "Parola-Ingrijire-1";
+const commune = `ComunaIngr${S}`;
+const farmA = `ingr-a-${S}`;
+const farmB = `ingr-b-${S}`;
+const lotA = `IN${S.toUpperCase()}-01`;
+let db: pg.Client;
+
+const hash = () => {
+  const salt = randomBytes(16);
+  return `scrypt$${salt.toString("base64url")}$${scryptSync(PW, salt, 64).toString("base64url")}`;
+};
+const put = (c: string, data: { id: string } & Record<string, unknown>) =>
+  db.query(`insert into documents (collection, id, data) values ($1, $2, $3)`, [c, data.id, JSON.stringify(data)]);
+
+test.beforeAll(async ({ browser }) => {
+  await (await (await browser.newContext()).newPage()).goto("/precomanda");
+  db = new pg.Client({ connectionString: url });
+  await db.connect();
+  for (const slug of [farmA, farmB]) {
+    await put("farms", { id: slug, slug, name: `Gospodăria ${slug}`, owner: "Test", village: commune, county: "Suceava", commune, since: 2026, capacityPerLot: 300, shortDescription: "", description: "", practices: [], photos: [], veterinaryRegistration: "x", active: true });
+  }
+  // Lot în creștere, ziua 3 (în adăpost).
+  const start = new Date(Date.now() - 3 * 86400_000).toISOString().slice(0, 10);
+  await put("lots", { id: lotA, code: lotA, farmSlug: farmA, breed: "test", startDate: start, growthDays: 60, totalBirds: 40, reservedBirds: 0, feed: "test", processor: "test", pens: 1, createdAt: new Date().toISOString() });
+  const user = (username: string, role: string, extra: Record<string, unknown>) =>
+    put("users", { id: randomUUID(), email: `${username}@test.ro`, username, name: username, phone: "0700 000 555", role, status: "activ", sessionVersion: 1, passwordHash: hash(), createdAt: new Date().toISOString(), ...extra });
+  await user(`gospa${S}`, "gospodar", { farmSlug: farmA });
+  await user(`gospb${S}`, "gospodar", { farmSlug: farmB });
+  await user(`mgri${S}`, "manager-local", { communes: [commune] });
+});
+test.afterAll(async () => db?.end());
+
+async function login(browser: Browser, username: string) {
+  const page = await (await browser.newContext()).newPage();
+  await page.goto("/cont/autentificare");
+  await page.fill("input[name=email]", username);
+  await page.fill("input[name=password]", PW);
+  await page.click("button[type=submit]");
+  await page.waitForURL((u) => !u.pathname.startsWith("/cont/autentificare"));
+  return page;
+}
+
+test("gospodarul vede pașii zilei și bifează „Făcut”, cu observație opțională", async ({ browser }) => {
+  const page = await login(browser, `gospa${S}`);
+  await page.goto("/cont/gospodar");
+  const lot = page.locator(`[data-care-lot="${lotA}"]`);
+  await expect(lot).toBeVisible();
+  await expect(lot.locator("[data-care-task]")).toHaveCount(4);
+  await expect(lot.locator("[data-care-progress]")).toHaveAttribute("data-care-progress", "0/4");
+
+  // Fără observație.
+  await lot.locator('[data-care-task="hrana-dimineata"] button[type=submit]').click();
+  await expect(lot.locator('[data-care-task="hrana-dimineata"]')).toHaveAttribute("data-done", "1");
+
+  // Cu observație.
+  const stare = lot.locator('[data-care-task="stare"]');
+  await stare.getByText("Am ceva de spus").click();
+  await stare.locator("textarea[name=note]").fill(`Doi pui mai slabi ${S}`);
+  await stare.locator("button[type=submit]").click();
+  await expect(stare).toHaveAttribute("data-done", "1");
+  await expect(stare).toContainText(`Doi pui mai slabi ${S}`);
+  await expect(lot.locator("[data-care-progress]")).toHaveAttribute("data-care-progress", "2/4");
+
+  const rows = await db.query(`select data from documents where collection = 'care-checks' and data->>'lotCode' = $1`, [lotA]);
+  expect(rows.rows.length).toBe(2);
+});
+
+test("managerul local vede progresul și observația", async ({ browser }) => {
+  const page = await login(browser, `mgri${S}`);
+  await page.goto("/cont/manager");
+  const card = page.locator(`[data-care-farm="${farmA}"]`);
+  await expect(card).toContainText("2/4 făcute");
+  await expect(card.locator("[data-care-note]")).toContainText(`Doi pui mai slabi ${S}`);
+});
+
+test("alt gospodar nu poate confirma pe lotul altcuiva", async ({ browser }) => {
+  // Gospodarul B trimite formularul cu lotul lui A (ca un atacator care schimbă câmpul ascuns).
+  const page = await login(browser, `gospb${S}`);
+  await page.goto("/cont/gospodar");
+  const before = (await db.query(`select count(*)::int as n from documents where collection = 'care-checks' and data->>'lotCode' = $1`, [lotA])).rows[0].n;
+  // B nu are loturi, deci nu are niciun formular: îl construim din formularul lui A, trimis din sesiunea lui B.
+  const a = await login(browser, `gospa${S}`);
+  await a.goto("/cont/gospodar");
+  const form = a.locator(`[data-care-lot="${lotA}"] [data-care-task="hrana-seara"] form`);
+  await expect(form).toBeVisible();
+  const cookiesB = await page.context().cookies();
+  await a.context().clearCookies();
+  await a.context().addCookies(cookiesB);
+  await form.locator("button[type=submit]").click();
+  await expect(a.locator(`[data-care-lot="${lotA}"] [data-care-task="hrana-seara"] [role=alert]`)).toContainText("Neautorizat");
+  const after = (await db.query(`select count(*)::int as n from documents where collection = 'care-checks' and data->>'lotCode' = $1`, [lotA])).rows[0].n;
+  expect(after).toBe(before);
+});

@@ -36,6 +36,8 @@ import { documentRepository } from "@/server/repositories/documents";
 import { mfaEnabled } from "@/server/mfa";
 import { farmerDayItems } from "@/server/farmer-day";
 import { TodayQueue } from "@/components/panel/TodayQueue";
+import { CareToday } from "@/components/panel/CareToday";
+import { careToday } from "@/server/care";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Contul gospodarului", robots: { index: false, follow: false } };
@@ -121,6 +123,8 @@ export default async function FarmerDashboard({ searchParams }: PageProps<"/cont
     .sort((a, b) => a.date.localeCompare(b.date))[0];
   // „De făcut azi”: ce cere o acțiune a gospodarului acum, cu legătura spre locul în care se face.
   const today = await farmerDayItems(farm.slug, { q: user.role === "admin" ? `?gospodarie=${farm.slug}` : "" });
+  // Îngrijirea de azi: pașii programului lotului, fiecare cu „Făcut” (observația e opțională).
+  const care = (await careToday([farm.slug])).get(farm.slug) ?? [];
 
   const mapLots = activeLots.filter((l) => !l.approval || l.approval.status !== "respins").slice(0, FARM_SPOTS.length);
 
@@ -174,6 +178,7 @@ export default async function FarmerDashboard({ searchParams }: PageProps<"/cont
           </div>
         )}
 
+        <CareToday lots={care} journalHref={`/cont/gospodar/jurnal${user.role === "admin" ? `?gospodarie=${farm.slug}` : ""}`} readOnly={user.role === "admin"} />
         <TodayQueue title="De făcut azi" items={today} empty="Totul e la zi." emptyHint="Nicio alertă, nicio livrare azi, jurnalul e completat." />
 
         <div className="grid gap-4 xl:grid-cols-[1.55fr_1fr]">
