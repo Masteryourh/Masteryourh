@@ -14,7 +14,7 @@ export const INDEXED_FIELDS = {
   documents: ["farmSlug", "fileId", "investmentId"],
   expenses: ["farmSlug"],
   investments: ["investorId", "farmSlug"],
-  "growth-log": ["lotCode", "farmSlug"],
+  "growth-log": ["lotCode", "farmSlug", "date"],
   outbox: ["status"],
   "care-checks": ["date"],
 } as const satisfies Record<string, readonly string[]>;

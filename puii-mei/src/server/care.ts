@@ -19,19 +19,26 @@ export const careTasksFor = (lot: Lot, day: number) => careProgram(day, { growth
  * Îngrijirea de azi pentru gospodăriile date: loturile aprobate în creștere, pașii zilei și ce s-a confirmat.
  * Număr constant de citiri, oricâte gospodării (loturi, confirmările zilei, jurnalul).
  */
-export async function careToday(farmSlugs: string[], now: Date = new Date()): Promise<Map<string, CareLotToday[]>> {
+export async function careToday(
+  farmSlugs: string[],
+  { now = new Date(), lots: known }: { now?: Date; lots?: Lot[] } = {},
+): Promise<Map<string, CareLotToday[]>> {
   const result = new Map<string, CareLotToday[]>(farmSlugs.map((s) => [s, []]));
   if (!farmSlugs.length) return result;
   const date = todayRo(now);
-  const lots = (await lotRepository.byFarms(farmSlugs, { all: true })).filter((l) => isApproved(l) && lotStatus(l, now) === "in-crestere");
+  const farms = new Set(farmSlugs);
+  // `lots`: loturile deja citite de apelant (pagina managerului), ca să nu se recitească.
+  const all = known ?? (await lotRepository.byFarms(farmSlugs, { all: true }));
+  const lots = all.filter((l) => farms.has(l.farmSlug) && isApproved(l) && lotStatus(l, now) === "in-crestere");
   if (!lots.length) return result;
-  const [checks, journal] = await Promise.all([careCheckRepository.forDay(farmSlugs, date), growthLogRepository.byFarm(farmSlugs)]);
+  // Doar ziua de azi, prin indexuri pe zi (nu istoricul jurnalului).
+  const [checks, journal] = await Promise.all([careCheckRepository.forDay(farmSlugs, date), growthLogRepository.onDay(date)]);
   for (const lot of lots) {
     const day = Math.max(0, lotDay(lot, now));
     const status = careStatus(
       careTasksFor(lot, day),
       checks.filter((c) => c.lotCode === lot.code),
-      journal.filter((e) => e.lotCode === lot.code && e.date === date),
+      journal.filter((e) => e.lotCode === lot.code),
     );
     result.get(lot.farmSlug)?.push({ lot, day, ...status });
   }
