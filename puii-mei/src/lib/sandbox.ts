@@ -24,3 +24,9 @@ export function tempMarkFor(user: (TempMarked & { demo?: boolean }) | null | und
   if (!user?.demo) return undefined;
   return user._temp || fallback;
 }
+
+/** Înregistrările din aceeași lume cu utilizatorul: contul din simulare vede doar simularea, contul real doar datele reale. */
+export function sameWorld<T extends object>(user: object, items: T[]): T[] {
+  const temp = isTemp(user as TempMarked);
+  return items.filter((x) => isTemp(x as TempMarked) === temp);
+}

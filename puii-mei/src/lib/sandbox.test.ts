@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { isTemp, lotsForPreorder, tempMarkFor } from "./sandbox.ts";
+import { isTemp, lotsForPreorder, sameWorld, tempMarkFor } from "./sandbox.ts";
 
 const real = { code: "VA-2026-01" };
 const demo = { code: "VA-2026-02", _temp: "simulare-2026-11" };
@@ -25,4 +25,10 @@ test("isTemp ignoră valorile goale", () => {
   assert.equal(isTemp({ _temp: "" }), false);
   assert.equal(isTemp({ _temp: null }), false);
   assert.equal(isTemp(undefined), false);
+});
+
+test("managerul din simulare vede doar gospodăriile simulării, cel real doar pe cele reale", () => {
+  const farms = [{ slug: "reala" }, { slug: "demo", _temp: "simulare-2026-11" }];
+  assert.deepEqual(sameWorld({ _temp: "simulare-2026-11" }, farms).map((f) => f.slug), ["demo"]);
+  assert.deepEqual(sameWorld({}, farms).map((f) => f.slug), ["reala"]);
 });

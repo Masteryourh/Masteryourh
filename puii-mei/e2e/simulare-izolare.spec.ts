@@ -95,3 +95,28 @@ test("precomanda din contul demonstrativ intră doar în simulare și poartă _t
   expect(r.temp).toBe(TEMP);
   expect(r.lot).toBe(demo);
 });
+
+test("managerul demo nu vede gospodăria reală din aceeași comună", async ({ browser }) => {
+  const commune = `ComunaSim${S}`;
+  const farm = (slug: string, temp: boolean) =>
+    db.query(`insert into documents (collection, id, data) values ('farms', $1, $2)`, [
+      slug,
+      JSON.stringify({ id: slug, slug, name: `Gospodăria ${slug}`, owner: "Test", village: commune, county: "Suceava", commune, since: 2026, capacityPerLot: 300, shortDescription: "", description: "", practices: [], photos: [], veterinaryRegistration: "x", active: true, ...(temp ? { _temp: TEMP } : {}) }),
+    ]);
+  await farm(`sim-demo-${S}`, true);
+  await farm(`sim-reala-${S}`, false);
+  const username = `mgrdemo${S}`;
+  const id = randomUUID();
+  await db.query(`insert into documents (collection, id, data) values ('users', $1, $2)`, [
+    id,
+    JSON.stringify({ id, email: `${username}@demo.puiimei.ro`, username, name: username, phone: "0700 000 444", role: "manager-local", communes: [commune], status: "activ", sessionVersion: 1, passwordHash: hash(), demo: true, _temp: TEMP, createdAt: new Date().toISOString() }),
+  ]);
+  const page = await (await browser.newContext()).newPage();
+  await page.goto("/cont/autentificare");
+  await page.fill("input[name=email]", username);
+  await page.fill("input[name=password]", PW);
+  await page.click("button[type=submit]");
+  await page.waitForURL(/\/cont\/manager/);
+  await expect(page.getByText(`Gospodăria sim-demo-${S}`).first()).toBeVisible();
+  await expect(page.getByText(`Gospodăria sim-reala-${S}`)).toHaveCount(0);
+});
