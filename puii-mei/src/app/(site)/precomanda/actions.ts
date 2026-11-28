@@ -14,6 +14,8 @@ import { preorderRepository } from "@/server/repositories/preorders";
 import { notifyNewPreorder } from "@/server/notifications";
 import type { PreorderFormState } from "./form-state";
 import { auditedAction } from "@/server/audit";
+import { getCurrentUser } from "@/server/session";
+import { tempMarkFor } from "@/lib/sandbox";
 
 async function submitPreorder__impl(
   _prev: PreorderFormState,
@@ -39,8 +41,13 @@ async function submitPreorder__impl(
     return { status: "error", errors: { zoneId: "Zona de livrare aleasă nu este disponibilă." }, values: raw };
   }
 
+  // Simularea (src/lib/sandbox.ts): precomanda trimisă dintr-un cont demonstrativ intră în „rădăcina temp” și
+  // merge doar în loturile simulării; orice altă precomandă merge doar în loturi reale.
+  const temp = tempMarkFor(await getCurrentUser(), "simulare-2026-11");
+
   try {
     const preorder = await preorderRepository.create({
+      ...(temp ? { _temp: temp } : {}),
       customer: { name: data.name, phone: data.phone, email: data.email },
       birds: data.birds,
       lotCode: null,

@@ -8,6 +8,7 @@ import { lotRepository, zoneRepository } from "./repositories/catalog";
 import { deliverySettingsRepository } from "./repositories/settings";
 import { preorderRepository } from "./repositories/preorders";
 import { releaseSeats, reserveSeats } from "./seats";
+import { lotsForPreorder } from "@/lib/sandbox";
 
 /**
  * Alocarea automată a precomenzilor (docs/plan-platforma.md §1b): clientul nu alege lotul;
@@ -15,8 +16,9 @@ import { releaseSeats, reserveSeats } from "./seats";
  * clientul alege: împărțire în mai multe gospodării sau așteptare.
  */
 
-async function openLots(): Promise<Lot[]> {
-  return (await lotRepository.openForPreorder()).filter((l) => sellableBirds(l) > 0);
+/** Loturile deschise în care poate intra precomanda `p`: doar din aceeași lume (reală sau simulare, src/lib/sandbox.ts). */
+async function openLots(p: Preorder): Promise<Lot[]> {
+  return lotsForPreorder(await lotRepository.openForPreorder(), p).filter((l) => sellableBirds(l) > 0);
 }
 
 async function assign(p: Preorder, lot: Lot) {
@@ -68,9 +70,9 @@ export type AllocationResult =
 
 /** Alocă o precomandă nouă: întreagă în primul lot cu loc, altfel cere alegerea clientului. */
 export async function allocateNewPreorder(p: Preorder): Promise<AllocationResult> {
-  const fit = await assignFirstFit(p, await openLots());
+  const fit = await assignFirstFit(p, await openLots(p));
   if (fit.lot) return { kind: "alocata", lot: fit.lot };
-  const lots = await openLots();
+  const lots = await openLots(p);
   const totalFree = lots.reduce((s, l) => s + sellableBirds(l), 0);
   // Pierdută cursa pentru ultimele locuri: numărul de locuri afișat e deja depășit, deci comanda intră în așteptare
   // (primește automat locurile eliberate), nu la „alegere”.
@@ -95,7 +97,7 @@ export async function chooseWait(p: Preorder) {
  */
 export async function splitPreorder(p: Preorder) {
   if (p.lotCode || p.status === "anulata" || p.allocation?.status === "impartita") return [];
-  const lots = await openLots();
+  const lots = await openLots(p);
   const zone = await zoneRepository.byId(p.zoneId, { includeInactive: true });
   let left = p.birds;
   const plan: { lot: Lot | null; birds: number }[] = [];
@@ -162,5 +164,5 @@ export async function processWaitingPreorders() {
   const waiting = (await preorderRepository.list())
     .filter((p) => !p.lotCode && p.status !== "anulata" && p.allocation?.status === "asteapta")
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
-  for (const p of waiting) await assignFirstFit(p, await openLots());
+  for (const p of waiting) await assignFirstFit(p, await openLots(p));
 }

@@ -3,7 +3,7 @@
 Listă de sugestii și pași rămași, adunați din discuții. La expresia **„sugestii uitate”** se citește lista și se
 actualizează (se bifează ce s-a făcut, se adaugă ce apare nou).
 
-_Ultima actualizare: 22 noiembrie 2026_
+_Ultima actualizare: 28 noiembrie 2026_
 
 ## De construit (etapele următoare)
 
@@ -73,8 +73,17 @@ _Ultima actualizare: 22 noiembrie 2026_
       de jos cu cele 5 secțiuni; investitorul are aceeași navigare.
 - [ ] **Notificare zilnică pentru gospodar din „De făcut azi”** (27 nov. 2026): aceeași listă, trimisă dimineața
       (SMS / e-mail prin outbox), cu legătura spre panou – pasul spre sarcinile zilnice din planul de scalare.
-- [ ] **Instalare ca aplicație (PWA)** (27 nov. 2026): manifest + iconiță, ca panoul să se deschidă din ecranul
-      telefonului fără bara browserului.
+- [x] **Instalare ca aplicație (PWA)** (27 nov. 2026, unit în #97 pe 28 nov.): manifest + iconiță, ca panoul să se
+      deschidă din ecranul telefonului fără bara browserului.
+- [ ] **Sarcinile zilnice de îngrijire ca notificări în aplicație** (cerința fondatorului, 28 nov. 2026; înlocuiește
+      alegerea SMS / e-mail pentru #98): fiecare îngrijire din programul lotului (hrană, apă, mutarea țarcului,
+      tratamente, intervenții) apare ca pas de bifat „Făcut”; gospodarul scrie doar când are ceva de explicat, iar
+      explicația ajunge la managerul local. Necesită: programul de îngrijire pe zile 0–60, service worker + Web Push
+      peste PWA, confirmarea pașilor cu audit. Planul se propune fondatorului înainte de implementare.
+- [ ] **Neon: curățarea automată a branch-urilor** (amânat de fondator, 28 nov. 2026): secretul GitHub
+      `NEON_API_KEY` (+ `NEON_PROJECT_ID`); pașii se dau fondatorului când reluăm.
+- [ ] **Izolarea simulării** (P0, 28 nov. 2026, PR `claude/simulare-izolare`): precomenzile reale nu mai intră în
+      loturile din „rădăcina temp”; imediat: închiderea precomenzilor la loturile demonstrative deschise din Admin → Loturi.
 - [ ] **Direcție de design: bara laterală „glassy”** (27 nov. 2026, cerută de fondator – de ținut cont la toate
       modificările următoare de panou). Model: „Glassy Sidebar V5” (code.xr). Ce păstrăm din el:
       - panou flotant cu colțuri foarte rotunjite, fundal translucid (blur) peste imagine / culoare caldă;
