@@ -46,7 +46,7 @@ export const documentRepository = {
   async list(): Promise<FarmDocument[]> {
     return (await store.list<FarmDocument>(DOCS)).sort(byDateDesc);
   },
-  async byFarm(slug: string) {
+  async byFarm(slug: string | string[]) {
     return (await store.findBy<FarmDocument>(DOCS, "farmSlug", slug)).sort(byDateDesc);
   },
   async byInvestment(id: string | string[]) {

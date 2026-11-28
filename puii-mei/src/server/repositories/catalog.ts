@@ -130,6 +130,11 @@ export const lotRepository = {
     const c = normalizeLotCode(code);
     return (await scoped(scope)).find((l) => l.code === c) ?? null;
   },
+  /** Loturile mai multor gospodării, dintr-o singură citire (proiecțiile de teritoriu, ICA pas 1). */
+  async byFarms(slugs: string[], scope?: LotScope): Promise<Lot[]> {
+    const set = new Set(slugs);
+    return (await scoped(scope)).filter((l) => set.has(l.farmSlug)).sort((a, b) => b.startDate.localeCompare(a.startDate));
+  },
   async byFarm(slug: string, scope?: LotScope): Promise<Lot[]> {
     return (await scoped(scope)).filter((l) => l.farmSlug === slug).sort((a, b) => b.startDate.localeCompare(a.startDate));
   },

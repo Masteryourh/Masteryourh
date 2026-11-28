@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { requireUser } from "@/server/session";
 import { communesFor, farmsInScope } from "@/server/territory";
-import { farmerDayItems } from "@/server/farmer-day";
+import { farmerDayBatch } from "@/server/farmer-day";
 import { lotRepository } from "@/server/repositories/catalog";
 import { userRepository } from "@/server/repositories/users";
 import { growthProgress, lotDay, lotStatus, statusLabels } from "@/lib/lots";
@@ -23,13 +23,15 @@ const Label = ({ children, className }: { children: React.ReactNode; className?:
 export default async function ManagerTodayPage() {
   const user = await requireUser(["manager-local", "manager-zonal"], "/cont/manager");
   const [communes, farms] = await Promise.all([communesFor(user), farmsInScope(user)]);
-  const rows = await Promise.all(
-    farms.map(async (f) => {
-      const [lots, items, people] = await Promise.all([lotRepository.byFarm(f.slug, { all: true }), farmerDayItems(f.slug), userRepository.byFarm(f.slug)]);
-      const current = lots.find((l) => lotStatus(l) !== "livrat") ?? null;
-      return { farm: f, lot: current, items, farmer: people.find((u) => u.role === "gospodar") ?? null };
-    }),
-  );
+  // ICA pas 1: o singură citire pe colecție pentru tot teritoriul (înainte: ≈ 11 citiri pe gospodărie).
+  const slugs = farms.map((f) => f.slug);
+  const [lots, items, people] = await Promise.all([lotRepository.byFarms(slugs, { all: true }), farmerDayBatch(slugs), userRepository.byFarm(slugs)]);
+  const rows = farms.map((f) => ({
+    farm: f,
+    lot: lots.find((l) => l.farmSlug === f.slug && lotStatus(l) !== "livrat") ?? null,
+    items: items.get(f.slug) ?? [],
+    farmer: people.find((u) => u.farmSlug === f.slug && u.role === "gospodar") ?? null,
+  }));
   const populated = rows.filter((r) => r.lot);
   const birds = populated.reduce((s, r) => s + (r.lot?.reservedBirds ?? 0), 0);
   const urgent = rows.reduce((s, r) => s + r.items.filter((i) => i.severity === "urgent").length, 0);

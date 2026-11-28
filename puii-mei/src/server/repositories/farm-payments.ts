@@ -27,6 +27,14 @@ export async function auditIban(e: Omit<IbanAuditEntry, "id" | "at" | "iban"> & 
 
 /** Datele de plată ale gospodăriilor (contul activ, prețul furajului, cererea de schimbare a contului). */
 export const farmPaymentRepository = {
+  /**
+   * Gospodăriile (din `slugs`) care au datele de plată salvate, dintr-o singură citire. Doar existența, fără activarea
+   * schimbărilor de IBAN (aceea rămâne în `bySlug`, la citirea detaliilor).
+   */
+  async existing(slugs: string[]): Promise<Set<string>> {
+    const set = new Set(slugs);
+    return new Set((await store.list<{ id: string }>(COLLECTION)).map((d) => d.id).filter((id) => set.has(id)));
+  },
   /** Aplică (atomic) activarea unui cont nou confirmat al cărui termen a trecut. */
   async bySlug(slug: string): Promise<FarmPaymentDetails | null> {
     const doc = await store.get<FarmPaymentDetails>(COLLECTION, slug);

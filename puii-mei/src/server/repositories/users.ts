@@ -47,7 +47,7 @@ export const userRepository = {
     return (await store.findBy<User>(COLLECTION, "setupToken", token))[0] ?? null;
   },
   /** Conturile legate de o gospodărie (gospodari), fără citirea tuturor utilizatorilor. */
-  async byFarm(slug: string) {
+  async byFarm(slug: string | string[]) {
     return store.findBy<User>(COLLECTION, "farmSlug", slug);
   },
   async create(data: { email: string; name: string; phone: string; role: UserRole; farmSlug?: string }) {
