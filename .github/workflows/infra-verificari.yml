@@ -1,0 +1,49 @@
+# Verificări zilnice, doar citire, ale integrărilor (puii-mei/docs/INFRA-AUTORIZARI.md §5).
+# Nu modifică nimic. Un pas eșuat face jobul roșu, iar GitHub trimite e-mail proprietarului repository-ului.
+# Verificările Neon rulează doar dacă secretul NEON_API_KEY și variabila NEON_PROJECT_ID există.
+name: Verificări infrastructură
+
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verificari:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Site-ul răspunde
+        run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 20 https://www.puiimei.ro/)
+          echo "www.puiimei.ro → HTTP $code"
+          test "$code" = "200"
+
+      - name: Cheia Neon și numărul de branch-uri
+        env:
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+          PROJECT_ID: ${{ vars.NEON_PROJECT_ID }}
+        run: |
+          if [ -z "$NEON_API_KEY" ] || [ -z "$PROJECT_ID" ]; then
+            echo "::warning::NEON_API_KEY / NEON_PROJECT_ID nu sunt configurate (INFRA-AUTORIZARI.md, A1–A2)."
+            exit 0
+          fi
+          auth="Authorization: Bearer $NEON_API_KEY"
+          code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 20 -H "$auth" "https://console.neon.tech/api/v2/projects/$PROJECT_ID")
+          echo "Cheia Neon → HTTP $code"
+          test "$code" = "200" || { echo "::error::Cheia Neon nu mai e valabilă (HTTP $code). Rotește-o (A1)."; exit 1; }
+          n=$(curl -s --max-time 20 -H "$auth" "https://console.neon.tech/api/v2/projects/$PROJECT_ID/branches" | jq '.branches | length')
+          echo "Branch-uri Neon: $n (țintă ≤ 8, limita planului 10)"
+          test "$n" -le 8 || { echo "::error::$n branch-uri Neon, peste ținta de 8."; exit 1; }
+
+      - name: Vârsta cheii Neon
+        env:
+          CREATED: ${{ vars.NEON_API_KEY_CREATED }}
+        run: |
+          if [ -z "$CREATED" ]; then echo "::notice::NEON_API_KEY_CREATED nu e setată: vârsta cheii nu se verifică."; exit 0; fi
+          age=$(( ( $(date -u +%s) - $(date -u -d "$CREATED" +%s) ) / 86400 ))
+          echo "Cheia Neon are $age zile (rotație la 90)."
+          test "$age" -lt 76 || { echo "::error::Cheia Neon are $age zile: rotește-o înainte de 90 (A1)."; exit 1; }
