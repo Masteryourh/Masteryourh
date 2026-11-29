@@ -154,3 +154,19 @@ Diferențele de conținut sunt mai jos, cu propunerea de sinteză.
   - procentul se aplică doar loturilor crescute **în spațiul modernizat de acel investitor**.
 - Nicio modificare în calculul decontului până la decizie: `economic-policy` rămâne fail-closed; câmpul se va adăuga
   ca `investorShare` cu sursa „fondator 29.11, provizoriu”.
+
+
+### Gospodarul poate fi și investitor (29.11, 13:40)
+
+Decizia fondatorului: **un gospodar poate fi investitor în propria gospodărie sau în altele, tratat la fel** ca orice investitor.
+
+- **Rolul vine din apartenență, nu din cont:** „X e gospodar în A; investitor în A și B”. Librarian-ul decide pe fiecare
+  gospodărie după relația lui X cu ea. Lupele nu se adună de la o gospodărie la alta.
+- **În propria gospodărie:** vede deja tot ca gospodar. În plus primește cota de investitor pe loturile din spațiul
+  modernizat de el, calculată identic.
+- **În altă gospodărie:** doar lupa de investitor (🔍🔍 financiar pe lot, 🔍 creștere), fără clienți, fără ✏️ și fără drepturi
+  de gospodar. **Lacăt nou 🔒 7:** o apartenență nu deschide nimic într-o gospodărie unde omul nu are relația respectivă.
+- **Decontul:** cota de investitor și partea de gospodar apar pe **rânduri separate**, chiar dacă ajung la aceeași persoană.
+- **Implementare:** pasul 3 ICA (apartenențe + context) devine **necesar înainte de lansarea investițiilor**. Azi
+  contul are un singur rol. Teste negative: investitor în B → nicio acțiune de gospodar în B; gospodar în A + investitor
+  în B → în B doar lupa de investitor.
