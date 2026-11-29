@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { MODULES, PAGES, type ModuleId } from "@/lib/ica/vama/pages";
 import { CATEGORIES, COMPATIBLE, socketById, type Operation } from "@/lib/ica/vama/sockets";
@@ -74,7 +75,7 @@ export function VamaBoard() {
         <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
           <button type="button" className="m-chip" disabled={!dirty} onClick={() => setDraft({})}>Revino la as-built</button>
           <button type="button" className="m-chip opacity-50" disabled title="Publicarea versionată a configurației cere aprobarea fondatorului (pasul următor)">Publică versiunea</button>
-          <a href="/master/vama" className="m-chip">Matricea celor 150 de pagini</a>
+          <Link href="/master/vama" className="m-chip">Matricea celor 150 de pagini</Link>
           <span className="m-muted text-xs">Ciorna nu se salvează și nu schimbă accesul nimănui. Operațiile incompatibile cu tipul prizei sunt blocate.</span>
         </div>
       </section>
