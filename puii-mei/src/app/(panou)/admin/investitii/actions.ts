@@ -1,5 +1,6 @@
 "use server";
 
+import { todayRo } from "@/lib/today-ro";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import type { DocumentCategory, InvestmentStatus } from "@/lib/domain";
@@ -68,7 +69,7 @@ async function updateInvestmentAction__impl(formData: FormData) {
     patch.status = status;
     patch.events = [
       ...inv.events,
-      { at: new Date().toISOString(), date: new Date().toISOString().slice(0, 10), title: `Status: ${investmentStatusLabels[status]}`, text: "", by: `${admin.name} (admin)` },
+      { at: new Date().toISOString(), date: todayRo(), title: `Status: ${investmentStatusLabels[status]}`, text: "", by: `${admin.name} (admin)` },
     ];
     await notifyInvestor(inv.investorId, `Investiția „${inv.title}”: ${investmentStatusLabels[status]}`, `Statusul investiției „${inv.title}” este acum: ${investmentStatusLabels[status]}.`);
   }
@@ -139,7 +140,7 @@ async function setRepaymentRateAction__impl(formData: FormData) {
   if (perBird !== undefined && !(perBird > 0 && perBird <= 500)) redirect(`/admin/investitii/${inv.id}?eroare=${encodeURIComponent("Suma pe pui trebuie să fie între 0 și 500 lei.")}#rambursare`);
   await investmentRepository.update(inv.id, {
     repayment: { perBird, payments: inv.repayment?.payments ?? [] },
-    events: [...inv.events, { at: new Date().toISOString(), date: new Date().toISOString().slice(0, 10), title: "Rata de rambursare", text: perBird ? `${perBird} lei / pui livrat` : "De stabilit", by: `${admin.name} (admin)` }],
+    events: [...inv.events, { at: new Date().toISOString(), date: todayRo(), title: "Rata de rambursare", text: perBird ? `${perBird} lei / pui livrat` : "De stabilit", by: `${admin.name} (admin)` }],
   });
   refresh();
   redirect(`/admin/investitii/${inv.id}?salvat=1#rambursare`);

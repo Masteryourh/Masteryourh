@@ -1,3 +1,4 @@
+import { todayRo } from "@/lib/today-ro";
 import type { Metadata } from "next";
 import { Container } from "@/components/ui/Container";
 import { DocumentTable } from "@/components/documents/DocumentTable";
@@ -32,7 +33,7 @@ export default async function FarmDocumentsPage({ searchParams }: PageProps<"/co
   const visibleDocs = docs.filter((d) => !d.investmentId);
   const totals = expenseTotals(expenses);
   const docById = new Map(docs.map((d) => [d.id, d]));
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayRo();
   const lotFilter = typeof sp.lot === "string" ? sp.lot : "";
   const shownExpenses = lotFilter ? expenses.filter((e) => (e.lotCode ?? "") === lotFilter) : expenses;
   const qs = user.role === "admin" ? `gospodarie=${farm.slug}&` : "";

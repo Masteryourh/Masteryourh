@@ -1,4 +1,5 @@
 import "server-only";
+import { todayRo } from "@/lib/today-ro";
 import { randomUUID } from "node:crypto";
 import { headers } from "next/headers";
 import type { GeoPoint, Parcel, Tour, User } from "@/lib/domain";
@@ -90,7 +91,7 @@ export async function generateLabel(preorderId: string, user: User, { regenerate
     replacedTokens: [],
     createdAt: new Date().toISOString(),
     createdBy: actorOf(user),
-    expiresOn: expires.toISOString().slice(0, 10),
+    expiresOn: todayRo(expires),
   });
 }
 

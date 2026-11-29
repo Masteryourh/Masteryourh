@@ -1,5 +1,6 @@
 "use server";
 
+import { todayRo } from "@/lib/today-ro";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireRole } from "@/server/auth";
@@ -32,7 +33,7 @@ async function declareLandAction__impl(formData: FormData) {
         farmSlug,
         category: "proprietate",
         title: `Act de proprietate / folosință – suprafață pentru creștere (${m2} m²)`,
-        date: new Date().toISOString().slice(0, 10),
+        date: todayRo(),
         fileId: file.id,
         fileName: file.name,
         mime: file.mime,

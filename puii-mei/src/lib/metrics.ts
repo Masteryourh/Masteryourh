@@ -35,7 +35,7 @@ export function companyMetrics(
   { farms, lots, preorders, expenses, investments }: { farms: { slug: string }[]; lots: Lot[]; preorders: Preorder[]; expenses: Expense[]; investments: Investment[] },
   now = new Date(),
 ): CompanyMetrics {
-  const today = now.toISOString().slice(0, 10);
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Bucharest" }).format(now); // ziua din România, nu UTC
   const live = preorders.filter((p) => p.status !== "anulata" && p.allocation?.status !== "impartita");
   const delivered = live.filter((p) => p.status === "livrata");
   const birdsDelivered = delivered.reduce((s, p) => s + p.birds, 0);

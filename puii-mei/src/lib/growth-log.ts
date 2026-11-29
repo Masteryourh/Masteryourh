@@ -40,7 +40,7 @@ export interface GrowthEntry {
 
 const DAY = 86_400_000;
 const d = (iso: string) => new Date(`${iso.slice(0, 10)}T12:00:00`).getTime();
-const today = (now: Date) => now.toISOString().slice(0, 10);
+const today = (now: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Bucharest" }).format(now); // ziua din România, nu UTC
 
 /** Ziua de viață a puilor din țarc (de la pornire). */
 export const penAgeDays = (startDate: string, now = new Date()) => Math.floor((d(today(now)) - d(startDate)) / DAY);

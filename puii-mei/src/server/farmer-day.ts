@@ -1,3 +1,4 @@
+import { todayRo } from "@/lib/today-ro";
 import "server-only";
 import { farmerToday } from "@/lib/farmer-today";
 import { growthAlerts } from "@/lib/growth-log";
@@ -11,7 +12,6 @@ import { documentRepository } from "./repositories/documents";
 import { growthLogRepository } from "./repositories/growth-log";
 
 /** Ziua de azi în calendarul din România (AAAA-LL-ZZ). */
-const todayRo = (now: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Bucharest" }).format(now);
 
 /**
  * „De făcut azi” pentru o gospodărie: o singură sursă pentru panoul gospodarului și pentru rezumatul de dimineață.

@@ -1,5 +1,6 @@
 "use server";
 
+import { todayRo } from "@/lib/today-ro";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import type { Species } from "@/lib/products";
@@ -158,7 +159,7 @@ async function startPenAction__impl(formData: FormData) {
   const lot = await lotRepository.byCode(String(formData.get("code") ?? ""), { all: true });
   if (!lot || !canManageFarm(user, lot.farmSlug)) throw new Error("Neautorizat");
   const n = Number(formData.get("pen"));
-  const date = String(formData.get("date") ?? "").trim() || new Date().toISOString().slice(0, 10);
+  const date = String(formData.get("date") ?? "").trim() || todayRo();
   const pen = penView(lot).find((p) => p.n === n);
   let error = "";
   if (!pen || n < 1 || n > lotPens(lot)) error = "Țarc inexistent.";

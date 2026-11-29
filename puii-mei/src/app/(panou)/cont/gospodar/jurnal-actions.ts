@@ -1,5 +1,6 @@
 "use server";
 
+import { todayRo } from "@/lib/today-ro";
 import { revalidatePath } from "next/cache";
 import { growthEntryLabels, type GrowthEntryType } from "@/lib/growth-log";
 import { lotPens } from "@/lib/growth";
@@ -30,7 +31,7 @@ async function addGrowthEntryAction__impl(_p: GrowthFormState, formData: FormDat
   const penRaw = num(formData.get("pen"));
   const pen = penRaw && penRaw >= 1 && penRaw <= lotPens(lot) ? Math.round(penRaw) : undefined;
   if (type === "mutare" && !pen) return { status: "error", error: "Alege țarcul mutat." };
-  const date = String(formData.get("date") ?? "").trim() || new Date().toISOString().slice(0, 10);
+  const date = String(formData.get("date") ?? "").trim() || todayRo();
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return { status: "error", error: "Data nu e validă." };
   const photo = formData.get("photo") as File | null;
   if (type === "poza" && !(photo && photo.size > 0)) return { status: "error", error: "Fă poza (puii și țarcul)." };
