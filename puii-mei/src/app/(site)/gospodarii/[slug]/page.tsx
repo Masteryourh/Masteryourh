@@ -7,6 +7,13 @@ import { Icon } from "@/components/ui/Icon";
 import { ButtonLink } from "@/components/ui/Button";
 import { LotCard } from "@/components/lots/LotCard";
 import { farmRepository, lotRepository } from "@/server/repositories/catalog";
+import { documentRepository } from "@/server/repositories/documents";
+import { preorderRepository } from "@/server/repositories/preorders";
+import { parcelRepository } from "@/server/repositories/delivery";
+import { PublicDocuments } from "@/components/documents/PublicDocuments";
+import { isPublicDocument } from "@/lib/documents";
+import { isTemp } from "@/lib/sandbox";
+import { formatNumber } from "@/lib/format";
 import { isOpenForPreorder, lotStatus } from "@/lib/lots";
 import { JsonLd, pageMetadata } from "@/lib/seo";
 
@@ -32,7 +39,14 @@ export default async function FarmPage({ params }: PageProps<"/gospodarii/[slug]
   const { slug } = await params;
   const farm = await farmRepository.bySlug(slug);
   if (!farm) notFound();
-  const lots = await lotRepository.byFarm(farm.slug);
+  const [lots, docs, parcels] = await Promise.all([lotRepository.byFarm(farm.slug), documentRepository.byFarm(farm.slug), parcelRepository.byFarm(farm.slug)]);
+  const shown = docs.filter((d) => !d.investmentId && isPublicDocument(d));
+  // Cifrele publice ale gospodăriei: comenzile reale (fără simulare, fără anulate) și puii comandați.
+  const orders = lots.length ? (await preorderRepository.byLots(lots.map((l) => l.code))).filter((p) => p.status !== "anulata" && !isTemp(p)) : [];
+  const birds = orders.reduce((s, p) => s + (p.birds ?? 0), 0);
+  // Recenziile clienților pentru gospodărie: doar nota (comentariile nu se publică fără moderare).
+  const farmRatings = parcels.flatMap((p) => (p.ratings && !isTemp(p as { _temp?: string | null }) ? [p.ratings.farm] : []));
+  const rating = farmRatings.length ? farmRatings.reduce((s, n) => s + n, 0) / farmRatings.length : null;
   const openLot = lots.filter((l) => isOpenForPreorder(l)).at(-1);
 
   return (
@@ -82,6 +96,9 @@ export default async function FarmPage({ params }: PageProps<"/gospodarii/[slug]
               <Info label="Capacitate pe lot" value={`până la ${farm.capacityPerLot} pui`} />
               <Info label="Autorizare" value={farm.veterinaryRegistration} />
               <Info label="Loturi" value={`${lots.length} (${lots.filter((l) => lotStatus(l) !== "livrat").length} active)`} />
+              <Info label="Comenzi" value={formatNumber(orders.length)} />
+              <Info label="Pui comandați" value={formatNumber(birds)} />
+              <Info label="Recenzii" value={rating === null ? "încă nu are" : `${rating.toLocaleString("ro-RO", { maximumFractionDigits: 1 })} / 5 (${farmRatings.length})`} />
             </dl>
           </aside>
         </div>
@@ -92,6 +109,10 @@ export default async function FarmPage({ params }: PageProps<"/gospodarii/[slug]
             <Photo key={ph.src} src={ph.src} alt={ph.alt} className="aspect-[4/3] rounded-3xl" sizes="(min-width: 640px) 33vw, 100vw" />
           ))}
         </div>
+
+        <h2 id="documente" className="mt-16 text-3xl font-semibold">Documente afișate</h2>
+        <p className="mt-2 max-w-2xl text-muted">Avizele și actele pe care orice comerciant le afișează, verificate de Puii mei.</p>
+        <div className="mt-6"><PublicDocuments docs={shown} /></div>
 
         <h2 className="mt-16 text-3xl font-semibold">Loturile gospodăriei</h2>
         <div className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">

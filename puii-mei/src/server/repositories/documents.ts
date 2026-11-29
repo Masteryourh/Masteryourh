@@ -56,6 +56,7 @@ export const documentRepository = {
     return (await store.findBy<FarmDocument>(DOCS, "fileId", fileId))[0] ?? null;
   },
   get: (id: string) => store.get<FarmDocument>(DOCS, id),
+  setPublicDisplay: (id: string, value: { at: string; by: string } | null) => store.update<FarmDocument>(DOCS, id, { publicDisplay: value }),
   verify: (id: string, by: string) => store.update<FarmDocument>(DOCS, id, { verifiedAt: new Date().toISOString(), verifiedBy: by }),
 };
 

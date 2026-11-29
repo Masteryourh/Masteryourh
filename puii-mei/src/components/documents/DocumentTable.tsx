@@ -1,7 +1,8 @@
 import type { FarmDocument } from "@/lib/domain";
-import { documentCategoryLabels, formatBytes } from "@/lib/documents";
+import { canDisplayPublicly, documentCategoryLabels, formatBytes, isPublicDocument } from "@/lib/documents";
 import { formatDate } from "@/lib/format";
 import { verifyDocumentAction } from "@/app/(panou)/cont/gospodar/documente-actions";
+import { setPublicDisplayAction } from "@/app/(panou)/admin/documente-actions";
 
 /**
  * Lista documentelor: tip, titlu, lot, cine și când a încărcat, amprenta SHA-256
@@ -59,6 +60,19 @@ export function DocumentTable({
                   </form>
                 ) : (
                   <span className="rounded bg-slate-100 px-2 py-0.5 text-slate-600">Neverificat</span>
+                )}
+                {isPublicDocument(d) && (
+                  <span className="mt-1 block w-fit rounded bg-amber-100 px-2 py-0.5 font-semibold text-amber-900" data-afisat-public title={`${d.publicDisplay?.by}, ${formatDate(d.publicDisplay?.at ?? "")}`}>
+                    Afișat public
+                  </span>
+                )}
+                {canVerify && !d.investmentId && (isPublicDocument(d) || canDisplayPublicly(d.category)) && (
+                  <form action={setPublicDisplayAction} className="mt-1">
+                    <input type="hidden" name="id" value={d.id} />
+                    <input type="hidden" name="afiseaza" value={isPublicDocument(d) ? "0" : "1"} />
+                    <input type="hidden" name="inapoi" value={returnTo ?? "/admin/documente"} />
+                    <button className="text-forest-700 underline">{isPublicDocument(d) ? "Retrage de pe site" : "Afișează public"}</button>
+                  </form>
                 )}
               </td>
               <td className="px-3 py-2 text-right whitespace-nowrap">
