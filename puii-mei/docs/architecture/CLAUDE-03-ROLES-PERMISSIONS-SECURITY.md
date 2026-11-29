@@ -68,7 +68,7 @@ urgență („break-glass”), cu MFA și alertă la fiecare folosire [PROPUS]; 
 |---|---|---|---|
 | `admin_platforma` | Administrator platformă | conturi, roluri, setări, configurație program; nu operează bani singur | [PROPUS] (azi rolul unic `admin` [COD]) |
 | `manager_operational` | Manager operațional | gospodării, loturi, alocări, excepții, monitorizare, ture | [PROPUS] |
-| `financiar` | Financiar | plăți, confirmări cu dovadă, registre, închidere lot, onorariu, facturi, rambursări | [PROPUS] |
+| `financiar` | Financiar | plăți, confirmări cu dovadă, registre, închidere lot, decont lei/kg, facturi, rambursări | [PROPUS] |
 | `calitate` | Control calitate și conformitate | Compliance Gate, inspecții, neconformități, blocare / deblocare lot | [PROPUS] |
 | `logistica` | Logistică | zone, aprovizionare, procesare, ture, curieri | [PROPUS] |
 | `suport_clienti` | Suport clienți | vede comenzi și trimite PIN-uri manuale; nu modifică bani | [PROPUS] |
@@ -222,14 +222,14 @@ lotul și țarcul **comenzii lui** (vedere publicată, fără date ale altor cli
 | finance.ledger.confirm | — | — | G | — | H | H | — | — | — |
 | finance.ledger.void | — | — | G·A | — | H·A | — | — | — | — |
 | finance.lot.close (calcul venituri − cheltuieli) | — | — | G | R | R(H) | R(H) | — | — | propune |
-| finance.fee.approve (onorariu 10%, ADR-001) | — | — | A·MFA¹¹ | R | accept (H) | R(H) | — | — | — |
+| finance.settlement.approve (decont lei/kg, ADR-002) | — | — | A·MFA¹¹ | R | accept (H) | R(H) | — | — | — |
 | finance.invoice.issue | — | — | G·MFA | R | R(H) | R(H) | — | — | — |
 | finance.investment.manage | G·A | — | G | R | R(H) | — | O (citire) | — | — |
 | finance.repayment.record | — | — | G | R | R(H) | — | O (citire) | — | — |
 
 ¹⁰ beneficiarul plății (gospodăria) confirmă primirea cu referința extrasului; confirmarea de către PUII MEI în numele
-gospodăriei doar dacă mandatul o permite (SC-041, BA-002 [DESCHIS]) · ¹¹ onorariul îl aprobă financiarul; gospodarul
-îl acceptă sau îl contestă; cine a confirmat registrul lotului nu poate aproba onorariul (§6).
+gospodăriei doar dacă mandatul o permite (SC-041, BA-002 [DESCHIS]) · ¹¹ decontul îl aprobă financiarul; gospodarul
+îl acceptă sau îl contestă; cine a confirmat registrul lotului nu poate aproba decontul (§6).
 
 ### 5.9 logistics
 | Permisiune | Op | Log | Sup | Gsp | Cli | Cur |
@@ -276,7 +276,7 @@ gospodăriei doar dacă mandatul o permite (SC-041, BA-002 [DESCHIS]) · ¹¹ on
 | Acordarea unui rol global | propus de un `admin_platforma`, aprobat de **alt** `admin_platforma` | [PROPUS] |
 | Confirmarea unei plăți | doar beneficiarul / mandatarul autorizat, cu referință bancară; **niciodată** clientul sau AI-ul | [CONFIRMAT] SC-017 |
 | Rambursare | propusă de operațional / gospodar, aprobată de financiar cu MFA | [PROPUS] |
-| Onorariul (ADR-001) | calculat de sistem, aprobat de financiar, acceptat sau contestat de gospodar; cine a confirmat registrul nu aprobă | [PROPUS] |
+| Decontul lei/kg (ADR-002) | calculat de sistem, aprobat de financiar, acceptat sau contestat de gospodar; cine a confirmat registrul nu aprobă | [PROPUS] |
 | Corecția efectivului / anularea în registru | autorul propune, alt rol aprobă; originalul rămâne | [PROPUS] |
 | Deblocarea lotului | calitate; pentru „critic” + al doilea aprobator | [PROPUS] SC-020 |
 | Schimbarea IBAN-ului gospodăriei | MFA + notificare pe toate canalele + întârziere 24 h | [PROPUS] |
@@ -483,7 +483,7 @@ până la decizia BA-010 (CX-02).
 3. **Client:** cu PIN-ul comenzii X, încercarea de a deschide comanda Y → redirect la login; PIN greșit de 5 ori →
    invalidat; cerere PIN peste limită → 429.
 4. **Curier:** sesiunea turei A nu poate încărca / preda colete din tura B.
-5. **Separarea atribuțiilor:** același utilizator nu poate confirma registrul și aproba onorariul aceluiași lot.
+5. **Separarea atribuțiilor:** același utilizator nu poate confirma registrul și aproba decontul aceluiași lot.
 6. **MFA:** acțiunile marcate MFA refuzate fără MFA proaspăt.
 7. **AI:** cheia unui agent nu poate apela `finance.payment.confirm` / `quality.lot_hold.release` (403), iar
    acțiunile lui de scriere devin propuneri.

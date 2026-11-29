@@ -4,6 +4,7 @@ import { todayRo } from "@/lib/today-ro";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import type { Species } from "@/lib/products";
+import type { Season } from "@/lib/economy-v2";
 import { requireRole } from "@/server/auth";
 import { canManageFarm } from "@/server/delivery";
 import { lotRepository } from "@/server/repositories/catalog";
@@ -35,7 +36,9 @@ function readLot(formData: FormData) {
   const n = (k: string) => Number(String(formData.get(k) ?? "").replace(",", "."));
   const t = (k: string) => String(formData.get(k) ?? "").trim();
   const species = t("species") as Species;
+  const season = t("season");
   return {
+    season: season === "vara" || season === "iarna" ? (season as Season) : null,
     species: SPECIES.includes(species) ? species : "pui",
     breed: t("breed") || "Pui cu creștere lentă (hibrid de exterior)",
     startDate: t("startDate"),
@@ -50,6 +53,7 @@ function readLot(formData: FormData) {
 
 function validate(d: ReturnType<typeof readLot>) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(d.startDate)) return "Alege data de început a lotului.";
+  if (!d.season) return "Alege tipul lotului: pui de vară sau pui de iarnă.";
   if (!(d.growthDays >= 30 && d.growthDays <= 200)) return "Durata creșterii trebuie să fie între 30 și 200 de zile.";
   if (!(d.totalBirds >= GROWTH.birdsPerPen && d.totalBirds <= 10000)) return `Lotul are cel puțin un țarc (${GROWTH.birdsPerPen} de pui).`;
   return "";
@@ -70,7 +74,7 @@ async function createLotAction__impl(formData: FormData) {
   const error = blocked || validate(data) || checkLotLimits(farmLots, gov, data, land);
   if (error) redirect(back(formData, `eroareLot=${encodeURIComponent(error)}`));
   const needsApproval = user.role !== "admin";
-  const lot = await lotRepository.create({ ...data, farmSlug }, `${user.name} (${user.role})`, needsApproval);
+  const lot = await lotRepository.create({ ...data, season: data.season!, farmSlug }, `${user.name} (${user.role})`, needsApproval);
   if (needsApproval) {
     await notifyAdmins(
       `Lot nou de aprobat: ${lot.code}`,
@@ -116,6 +120,7 @@ async function updateLotAction__impl(formData: FormData) {
     startDate: lot.penStarts?.length ? lot.startDate : data.startDate,
     growthDays: data.growthDays,
     breed: data.breed,
+    season: data.season!,
     feed: data.feed,
     processor: data.processor,
     notes: data.notes,

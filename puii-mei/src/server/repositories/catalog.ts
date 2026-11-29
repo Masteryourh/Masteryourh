@@ -115,7 +115,7 @@ export async function lotSeatCapacities(codes: string[]) {
   return out;
 }
 
-export type NewLot = Pick<Lot, "farmSlug" | "species" | "breed" | "startDate" | "growthDays" | "totalBirds" | "feed" | "processor" | "notes" | "pens">;
+export type NewLot = Pick<Lot, "farmSlug" | "species" | "breed" | "startDate" | "growthDays" | "totalBirds" | "feed" | "processor" | "notes" | "pens" | "season">;
 
 /** Implicit doar loturile aprobate (publice); `{ all: true }` în panouri. */
 type LotScope = { all?: boolean };
@@ -164,7 +164,7 @@ export const lotRepository = {
     await store.append(LOTS, lot);
     return lot;
   },
-  async update(code: string, patch: Partial<Pick<Lot, "totalBirds" | "startDate" | "growthDays" | "breed" | "feed" | "processor" | "notes" | "closed" | "approval" | "pens" | "penStarts">>) {
+  async update(code: string, patch: Partial<Pick<Lot, "totalBirds" | "startDate" | "growthDays" | "breed" | "season" | "feed" | "processor" | "notes" | "closed" | "approval" | "pens" | "penStarts">>) {
     return store.update<StoredLot>(LOTS, code, patch);
   },
 };

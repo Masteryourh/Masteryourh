@@ -1,6 +1,7 @@
 /**
- * Economia v2 (decizia fondatorului, 29.11.2026; #62 7260494623, specificația din #127):
- * **unitatea universală e lei/kg.** Înlocuiește PROSPECTIV formulele procentuale (ADR-001); istoricul rămâne neatins.
+ * Economia PUII MEI (decizia fondatorului, 29.11.2026; #62 7260494623, specificația din #127; ADR-002):
+ * **unitatea universală e lei/kg.** A înlocuit complet formulele procentuale de remunerare (ADR-001, retras).
+ * Prețul la client: fix pe sezon = prețul pieței la începutul sezonului + adaos (Admin › Prețuri).
  *
  * - Participanții sunt plătiți cu un tarif × kg efectiv livrate (compania 3 lei/kg, managerul local 1 leu/kg; restul
  *   rolurilor: tarife de stabilit = `null` ⇒ blochează decontul care depinde de ele, fail closed).
@@ -16,6 +17,37 @@
  */
 
 export type Season = "vara" | "iarna";
+export const seasonLabels: Record<Season, string> = { vara: "Pui de vară", iarna: "Pui de iarnă" };
+export const seasonDescriptions: Record<Season, string> = {
+  vara: "Țarc exterior, mutat zilnic pe iarbă nouă, cât permite vremea",
+  iarna: "Adăpost interior, așternut schimbat zilnic",
+};
+
+/**
+ * Sezonul unui lot: cel ales la pornire; pentru loturile vechi (fără câmp), după luna pornirii
+ * (aprilie–septembrie = vară, altfel iarnă). Lotul mixt nu e definit.
+ */
+export function seasonOf(lot: { season?: Season | null; startDate?: string | null }): Season | null {
+  if (lot.season === "vara" || lot.season === "iarna") return lot.season;
+  const m = lot.startDate ? Number(lot.startDate.slice(5, 7)) : NaN;
+  if (!Number.isFinite(m) || m < 1 || m > 12) return null;
+  return m >= 4 && m <= 9 ? "vara" : "iarna";
+}
+
+/** Decizii confirmate care rămân valabile din politica anterioară (26.11.2026). */
+export const LOT_RULES = {
+  /** Decontarea pe lot; cheltuielile eligibile: doar ale lotului (fără cele gospodărești, fără investiții). */
+  settlementUnit: "lot",
+  eligibleCosts: "doar-lot",
+  /** Fereastra de mortalitate (zile de la pornirea lotului). */
+  mortalityWindowDays: 21,
+} as const;
+
+/** Faza unei pierderi față de pornirea lotului: în fereastra de mortalitate sau după. Zilele se numără de la 0. */
+export function mortalityPhase(lotStartIso: string, eventIso: string, windowDays: number = LOT_RULES.mortalityWindowDays): "fereastra" | "dupa-fereastra" {
+  const day = Math.floor((Date.parse(eventIso.slice(0, 10)) - Date.parse(lotStartIso.slice(0, 10))) / 86_400_000);
+  return day <= windowDays ? "fereastra" : "dupa-fereastra";
+}
 export type Role = "companie" | "manager-local" | "procesare" | "logistica";
 
 /** Tarifele versionate (lei/kg livrat). `null` = de stabilit. */

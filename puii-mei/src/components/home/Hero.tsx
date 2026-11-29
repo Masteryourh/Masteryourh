@@ -8,7 +8,7 @@ const seeds = [
 ] as const;
 
 /**
- * Hero-ul „pictură vie”: scena din Bucovina (ilustrație generată cu Higgsfield),
+ * Hero-ul „pictură vie”: scena unei gospodării (ilustrație generată cu Higgsfield),
  * animată discret în cod: norii se mișcă, iarba unduiește în vânt, semințe plutesc.
  */
 export function Hero({ openLabel }: { openLabel: string }) {
@@ -47,7 +47,7 @@ export function Hero({ openLabel }: { openLabel: string }) {
           {openLabel}
         </p>
         <p className="hero-in hero-blur mt-6 font-display text-xl font-semibold tracking-[0.25em] uppercase [animation-delay:300ms] sm:text-2xl">
-          Din gospodăriile Bucovinei
+          Din gospodării partenere
         </p>
         <h1 className="mt-2 font-display text-display font-bold text-white [text-shadow:0_6px_30px_rgba(28,70,120,0.35)]">
           <span className="hero-in hero-spring block [animation-delay:450ms]">Puii mei</span>
@@ -56,7 +56,7 @@ export function Hero({ openLabel }: { openLabel: string }) {
           </span>
         </h1>
         <p className="hero-in hero-rise mt-6 max-w-xl text-lead text-white/95 [animation-delay:800ms] [text-shadow:0_2px_12px_rgba(28,58,87,0.45)]">
-          Comanzi azi. O gospodărie de la munte îi crește fără grabă. Îi primești proaspeți, la ușa ta.
+          Comanzi azi. O gospodărie parteneră îi crește fără grabă. Îi primești proaspeți, la ușa ta.
         </p>
         <div className="hero-in hero-rise mt-8 flex flex-col items-center gap-3 [animation-delay:950ms] sm:flex-row">
           <Link

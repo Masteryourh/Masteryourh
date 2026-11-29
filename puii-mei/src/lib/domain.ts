@@ -64,6 +64,11 @@ export interface Lot {
   /** Specia crescută în lot. Lipsă = „pui” (loturile existente). */
   species?: import("./products").Species;
   breed: string;
+  /**
+   * Produsul lotului (economia v2, 29.11.2026): pui de vară (țarc exterior, mutat pe iarbă nouă) sau de iarnă
+   * (interior, așternut zilnic). Evidențe și costuri separate. Lipsă (loturile vechi) = după luna pornirii (`seasonOf`).
+   */
+  season?: import("./economy-v2").Season;
   /** Data la care puii de o zi intră în gospodărie. */
   startDate: ISODate;
   /** Durata totală a creșterii, în zile. */

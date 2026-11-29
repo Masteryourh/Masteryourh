@@ -252,7 +252,7 @@ function EntryFields({ lots, today, defaultLot = "", entry }: { lots: Lot[]; tod
           {lots.map((l) => <option key={l.code} value={l.code}>{l.code}</option>)}
         </select>
       </label>
-      <label className="text-sm font-semibold">Furnizor / client<input name="supplier" required defaultValue={entry?.supplier} placeholder="Ex. Agro Bucovina SRL" className={input} /></label>
+      <label className="text-sm font-semibold">Furnizor / client<input name="supplier" required defaultValue={entry?.supplier} placeholder="Ex. Agro Exemplu SRL" className={input} /></label>
       <label className="text-sm font-semibold">Suma (lei, cu TVA)<input name="amount" required inputMode="decimal" defaultValue={entry ? String(entry.amount).replace(".", ",") : undefined} placeholder="0,00" className={input} /></label>
       <label className="text-sm font-semibold">Nr. document fiscal<input name="number" defaultValue={entry?.invoiceNumber} placeholder="Factură / bon / chitanță" className={input} /></label>
       <label className="text-sm font-semibold sm:col-span-2">Descriere<input name="description" defaultValue={entry?.description} placeholder="Ex. 500 kg furaj de creștere" className={input} /></label>

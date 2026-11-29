@@ -58,7 +58,7 @@ export default async function InvestorDashboard() {
                     ...supported.slice(0, 2).map((slug, i) => ({ ...FARM_SPOTS[i === 0 ? 2 : 1], label: farmName.get(slug) ?? slug, note: "susținută", active: i === 0 })),
                     ...(growing ? [{ ...FARM_SPOTS[0], label: growing.code, note: statusLabels[lotStatus(growing)] }] : []),
                   ]
-                : [{ ...FARM_SPOTS[2], label: "Gospodăriile Puii mei", note: "Bucovina" }]
+                : [{ ...FARM_SPOTS[2], label: "Gospodăriile Puii mei", note: "gospodării partenere" }]
             }
           />
           <div className="grid content-start gap-4">

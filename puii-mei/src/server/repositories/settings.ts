@@ -10,6 +10,8 @@ export interface PriceChange {
   by: string;
   marketPricePerKg: number;
   markupPct: number;
+  /** Sezonul pentru care se fixează prețul (ex. „Iarna 2026–2027”). */
+  season?: string;
   note?: string;
 }
 
@@ -17,6 +19,11 @@ export interface PriceSettings {
   id: string;
   marketPricePerKg: number;
   markupPct: number;
+  /**
+   * Prețul e FIX pe sezon (fondator, 29.11.2026): la începutul sezonului se ia prețul pieței de atunci și se adaugă
+   * adaosul. Piața la 25 lei ⇒ 25 + adaos; la 30 lei ⇒ 30 + adaos. Comenzile își păstrează prețul de la plasare.
+   */
+  season?: string;
   updatedAt?: string;
   updatedBy?: string;
   history: PriceChange[];
@@ -29,7 +36,7 @@ const defaults: PriceSettings = {
   history: [],
 };
 
-/** Prețul pieței și adaosul, editabile din admin. Comenzile existente își păstrează prețul de la plasare. */
+/** Prețul fix al sezonului (prețul pieței la începutul sezonului + adaos), din admin. Comenzile își păstrează prețul. */
 export const priceSettingsRepository = {
   async get(): Promise<PriceSettings & { pricePerKg: number }> {
     const s = (await store.get<PriceSettings>(COLLECTION, PRICE_ID)) ?? defaults;
@@ -37,7 +44,7 @@ export const priceSettingsRepository = {
   },
   async save(change: PriceChange) {
     const current = await store.get<PriceSettings>(COLLECTION, PRICE_ID);
-    const patch = { marketPricePerKg: change.marketPricePerKg, markupPct: change.markupPct, updatedAt: change.at, updatedBy: change.by };
+    const patch = { marketPricePerKg: change.marketPricePerKg, markupPct: change.markupPct, season: change.season, updatedAt: change.at, updatedBy: change.by };
     if (!current) return store.append<PriceSettings>(COLLECTION, { ...defaults, ...patch, history: [change] });
     return store.update<PriceSettings>(COLLECTION, PRICE_ID, { ...patch, history: [change, ...current.history].slice(0, 50) });
   },
