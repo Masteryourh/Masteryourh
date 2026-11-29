@@ -15,7 +15,7 @@ import { requireUser } from "@/server/session";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Investiție", robots: { index: false, follow: false } };
 
-/** Detaliul investiției + transparența gospodăriei susținute (loturi, cheltuieli, documente). */
+/** Detaliul investiției + transparența gospodăriei susținute (loturi, cheltuieli, câte documente sunt verificate). */
 export default async function InvestorInvestmentPage({ params }: PageProps<"/cont/investitor/[id]">) {
   const { id } = await params;
   const user = await requireUser(["investitor"], `/cont/investitor/${id}`);
@@ -98,8 +98,9 @@ export default async function InvestorInvestmentPage({ params }: PageProps<"/con
               ))}
             </ul>
           )}
-          <h3 className="mt-6 font-sans text-base font-semibold">Documentele gospodăriei</h3>
-          <div className="mt-2"><DocumentTable docs={farmDocs.filter((d) => !d.investmentId)} /></div>
+          <p className="mt-4 text-xs text-slate-500" data-documente-gospodarie="doar-cifre">
+            Documentele gospodăriei rămân ale gospodarului; aici vezi doar câte sunt verificate.
+          </p>
         </section>
       )}
     </Container>
