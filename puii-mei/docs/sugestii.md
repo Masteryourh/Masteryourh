@@ -98,6 +98,10 @@ _Ultima actualizare: 28 noiembrie 2026_
 - [ ] **Dashboard admin mai atractiv pentru verificări și teste** (27 nov. 2026, cerut de fondator): de lucrat pe
       design împreună cu bara „glassy” (vezi mai sus).
 - [ ] **Română / engleză** – amânat de utilizator (22 nov. 2026); întâi site-ul public, apoi panourile.
+- [ ] **Comentariile din recenzii pe fișa publică** (29 nov. 2026): azi se publică doar nota medie; comentariile ar
+      apărea după moderare (adminul aprobă fiecare). Propunere, fără răspuns încă.
+- [ ] **Managerii și documentele de afișat** (29 nov. 2026): managerii văd azi doar fișa publică, ca oricine; dacă
+      trebuie să vadă și alte acte ale gospodăriilor lor, de decis.
 
 ## De configurat (Vercel / servicii)
 

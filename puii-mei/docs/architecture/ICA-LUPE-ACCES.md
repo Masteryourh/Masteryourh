@@ -208,3 +208,7 @@ Decizia fondatorului: **un gospodar poate fi investitor în propria gospodărie 
   folosește.”* Documentul aparține omului căruia îi e destinat: gospodarul vede actele gospodăriei lui, investitorul
   doar actele investițiilor lui (nu și documentele gospodăriei susținute, acolo doar cifre). Implementat în **#121**
   (`documentVisibleTo`).
+- **Corecția fondatorului (29.11, 14:39):** clienții și publicul văd **documentele de afișat**, ca la orice comerciant
+  (avize, acte DSV), pe fișa publică a gospodăriei și în panoul clientului, pentru gospodăria unde are comandă. Fișa
+  publică arată și numărul de comenzi, puii comandați și nota din recenzii. Adminul bifează ce se afișează; 🔒
+  facturile, actele contabile, contractele, actele de proprietate și actele investițiilor nu se pot afișa. Tot în #121.
