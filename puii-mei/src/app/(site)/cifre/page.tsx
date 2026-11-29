@@ -7,6 +7,7 @@ import { formatDate, formatLei, formatNumber } from "@/lib/format";
 import { pricing } from "@/lib/pricing";
 import { farmRepository } from "@/server/repositories/catalog";
 import { publicMetrics } from "@/server/metrics-read-model";
+import { freshnessLabel } from "@/lib/ica/freshness";
 
 // Pagina: cel mult 5 minute în cache; cifrele: instantaneu de cel mult 5 minute (read-model) ⇒ cel mult 10 minute.
 export const revalidate = 300;
@@ -118,7 +119,8 @@ export default async function MetricsPage() {
         <p className="text-sm text-muted">
           Cifrele se actualizează automat (cel mult la 10 minute) și includ doar înregistrările confirmate cu documentul fiscal atașat;
           ciornele și înregistrările anulate nu intră. Greutatea și furajul sunt estimate după modelul de creștere ({formatNumber(pricing.avgWeightKg)} kg / pui
-          curățat, ≈ {formatNumber(pricing.feedKgPerBird)} kg furaj / pui). În perioada pilot, o parte din date sunt demonstrative. Calculat: {formatDate(computedAt)}.
+          curățat, ≈ {formatNumber(pricing.feedKgPerBird)} kg furaj / pui). În perioada pilot, o parte din date sunt demonstrative.{" "}
+          <span data-prospetime={computedAt}>Calculat: {formatDate(computedAt)}, {freshnessLabel(computedAt)}.</span>
         </p>
       </Container>
     </>
