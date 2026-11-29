@@ -1,6 +1,6 @@
 import "server-only";
 import { store } from "./db/store";
-import { lotSeatCapacity } from "./repositories/catalog";
+import { lotSeatCapacities, lotSeatCapacity } from "./repositories/catalog";
 import { emptyLedger, reconcile, release, reserve, seatViolation, setCapacity, type PreorderSnapshot, type SeatLedger } from "./seats-core";
 
 /**
@@ -80,14 +80,28 @@ export async function seatViolations() {
     store.aggregate("preorders", { sum: [], groupBy: "lotCode", exclude: { field: "status", values: ["anulata"] } }),
   ]);
   const byCode = new Map(ledgers.map((l) => [l.id, l]));
-  const codes = new Set([...byCode.keys(), ...perLot.flatMap((g) => (g.key ? [g.key] : []))]);
+  const codes = [...new Set([...byCode.keys(), ...perLot.flatMap((g) => (g.key ? [g.key] : []))])];
   const now = new Date();
+  // Aceleași imagini ca `lotSnapshot`, dar citite o singură dată pentru toate loturile (înainte: 2–3 citiri pe lot).
+  const [caps, onLots] = await Promise.all([lotSeatCapacities(codes), codes.length ? store.findBy<SnapshotRow>("preorders", "lotCode", codes) : []]);
+  // Comenzile din registru care nu mai sunt pe lotul lor (mutate sau fără lot): din citirea de mai sus dacă sunt pe alt
+  // lot, altfel după id (rare: anulate / fără lot).
+  const byId = new Map(onLots.map((p) => [p.id, p]));
+  const missing = [...new Set(ledgers.flatMap((l) => Object.keys(l.allocations ?? {})).filter((id) => !byId.has(id)))];
+  for (const p of await Promise.all(missing.map((id) => store.get<SnapshotRow>("preorders", id)))) if (p) byId.set(p.id, p);
   const out = [];
   for (const code of codes) {
-    const cap = await lotSeatCapacity(code);
+    const cap = caps.get(code);
     if (!cap) continue;
-    const snap = await lotSnapshot(code, byCode.get(code) ?? null);
-    const v = seatViolation(reconcile({ ...(byCode.get(code) ?? emptyLedger(code, cap.capacity, now)), capacity: cap.capacity }, snap, now));
+    const ledger = byCode.get(code) ?? null;
+    // Exact ca `lotSnapshot(code)`: comenzile cu lotul scris + cele din registru care nu sunt printre ele.
+    const onLot = onLots.filter((p) => p.lotCode === code);
+    const here = new Set(onLot.map((p) => p.id));
+    const snap: PreorderSnapshot = [
+      ...onLot,
+      ...Object.keys(ledger?.allocations ?? {}).filter((id) => !here.has(id)).flatMap((id) => (byId.has(id) ? [byId.get(id)!] : [])),
+    ];
+    const v = seatViolation(reconcile({ ...(ledger ?? emptyLedger(code, cap.capacity, now)), capacity: cap.capacity }, snap, now));
     if (v) out.push(v);
   }
   return out;

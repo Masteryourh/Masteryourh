@@ -45,8 +45,13 @@ export const farmPaymentRepository = {
     });
     return store.get<FarmPaymentDetails>(COLLECTION, slug);
   },
+  /**
+   * Toate datele de plată, dintr-o singură citire. Doar cele cu o schimbare de IBAN confirmată și ajunsă la termen trec
+   * prin `bySlug` (activarea + auditul); înainte, fiecare gospodărie era recitită separat.
+   */
   async list(): Promise<FarmPaymentDetails[]> {
-    return Promise.all((await store.list<FarmPaymentDetails>(COLLECTION)).map(async (d) => (await this.bySlug(d.id)) ?? d));
+    const due = (d: FarmPaymentDetails) => d.ibanChange?.status === "confirmat" && Date.now() >= Date.parse(d.ibanChange.activatesAfter);
+    return Promise.all((await store.list<FarmPaymentDetails>(COLLECTION)).map(async (d) => (due(d) ? ((await this.bySlug(d.id)) ?? d) : d)));
   },
 };
 
