@@ -33,8 +33,8 @@ test.beforeAll(async ({ request }) => {
   const now = new Date().toISOString();
   const put = (collection: string, id: string, data: object) => db.query(`insert into documents (collection, id, data) values ($1, $2, $3)`, [collection, id, JSON.stringify({ id, ...data })]);
   try {
-    await put("lots", LOT, { code: LOT, farmSlug: FARM, season: "iarna", breed: "test", startDate: "2026-11-01", growthDays: 70, totalBirds: 40, reservedBirds: 2, feed: "f", processor: "p", createdAt: now });
-    await put("preorders", randomUUID(), { number: NUMBER, lotCode: LOT, status: "livrata", birds: 2, createdAt: now, estimate: { birds: 2, avgWeightKg: 4.8, pricePerKg: 30, estimatedKg: 9.6, productValue: 288, deliveryFee: 0, total: 288 } });
+    await put("lots", LOT, { code: LOT, farmSlug: FARM, season: "iarna", breed: "test", startDate: "2026-11-01", growthDays: 70, totalBirds: 40, reservedBirds: 2, feed: "f", processor: "p", closed: true, createdAt: now });
+    await put("preorders", randomUUID(), { number: NUMBER, lotCode: LOT, status: "confirmata", birds: 2, createdAt: now, customer: { name: "Client decont", phone: "0700 000 333", email: "" }, zoneId: "suceava", address: "x", notes: "", marketingConsent: false, trackingToken: randomUUID(), estimate: { birds: 2, avgWeightKg: 4.8, pricePerKg: 30, estimatedKg: 9.6, productValue: 288, deliveryFee: 0, total: 288 } });
     parcelId = randomUUID();
     await put("parcels", parcelId, {
       preorderNumber: NUMBER, farmSlug: FARM, lotCode: LOT, birds: 2, version: 1, clientToken: randomUUID(), courierToken: randomUUID(), replacedTokens: [],
