@@ -69,3 +69,29 @@
   - validare: priza are sursă, e compatibilă cu widgetul și cu operațiunea, iar o priză ne-publică nu ajunge pe domeniul public;
   - anulare / refacere; ciorna se salvează în browser;
   - „Publică după validare” rămâne inactiv până la aprobarea fondatorului.
+
+## Design unitar pe toate paginile (30.11.2026, cerere fondator 00:31)
+
+- **Toate cele 150 de pagini din registru** au același design:
+  - antet cu cod, titlu, DATE DEMO și stare;
+  - indicatori;
+  - un widget pentru fiecare mufă: tabel cu file, fișă, documente, acțiuni, cronologie, grafic;
+  - sub fiecare widget, priza VAMA folosită.
+  Datele demo sunt deterministe (`src/lib/master/demo-data.ts`).
+- **Documentele demo** sunt actele fictive din `docs/demo-acte` (marcate DEMO), copiate în `public/master/acte`. Se deschid
+  din paginile ale căror prize sunt potrivite (financiar, investiții, calitate, logistică, documente etc.).
+- **Comutatorul PC / Telefon** din antetul MASTER e salvat în browser:
+  - pe PC, modulele mobile au layout de PC (file sus, două coloane);
+  - pe Telefon, orice pagină intră într-o ramă de telefon, iar modulele mobile au bară de navigare jos.
+- **Machetele de referință** (`public/master/machete`, inclusiv 20–22 din #135) se văd cu butonul „Machetă”, pe
+  fiecare modul și pagină (de ex. Q02/Q03 → controale, A07 → financiar). Sunt ilustrative.
+- **Audit General** (`/master/audit`, macheta 22) e acces transversal, doar citire:
+  - filtre și categorii;
+  - detalii înainte / după, cu datele personale redactate;
+  - flux corelat;
+  - export inactiv.
+  Datele sunt demo; în producție sursa este `public.audit_events`.
+- **Panourile reale** (admin, gospodar, manager, investitor, client):
+  - tema întunecată a panourilor folosește paleta MASTER (navy, sticlă, accent cian);
+  - panourile pornesc implicit în această temă, iar alegerea salvată a utilizatorului (soare / lună) se respectă;
+  - site-ul public nu se schimbă.

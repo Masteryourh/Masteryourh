@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import { DeviceFrame, DeviceProvider, DeviceSwitch } from "./device";
+import { mocheta } from "@/lib/master/machete";
 import { MODULES, PAGES, type ModuleId } from "@/lib/ica/vama/pages";
 
 /**
@@ -35,12 +37,15 @@ export function MasterShell({ children }: { children: ReactNode }) {
   const path = usePathname();
   const seg = path.split("/").filter(Boolean); // ["master", "m02", "a05"]
   const mod = (seg[1]?.toUpperCase() as ModuleId | undefined) ?? (path === "/master" ? "M02" : undefined);
-  const special = seg[1] === "vama" ? "VAMA" : seg[1] === "builder" ? "Interface Builder" : null;
+  const special = seg[1] === "vama" ? "VAMA" : seg[1] === "builder" ? "Interface Builder" : seg[1] === "audit" ? "Audit General" : null;
   const activeModule = special ? null : mod && MODULES[mod] ? mod : null;
   const pageId = path === "/master" ? "A01" : seg[2]?.toUpperCase();
   const page = PAGES.find((p) => p.id === pageId);
+  const ref = mocheta(activeModule, special ? null : pageId, seg[1] ?? null);
+  const [showRef, setShowRef] = useState(false);
 
   return (
+    <DeviceProvider>
     <div className="master flex min-h-dvh">
       <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col overflow-y-auto border-r border-[var(--m-border)] bg-[rgb(4_16_28_/_0.85)] px-2 py-4 lg:flex" aria-label="Modulele MASTER">
         <Link href="/master" className="px-3 pb-4">
@@ -60,6 +65,9 @@ export function MasterShell({ children }: { children: ReactNode }) {
           <Link href="/master/m02/a19" aria-current={special === "VAMA" || pageId === "A19" ? "page" : undefined} className="flex items-center gap-2.5 rounded-lg px-3 py-1.5 text-[var(--m-muted)] hover:bg-white/5 hover:text-white">
             <Icon d="M6 6a2 2 0 100 4 2 2 0 000-4zm0 8a2 2 0 100 4 2 2 0 000-4zm12-8a2 2 0 100 4 2 2 0 000-4zM8 8c4 0 4 8 8 8M8 16c3 0 4-4 8-8" /> VAMA
           </Link>
+          <Link href="/master/audit" aria-current={special === "Audit General" ? "page" : undefined} className="flex items-center gap-2.5 rounded-lg px-3 py-1.5 text-[var(--m-muted)] hover:bg-white/5 hover:text-white">
+            <Icon d="M12 3l8 3v6c0 5-8 9-8 9s-8-4-8-9V6zM9 12l2 2 4-4" /> Audit General
+          </Link>
           <Link href="/master/builder" aria-current={special === "Interface Builder" ? "page" : undefined} className="flex items-center gap-2.5 rounded-lg px-3 py-1.5 text-[var(--m-muted)] hover:bg-white/5 hover:text-white">
             <Icon d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5" /> Interface Builder
           </Link>
@@ -77,10 +85,14 @@ export function MasterShell({ children }: { children: ReactNode }) {
             <span className="truncate">{special ?? (activeModule ? MODULES[activeModule].name : "—")}</span>
             {page && !special && <><span className="m-muted">/</span><span className="truncate text-white">{page.id} {page.title}</span></>}
           </nav>
+          <div className="ml-auto flex items-center gap-2">
+            {ref && <button type="button" className="m-chip" onClick={() => setShowRef(true)} data-show-ref>Machetă</button>}
+            <DeviceSwitch />
+          </div>
           {/* Mobil: lista modulelor */}
           <select
             aria-label="Modul"
-            className="ml-auto rounded-lg border border-[var(--m-border)] bg-[var(--m-panel-strong)] px-2 py-1 text-sm lg:hidden"
+            className="w-full rounded-lg border border-[var(--m-border)] bg-[var(--m-panel-strong)] px-2 py-1 text-sm lg:hidden"
             value={activeModule ?? ""}
             onChange={(e) => (window.location.href = moduleHref(e.target.value as ModuleId))}
           >
@@ -101,8 +113,19 @@ export function MasterShell({ children }: { children: ReactNode }) {
             })}
           </nav>
         )}
-        <main className="p-3 sm:p-4">{children}</main>
+        <main className="p-3 sm:p-4"><DeviceFrame>{children}</DeviceFrame></main>
       </div>
+      {showRef && ref && (
+        <div className="fixed inset-0 z-50 flex flex-col bg-black/85 p-3" role="dialog" aria-modal="true" aria-label="Macheta de referință" data-ref-dialog>
+          <div className="mb-2 flex items-center gap-2 text-sm text-white">
+            <span>Macheta de referință (ilustrativă, nu date reale)</span>
+            <button type="button" className="m-chip ml-auto" onClick={() => setShowRef(false)} autoFocus>Închide</button>
+          </div>
+          {/* eslint-disable-next-line @next/next/no-img-element -- imagine statică de referință, la dimensiunea originală */}
+          <img src={ref} alt="Macheta de referință a paginii" className="mx-auto max-h-full max-w-full overflow-auto object-contain" />
+        </div>
+      )}
     </div>
+    </DeviceProvider>
   );
 }

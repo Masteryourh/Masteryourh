@@ -217,20 +217,21 @@
 /* accent auriu. În afara straturilor Tailwind, ca să le suprascrie.    */
 /* ------------------------------------------------------------------ */
 [data-theme="dark"] .panou {
-  --pd-bg: #0b140e;
-  --pd-glass: rgba(255, 255, 255, 0.055);
-  --pd-glass-2: rgba(255, 255, 255, 0.085);
-  --pd-line: rgba(255, 255, 255, 0.1);
-  --pd-text: #eef2ea;
-  --pd-muted: #a3b2a4;
-  --pd-gold: #e6c068;
-  --pd-green: #8fc27a;
-  background: radial-gradient(1200px 600px at 70% -10%, #1d3323 0%, transparent 60%), var(--pd-bg) !important;
+  /* Tema MASTER „dark blue glass” (ADR-003), aceeași pentru toate panourile și consola MASTER. */
+  --pd-bg: #04101c;
+  --pd-glass: rgba(10, 34, 56, 0.72);
+  --pd-glass-2: rgba(34, 211, 238, 0.1);
+  --pd-line: rgba(56, 189, 248, 0.22);
+  --pd-text: #e6f4ff;
+  --pd-muted: #9fb8cc;
+  --pd-gold: #22d3ee;
+  --pd-green: #5eead4;
+  background: radial-gradient(1200px 600px at 60% -10%, rgba(34, 211, 238, 0.1) 0%, transparent 60%), linear-gradient(180deg, #071a2c, var(--pd-bg)) !important;
   color: var(--pd-text) !important;
   color-scheme: dark;
 }
 [data-theme="dark"] .panou aside:not(.glass) { background: rgba(255, 255, 255, 0.03) !important; border-color: var(--pd-line) !important; backdrop-filter: blur(12px); }
-[data-theme="dark"] .panou aside:not(.glass) a[aria-current="page"] { background: var(--pd-gold) !important; color: #1b2a1d !important; }
+[data-theme="dark"] .panou aside:not(.glass) a[aria-current="page"] { background: var(--pd-gold) !important; color: #04101c !important; }
 [data-theme="dark"] .panou aside:not(.glass) a:not([aria-current="page"]) { color: var(--pd-muted) !important; }
 [data-theme="dark"] .panou aside:not(.glass) a:not([aria-current="page"]):hover { background: var(--pd-glass-2) !important; color: var(--pd-text) !important; }
 [data-theme="dark"] .panou h1, [data-theme="dark"] .panou h2, [data-theme="dark"] .panou h3 { color: var(--pd-text) !important; font-weight: 500; }
@@ -244,16 +245,16 @@
 [data-theme="dark"] .panou .text-slate-900, [data-theme="dark"] .panou .text-ink, [data-theme="dark"] .panou .text-forest-900, [data-theme="dark"] .panou .text-forest-800 { color: var(--pd-text) !important; }
 [data-theme="dark"] .panou .text-slate-700, [data-theme="dark"] .panou .text-slate-600, [data-theme="dark"] .panou .text-slate-500, [data-theme="dark"] .panou .text-slate-400, [data-theme="dark"] .panou .text-muted { color: var(--pd-muted) !important; }
 [data-theme="dark"] .panou .text-forest-700, [data-theme="dark"] .panou a.underline { color: var(--pd-green) !important; }
-[data-theme="dark"] .panou .bg-green-50, [data-theme="dark"] .panou .bg-forest-50 { background-color: rgba(143, 194, 122, 0.14) !important; color: #cfe8c3 !important; }
+[data-theme="dark"] .panou .bg-green-50, [data-theme="dark"] .panou .bg-forest-50 { background-color: rgba(34, 197, 94, 0.14) !important; color: #bbf7d0 !important; }
 [data-theme="dark"] .panou .bg-red-50 { background-color: rgba(239, 68, 68, 0.14) !important; color: #fecaca !important; }
 [data-theme="dark"] .panou .bg-amber-50 { background-color: rgba(230, 192, 104, 0.14) !important; color: #f3dfae !important; }
-[data-theme="dark"] .panou .bg-forest-700, [data-theme="dark"] .panou .bg-slate-800 { background-color: var(--pd-gold) !important; color: #1b2a1d !important; }
+[data-theme="dark"] .panou .bg-forest-700, [data-theme="dark"] .panou .bg-slate-800 { background-color: var(--pd-gold) !important; color: #04101c !important; }
 [data-theme="dark"] .panou input, [data-theme="dark"] .panou select, [data-theme="dark"] .panou textarea {
   background-color: rgba(255, 255, 255, 0.06) !important;
   color: var(--pd-text) !important;
   border-color: rgba(255, 255, 255, 0.16) !important;
 }
-[data-theme="dark"] .panou option { background: #14201a; color: var(--pd-text); }
+[data-theme="dark"] .panou option { background: #0b2438; color: var(--pd-text); }
 [data-theme="dark"] .panou details > summary { color: var(--pd-text); }
 
 /* Variabilele dashboard-ului în modul luminos (gospodar, investitor) */
@@ -277,11 +278,11 @@
   --pd-bar-to: rgba(255, 255, 255, 0.9);
 }
 .dash-glass { background: rgba(255, 255, 255, 0.88); border: 1px solid rgba(15, 23, 42, 0.08); backdrop-filter: blur(14px); border-radius: 1.25rem; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04); }
-[data-theme="dark"] .dash-glass { background: rgba(14, 24, 17, 0.62); border-color: rgba(255, 255, 255, 0.1); box-shadow: none; }
+[data-theme="dark"] .dash-glass { background: rgba(10, 34, 56, 0.72); border-color: rgba(56, 189, 248, 0.22); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 8px 30px rgba(0, 0, 0, 0.35); }
 
 /* Dashboardul clientului („Comanda mea”), pe site */
 .client-dash { background: radial-gradient(900px 420px at 80% -10%, #e7efe0 0%, transparent 60%), #f6f4ee; }
-[data-theme="dark"] .client-dash { background: radial-gradient(1200px 600px at 70% -10%, #1d3323 0%, transparent 60%), #0b140e !important; }
+[data-theme="dark"] .client-dash { background: radial-gradient(1200px 600px at 60% -10%, rgba(34, 211, 238, 0.1) 0%, transparent 60%), linear-gradient(180deg, #071a2c, #04101c) !important; }
 
 /* Eticheta coletului rămâne „pe hârtie” (alb-negru) și în modul întunecat */
 [data-theme="dark"] .label-paper { background: #fff !important; color: #000 !important; }
@@ -394,20 +395,24 @@ html:has(.panou) body {
   .panou .glass { background: #fbf7ef; -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 [data-theme="dark"] .panou .glass {
-  background: linear-gradient(180deg, rgba(24, 36, 28, 0.9), rgba(16, 25, 19, 0.9));
-  border-color: rgba(255, 255, 255, 0.1);
+  background: linear-gradient(180deg, rgba(12, 42, 68, 0.92), rgba(7, 26, 44, 0.92));
+  border-color: rgba(56, 189, 248, 0.28);
   box-shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.06);
   color: var(--pd-text);
 }
 [data-theme="dark"] .panou .glass .text-slate-900 { color: var(--pd-text) !important; }
 [data-theme="dark"] .panou .glass .text-slate-700,
 [data-theme="dark"] .panou .glass .text-slate-600,
-[data-theme="dark"] .panou .glass .text-slate-500 { color: #c3cfc4 !important; }
+[data-theme="dark"] .panou .glass .text-slate-500 { color: #b6cbdb !important; }
 [data-theme="dark"] .panou .glass-pill { background: rgba(255, 255, 255, 0.14); outline-color: rgba(255, 255, 255, 0.22); box-shadow: none; }
 [data-theme="dark"] .panou .glass-field { background: rgba(255, 255, 255, 0.07); outline-color: rgba(255, 255, 255, 0.12); }
 [data-theme="dark"] .panou .glass input { background: transparent !important; border: 0 !important; box-shadow: none !important; }
-[data-theme="dark"] .panou .glass-knob { background: #22332a; color: var(--pd-text); outline-color: rgba(255, 255, 255, 0.15); }
+[data-theme="dark"] .panou .glass-knob { background: #0c2a44; color: var(--pd-text); outline-color: rgba(255, 255, 255, 0.15); }
 [data-theme="dark"] .panou .glass a:hover, [data-theme="dark"] .panou .glass button:hover { background-color: rgba(255, 255, 255, 0.08); }
 @media (prefers-reduced-transparency: reduce) {
-  [data-theme="dark"] .panou .glass { background: #16221b; }
+  [data-theme="dark"] .panou .glass { background: #0a2238; }
 }
+
+/* Accente ale temei MASTER în panouri: cardurile cu colțuri și umbra „glass”, focus vizibil cian. */
+[data-theme="dark"] .panou .rounded-xl.bg-white, [data-theme="dark"] .panou .rounded-2xl.bg-white { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 8px 30px rgba(0, 0, 0, 0.3); backdrop-filter: blur(10px); }
+[data-theme="dark"] .panou :focus-visible { outline: 2px solid #22d3ee; outline-offset: 2px; }
