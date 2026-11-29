@@ -50,6 +50,14 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
   ]);
   const farmName = new Map(farms.map((f) => [f.slug, f.name]));
   const lotFarm = new Map(lots.map((l) => [l.code, l.farmSlug]));
+  // A1 (CLAUDE-ICA-PAS0-5.md §6, decizia fondatorului 29.11): în selectul fiecărui rând apar doar loturile deschise cu
+  // locuri libere, plus lotul actual al comenzii (înainte: toate loturile pe fiecare dintre cele 50 de rânduri).
+  const assignable = lots.filter((l) => !l.closed && sellableBirds(l) > 0);
+  const lotByCode = new Map(lots.map((l) => [l.code, l]));
+  const lotOptions = (current: string | null) => {
+    const extra = current && !assignable.some((l) => l.code === current) ? lotByCode.get(current) : undefined;
+    return extra ? [extra, ...assignable] : assignable;
+  };
   // O singură citire (înainte: una pe gospodărie); activarea IBAN-urilor ajunse la termen rămâne în `list()`.
   const farmSlugs = new Set(farms.map((f) => f.slug));
   const payments = new Map((await farmPaymentRepository.list()).filter((x) => farmSlugs.has(x.id)).map((x) => [x.id, x]));
@@ -219,7 +227,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
                     <select name="lotCode" defaultValue={p.lotCode ?? ""} className="rounded-lg border border-forest-900/15 px-2 py-1 font-mono text-xs">
                       <option value="">primul disponibil</option>
                       {/* Lista arată loturile (aprobate), nu gospodăriile: o gospodărie apare aici după ce are suprafața confirmată și un lot. */}
-                      {lots.map((l) => (
+                      {lotOptions(p.lotCode).map((l) => (
                         <option key={l.code} value={l.code}>{l.code} · {farmName.get(l.farmSlug)} · {sellableBirds(l)} locuri</option>
                       ))}
                     </select>

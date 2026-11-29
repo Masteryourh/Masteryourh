@@ -1,4 +1,6 @@
 import "server-only";
+import { todayRo } from "@/lib/today-ro";
+import type { LotDay } from "@/lib/ica/signals";
 import { careProgram, careStatus } from "@/lib/care-program";
 import { GROWTH } from "@/lib/growth";
 import { isApproved, lotDay, lotStatus } from "@/lib/lots";
@@ -8,7 +10,7 @@ import { careCheckRepository } from "./repositories/care-checks";
 import { growthLogRepository } from "./repositories/growth-log";
 
 /** Ziua de azi în calendarul din România (AAAA-LL-ZZ). */
-export const todayRo = (now: Date = new Date()) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Bucharest" }).format(now);
+export { todayRo };
 
 export type CareLotToday = { lot: Lot; day: number } & ReturnType<typeof careStatus>;
 
@@ -43,4 +45,33 @@ export async function careToday(
     result.get(lot.farmSlug)?.push({ lot, day, ...status });
   }
   return result;
+}
+
+/**
+ * AI-1: istoricul ultimelor `days` zile încheiate (fără azi), pe lot, pentru semnalele din `src/lib/ica/signals.ts`.
+ * Doar coduri de lot, gospodării și chei de pași; fără date personale. Citiri constante: confirmările și jurnalul pe
+ * zilele cerute (indexuri pe zi), loturile primite de la apelant.
+ */
+export async function careHistory(farmSlugs: string[], { now = new Date(), days = 3, lots: known }: { now?: Date; days?: number; lots?: Lot[] } = {}): Promise<LotDay[]> {
+  if (!farmSlugs.length) return [];
+  const farms = new Set(farmSlugs);
+  const dates = Array.from({ length: days }, (_, i) => new Date(now.getTime() - (i + 1) * 86400_000));
+  const keys = dates.map((d) => todayRo(d));
+  const all = (known ?? (await lotRepository.byFarms(farmSlugs, { all: true }))).filter((l) => farms.has(l.farmSlug) && isApproved(l));
+  if (!all.length) return [];
+  const [checks, journal] = await Promise.all([careCheckRepository.forDay(farmSlugs, keys), growthLogRepository.onDay(keys)]);
+  const out: LotDay[] = [];
+  dates.forEach((d, i) => {
+    const date = keys[i];
+    for (const lot of all) {
+      if (lotStatus(lot, d) !== "in-crestere") continue;
+      const tasks = careTasksFor(lot, Math.max(0, lotDay(lot, d)));
+      const done = new Set([
+        ...checks.filter((c) => c.lotCode === lot.code && c.date === date).map((c) => c.task as string),
+        ...journal.filter((e) => e.lotCode === lot.code && e.date === date).map((e) => e.type as string),
+      ]);
+      out.push({ farmSlug: lot.farmSlug, lotCode: lot.code, date, tasks: tasks.map((t) => ({ key: t.key, title: t.title })), done: tasks.filter((t) => done.has(t.key)).map((t) => t.key) });
+    }
+  });
+  return out;
 }

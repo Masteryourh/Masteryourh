@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { requireUser } from "@/server/session";
 import { communesFor, farmsInScope } from "@/server/territory";
 import { farmerDayBatch } from "@/server/farmer-day";
-import { careToday, todayRo } from "@/server/care";
+import { careHistory, careToday, todayRo } from "@/server/care";
+import { territorySignals } from "@/lib/ica/signals";
+import Link from "next/link";
 import { careCheckRepository } from "@/server/repositories/care-checks";
 import { lotRepository } from "@/server/repositories/catalog";
 import { lotStatus } from "@/lib/lots";
@@ -30,7 +32,15 @@ export default async function ManagerTodayPage() {
   const slugs = farms.map((f) => f.slug);
   // ICA Mobile Remote: ecranul de start nu citește oamenii (nume, telefon); îi arată detaliul, la cerere.
   const lots = await lotRepository.byFarms(slugs, { all: true });
-  const [items, care, checks] = await Promise.all([farmerDayBatch(slugs, { lots }), careToday(slugs, { lots }), careCheckRepository.forDay(slugs, todayRo())]);
+  const [items, care, checks, history] = await Promise.all([
+    farmerDayBatch(slugs, { lots }),
+    careToday(slugs, { lots }),
+    careCheckRepository.forDay(slugs, todayRo()),
+    careHistory(slugs, { lots }),
+  ]);
+  // AI-1: semnale din zilele încheiate (doar citire, fără date personale); propuneri, decizia e a managerului.
+  const signals = territorySignals(history);
+  const farmLabel = new Map(farms.map((f) => [f.slug, f.name]));
   const rows: ManagerFarmRow[] = farms.map((f) => ({
     farm: f,
     lot: lots.find((l) => l.farmSlug === f.slug && lotStatus(l) !== "livrat") ?? null,
@@ -56,6 +66,24 @@ export default async function ManagerTodayPage() {
         <Kpi label="Comune" value={String(communes.length)} hint={communes.join(", ")} />
         <Kpi label="Urgente azi" value={String(urgent)} hint="la gospodari" accent={urgent > 0} />
       </section>
+
+      {signals.length > 0 && (
+        <section aria-labelledby="semnale" data-signals={signals.length} className="mt-6 rounded-2xl bg-amber-50 p-4 ring-1 ring-amber-200">
+          <h2 id="semnale" className="text-lg font-semibold">Semnale</h2>
+          <p className="text-xs text-slate-600">Calculate automat din zilele trecute. Sunt propuneri: tu decizi ce faci.</p>
+          <ul className="mt-2 space-y-1.5">
+            {signals.slice(0, 12).map((g) => (
+              <li key={g.id} data-signal={g.severity} className="text-sm">
+                <span className={cn("mr-1.5 inline-block h-2 w-2 rounded-full", g.severity === "urgent" ? "bg-red-500" : "bg-amber-500")} aria-hidden />
+                <Link href={`/cont/manager/gospodarii/${g.farmSlug}`} className="font-semibold underline-offset-2 hover:underline">{farmLabel.get(g.farmSlug) ?? g.farmSlug}</Link>
+                {": "}
+                {g.text}
+              </li>
+            ))}
+            {signals.length > 12 && <li className="text-xs text-slate-500">și încă {signals.length - 12}</li>}
+          </ul>
+        </section>
+      )}
 
       {communes.map((c) => (
         <section key={c} aria-label={`Comuna ${c}`} data-comuna={c} className="mt-8">
