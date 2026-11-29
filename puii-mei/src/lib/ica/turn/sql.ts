@@ -99,6 +99,14 @@ export function insertFromSql(s: TableSpec, from: string, onConflict: "update" |
   ${conflict}${returning ? ` RETURNING ${reconstructExpr(s)} AS data` : ""}`;
 }
 
+/**
+ * Coloanele adăugate într-o versiune nouă a turnului pe un tabel existent. Valorile vechi ale cheii rămân în `extra`
+ * (reconstrucția e aceeași); doar scrierile noi le pun în coloană.
+ */
+export function addColumnsDdl(s: TableSpec) {
+  return allCols(s).map((c) => `ALTER TABLE ${ident(s.table)} ADD COLUMN IF NOT EXISTS ${ident(c.col)} ${SQL_TYPE[c.type]};`).join("\n");
+}
+
 /** Backfill-ul unei colecții din relația `srcRelation(collection, id, data, created_at, source)` (idempotent). */
 export function backfillSql(s: TableSpec, srcRelation = "turn_src") {
   return insertFromSql(s, `${ident(srcRelation)} src WHERE src.collection = ${lit(s.collection)}`, "update") + ";";

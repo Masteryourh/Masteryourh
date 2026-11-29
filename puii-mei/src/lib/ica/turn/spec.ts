@@ -57,6 +57,7 @@ export const TABLES: TableSpec[] = [
   { collection: "lot-seats", table: "productie.seat_ledgers", idRef: "productie.lots", cols: [n("capacity"), ts("updatedAt")] },
   { collection: "growth-log", table: "productie.growth_entries", cols: [LOT(), FARM(), d("date"), ts("at"), t("type"), n("count"), n("pen"), t("by"), t("photoId"), n("lat"), n("lng")] },
   { collection: "care-checks", table: "productie.care_checks", cols: [LOT(), FARM(), d("date"), t("task"), ts("at"), t("by")] },
+  { collection: "lot-weighings", table: "productie.weighings", idRef: "productie.lots", cols: [LOT(), FARM(), n("carcassGrams"), ts("at"), t("by")] },
   { collection: "photos", table: "productie.photos", cols: [t("owner"), t("mime"), t("sha256"), n("size"), ts("at"), t("blobKey")] },
   // comert
   { collection: "preorders", table: "comert.preorders", cols: [uq(t("number")), uq(t("trackingToken")), LOT(), fk(t("customerUserId"), "identitate.users"), fk(t("zoneId"), "logistica.zones"), t("status"), n("birds"), ts("createdAt"), b("marketingConsent"), t("parentNumber")] },
@@ -66,7 +67,7 @@ export const TABLES: TableSpec[] = [
   { collection: "zones", table: "logistica.zones", idRef: ENTITIES, cols: [t("name")] },
   { collection: "tours", table: "logistica.tours", cols: [uq(t("token")), FARM(), t("code"), d("date"), t("status"), ts("createdAt"), t("createdBy"), n("durationHours"), b("locked"), n("failedPins")] },
   { collection: "tour-events", table: "logistica.tour_events", cols: [fk(t("tourId"), "logistica.tours"), ts("at"), t("type"), t("actor")] },
-  { collection: "parcels", table: "logistica.parcels", cols: [uq(t("clientToken")), uq(t("courierToken")), uq(t("ratingToken")), FARM(), fk(t("tourId"), "logistica.tours")] },
+  { collection: "parcels", table: "logistica.parcels", cols: [uq(t("clientToken")), uq(t("courierToken")), uq(t("ratingToken")), FARM(), fk(t("tourId"), "logistica.tours"), n("weightGrams")] },
   // documente
   { collection: "files", table: "documente.files", cols: [t("mime"), t("name"), n("size"), t("sha256"), ts("uploadedAt"), t("uploadedBy"), t("blobKey")] },
   { collection: "documents", table: "documente.documents", cols: [FARM(), fk(t("fileId"), "documente.files"), fk(t("investmentId"), "financiar.investments"), LOT(), t("category"), d("date"), d("expiresOn"), t("title"), t("number"), t("mime"), n("size"), t("sha256"), ts("uploadedAt"), t("uploadedBy"), ts("verifiedAt"), t("verifiedBy")] },
@@ -76,6 +77,8 @@ export const TABLES: TableSpec[] = [
   { collection: "expenses", table: "financiar.expenses", cols: [FARM(), LOT(), fk(t("documentId"), "documente.documents"), t("kind"), t("category"), n("amount"), d("date"), t("supplier"), t("invoiceNumber"), ts("createdAt"), t("createdBy"), ts("confirmedAt"), t("confirmedBy")] },
   { collection: "investments", table: "financiar.investments", cols: [fk(t("investorId"), "identitate.users"), FARM(), t("status")] },
   { collection: "preturi", table: "financiar.prices", cols: [] },
+  { collection: "settlements", table: "financiar.settlements", idRef: "logistica.parcels", cols: [LOT(), FARM(), t("preorderNumber"), t("season"), n("deliveredGrams"), n("priceBaniPerKg"), t("tariffVersion"), n("grossBani"), n("availableBani"), ts("at"), t("by")] },
+  { collection: "funding-plans", table: "financiar.funding_plans", idRef: ENTITIES, cols: [n("repaymentLeiPerKg"), n("principalBani"), n("remunerationBani"), ts("updatedAt"), t("updatedBy")] },
   { collection: "iban-audit", table: "financiar.account_audit", cols: [FARM(), ts("at"), t("action"), t("by")] },
   // control
   { collection: "legal", table: "control.legal_sources", cols: [t("kind"), t("title"), t("url"), d("date"), b("verified"), ts("createdAt"), t("createdBy")] },
