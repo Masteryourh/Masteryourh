@@ -75,11 +75,13 @@ _Ultima actualizare: 28 noiembrie 2026_
       (SMS / e-mail prin outbox), cu legătura spre panou – pasul spre sarcinile zilnice din planul de scalare.
 - [x] **Instalare ca aplicație (PWA)** (27 nov. 2026, unit în #97 pe 28 nov.): manifest + iconiță, ca panoul să se
       deschidă din ecranul telefonului fără bara browserului.
-- [ ] **Sarcinile zilnice de îngrijire ca notificări în aplicație** (cerința fondatorului, 28 nov. 2026; înlocuiește
-      alegerea SMS / e-mail pentru #98): fiecare îngrijire din programul lotului (hrană, apă, mutarea țarcului,
-      tratamente, intervenții) apare ca pas de bifat „Făcut”; gospodarul scrie doar când are ceva de explicat, iar
-      explicația ajunge la managerul local. Necesită: programul de îngrijire pe zile 0–60, service worker + Web Push
-      peste PWA, confirmarea pașilor cu audit. Planul se propune fondatorului înainte de implementare.
+- [x] **Sarcinile zilnice de îngrijire în aplicație** (cerința fondatorului, 28 nov. 2026; mandat #62 7244222987):
+      „Îngrijirea de azi” în panoul gospodarului: pașii programului lotului (hrană și apă de două ori, starea puilor,
+      adăpostul în zilele 0–20, mutarea țarcului de la ziua 21, poza la 7 zile), fiecare cu „Făcut”; observația e
+      opțională și o vede managerul local; mutarea și poza se bifează din jurnal (PR `claude/sarcini-ingrijire`).
+- [ ] **Notificare push dimineața** pentru îngrijirea de azi (28 nov. 2026): service worker + Web Push peste PWA (#97);
+      cere chei VAPID (secret nou, în lista de autorizări) și acordul gospodarului pe telefon. Pas separat.
+- [ ] **Pașii veterinari în program** (vaccinări, tratamente): doar după ce îi stabilește medicul veterinar.
 - [ ] **Neon: curățarea automată a branch-urilor** (amânat de fondator, 28 nov. 2026): secretul GitHub
       `NEON_API_KEY` (+ `NEON_PROJECT_ID`); pașii se dau fondatorului când reluăm.
 - [x] **Izolarea simulării** (P0, 28 nov. 2026): precomenzile reale nu mai intră în loturile din „rădăcina temp” (#103,
