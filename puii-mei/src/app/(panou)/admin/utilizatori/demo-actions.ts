@@ -1,5 +1,6 @@
 "use server";
 
+import { todayRo } from "@/lib/today-ro";
 import { randomInt } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/server/auth";
@@ -58,7 +59,7 @@ async function createDemoAccounts__impl(): Promise<DemoAccountsState> {
   const investor = await make("Investitor de test", "investitor@demo.puiimei.ro", "investitor");
   if (investor) {
     const farm = farms.find((f) => f.slug === "gospodaria-hreniuc") ?? farms[0];
-    const today = new Date().toISOString().slice(0, 10);
+    const today = todayRo();
     await investmentRepository.create({
       investorId: investor.id,
       title: `Adăpost nou pentru 300 de pui${farm ? ` – ${farm.name}` : ""} (demonstrativ)`,

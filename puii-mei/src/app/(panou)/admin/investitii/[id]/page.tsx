@@ -1,3 +1,4 @@
+import { todayRo } from "@/lib/today-ro";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Container } from "@/components/ui/Container";
@@ -23,7 +24,7 @@ export default async function AdminInvestmentPage({ params, searchParams }: Page
   const inv = await investmentRepository.get(id);
   if (!inv) notFound();
   const [investor, farms, docs] = await Promise.all([userRepository.byId(inv.investorId), farmRepository.listAll(), documentRepository.byInvestment(inv.id)]);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayRo();
   const farmLots = inv.farmSlug ? await lotRepository.byFarm(inv.farmSlug, { all: true }) : [];
 
   return (

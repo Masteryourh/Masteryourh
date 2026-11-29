@@ -1,3 +1,4 @@
+import { todayRo } from "@/lib/today-ro";
 import "server-only";
 import { store } from "./db/store";
 import { adminAlerts } from "./admin-alerts";
@@ -17,7 +18,7 @@ export type { TodayItem };
  * paginile existente (fără logică nouă de business); listele mari se citesc pe pagini / agregate.
  */
 export async function adminToday(now = new Date()) {
-  const today = now.toISOString().slice(0, 10);
+  const today = todayRo(now);
   const [totals, byStatus, newest, alerts, seats, messages, lots, farms, payments, tours] = await Promise.all([
     preorderRepository.activeTotals(),
     store.aggregate("preorders", { sum: [], groupBy: "status" }),

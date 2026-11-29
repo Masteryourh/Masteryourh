@@ -1,5 +1,6 @@
 "use client";
 
+import { todayRo } from "@/lib/today-ro";
 import { useActionState, useEffect, useRef, useState, useTransition } from "react";
 import { addGrowthEntryAction, type GrowthFormState } from "@/app/(panou)/cont/gospodar/jurnal-actions";
 import { growthEntryLabels, type GrowthEntryType } from "@/lib/growth-log";
@@ -28,7 +29,7 @@ export function GrowthEntryForm({
   const [pending, start] = useTransition();
   const [type, setType] = useState<GrowthEntryType>(fixedType ?? "hranire");
   const formRef = useRef<HTMLFormElement>(null);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayRo();
 
   useEffect(() => {
     if (state.status === "ok") formRef.current?.reset();

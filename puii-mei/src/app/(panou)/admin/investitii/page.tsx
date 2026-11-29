@@ -1,3 +1,4 @@
+import { todayRo } from "@/lib/today-ro";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Container } from "@/components/ui/Container";
@@ -71,7 +72,7 @@ export default async function AdminInvestmentsPage({ searchParams }: PageProps<"
           </label>
           <label className="text-sm font-semibold sm:col-span-2">Obiectul investiției<input name="title" required placeholder="Ex. Adăpost nou pentru 300 de pui – Gospodăria Hreniuc" className={input} /></label>
           <label className="text-sm font-semibold">Suma (lei)<input name="amount" required inputMode="decimal" className={input} /></label>
-          <label className="text-sm font-semibold">Data<input name="date" type="date" required defaultValue={new Date().toISOString().slice(0, 10)} className={input} /></label>
+          <label className="text-sm font-semibold">Data<input name="date" type="date" required defaultValue={todayRo()} className={input} /></label>
           <label className="text-sm font-semibold">Status
             <select name="status" defaultValue="propusa" className={input}>
               {Object.entries(investmentStatusLabels).map(([k, v]) => <option key={k} value={k}>{v}</option>)}

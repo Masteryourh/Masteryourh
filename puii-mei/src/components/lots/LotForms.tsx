@@ -1,3 +1,4 @@
+import { todayRo } from "@/lib/today-ro";
 import type { Lot, Preorder } from "@/lib/domain";
 import { penOrders } from "@/lib/order-pens";
 import { speciesLabels } from "@/lib/products";
@@ -168,7 +169,7 @@ function PensPanel({ lot, returnTo, orders, ordersHref, adminOrders }: { lot: Lo
   if (lot.approval?.status === "asteapta" || lot.approval?.status === "respins") return null;
   const pens = penView(lot);
   const inPen = penOrders(lot, orders);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayRo();
   return (
     <div className="border-t border-slate-200 px-4 py-3">
       <p className="text-xs font-semibold tracking-wide text-slate-500 uppercase">Țarcuri</p>

@@ -1,3 +1,4 @@
+import { todayRo } from "@/lib/today-ro";
 import "server-only";
 import type { Lot } from "@/lib/domain";
 import { farmerToday } from "@/lib/farmer-today";
@@ -12,7 +13,6 @@ import { documentRepository } from "./repositories/documents";
 import { growthLogRepository } from "./repositories/growth-log";
 
 /** Ziua de azi în calendarul din România (AAAA-LL-ZZ). */
-const todayRo = (now: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Bucharest" }).format(now);
 
 type DayOpts = { q?: string; now?: Date; lots?: Lot[] };
 

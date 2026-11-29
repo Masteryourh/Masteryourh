@@ -1,3 +1,4 @@
+import { todayRo } from "@/lib/today-ro";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Container } from "@/components/ui/Container";
@@ -588,7 +589,7 @@ export default async function FarmerDashboard({ searchParams }: PageProps<"/cont
 }
 
 function todayIso() {
-  return new Date().toISOString().slice(0, 10);
+  return todayRo();
 }
 
 function LabelCell({ preorderId, parcel, delivered }: { preorderId: string; parcel?: Parcel; delivered: boolean }) {

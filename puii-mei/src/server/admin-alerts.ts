@@ -1,3 +1,4 @@
+import { todayRo } from "@/lib/today-ro";
 import "server-only";
 import { tourRepository } from "./repositories/delivery";
 import { farmRepository, lotRepository } from "./repositories/catalog";
@@ -22,7 +23,7 @@ export async function adminAlerts(): Promise<AdminAlert[]> {
   const growth: AdminAlert[] = growthAlerts(lots, entries).map((g) => ({
     id: g.id,
     kind: "crestere",
-    at: new Date().toISOString().slice(0, 10),
+    at: todayRo(),
     title: `Monitorizare · lotul ${g.lotCode}`,
     text: `${farmName.get(g.farmSlug) ?? g.farmSlug} (lotul ${g.lotCode}): ${g.text}`,
     href: `/admin/gospodarii/${g.farmSlug}/jurnal`,
