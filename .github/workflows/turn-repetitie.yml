@@ -1,0 +1,113 @@
+# Turnul ICA (puii-mei/docs/architecture/ICA-TURN-RESTRUCTURARE.md), aprobat de fondator pe 29.11.2026.
+#
+#   E0: inventarul as-built al bazei reale;
+#   E1 + E2: repetiția migrării (scheme, tabele tipizate, backfill, verificarea de conservare, chei străine).
+#
+# Totul rulează pe o RAMURĂ NEON TEMPORARĂ: o copie a producției din momentul pornirii, ștearsă la final (și la eroare).
+# Producția nu e atinsă, nici măcar citită direct. Raportul conține doar cifre, nume de câmpuri și coduri tehnice
+# (slug-uri, coduri de lot), fără date personale. Se publică în rezumatul rulării și ca comentariu pe PR.
+name: Turn ICA – inventar și repetiție pe copie
+
+on:
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: "PR-ul pe care se publică raportul"
+        default: "124"
+        required: true
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency: turn-repetitie
+
+jobs:
+  repetitie:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: puii-mei
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: puii-mei/package-lock.json
+      - run: npm ci --ignore-scripts
+
+      - name: Ramura Neon temporară (copia producției)
+        id: copie
+        env:
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+          PROJECT_ID: ${{ vars.NEON_PROJECT_ID }}
+        run: |
+          PROJECT_ID=$(printf '%s' "$PROJECT_ID" | tr -d '[:space:]"'"'")
+          NEON_API_KEY=$(printf '%s' "$NEON_API_KEY" | tr -d '[:space:]')
+          test -n "$NEON_API_KEY" && test -n "$PROJECT_ID" || { echo "::error::Lipsesc NEON_API_KEY / NEON_PROJECT_ID."; exit 1; }
+          name="turn-repetitie-${{ github.run_id }}"
+          res=$(curl -sf --max-time 60 -X POST -H "Authorization: Bearer $NEON_API_KEY" -H "Content-Type: application/json" \
+            "https://console.neon.tech/api/v2/projects/$PROJECT_ID/branches" \
+            -d "{\"branch\":{\"name\":\"$name\"},\"endpoints\":[{\"type\":\"read_write\"}]}") || { echo "::error::Ramura nu s-a putut crea."; exit 1; }
+          id=$(printf '%s' "$res" | jq -r '.branch.id')
+          host=$(printf '%s' "$res" | jq -r '.endpoints[0].host')
+          uri=$(printf '%s' "$res" | jq -r '.connection_uris[0].connection_uri')
+          test -n "$uri" && [ "$uri" != null ] || { echo "::error::Neon nu a dat adresa ramurii."; exit 1; }
+          echo "::add-mask::$uri"
+          echo "branch_id=$id" >> "$GITHUB_OUTPUT"
+          echo "host=$host" >> "$GITHUB_OUTPUT"
+          { echo "uri<<EOF"; echo "$uri"; echo "EOF"; } >> "$GITHUB_OUTPUT"
+          echo "Ramura $name ($id) creată; gazda $host."
+          # Așteaptă endpoint-ul (pornirea durează câteva secunde).
+          for i in $(seq 1 30); do
+            st=$(curl -sf -H "Authorization: Bearer $NEON_API_KEY" "https://console.neon.tech/api/v2/projects/$PROJECT_ID/branches/$id" | jq -r '.branch.current_state')
+            [ "$st" = ready ] && break; sleep 4
+          done
+
+      - name: E0 – inventarul (doar citire)
+        env:
+          INVENTAR_URL: ${{ steps.copie.outputs.uri }}
+          TURN_COPY_HOST: ${{ steps.copie.outputs.host }}
+        run: node scripts/inventar/turn-inventar.mjs > /tmp/inventar.md
+
+      - name: E1 + E2 – repetiția migrării
+        env:
+          TURN_URL: ${{ steps.copie.outputs.uri }}
+          TURN_COPY_HOST: ${{ steps.copie.outputs.host }}
+        run: node scripts/turn/repetitie.mjs > /tmp/repetitie.md || echo "::warning::Repetiția a găsit probleme (vezi raportul)."
+
+      - name: Raportul
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo "## Turn ICA: raport pe copia producției (rularea ${{ github.run_id }})"
+            echo
+            echo "Ramură Neon temporară, ștearsă la final. Producția nu a fost atinsă."
+            echo
+            cat /tmp/repetitie.md 2>/dev/null || echo "_repetiția nu a rulat_"
+            echo
+            echo "<details><summary>Inventarul as-built (E0)</summary>"
+            echo
+            cat /tmp/inventar.md 2>/dev/null || echo "_inventarul nu a rulat_"
+            echo
+            echo "</details>"
+          } > /tmp/raport.md
+          cat /tmp/raport.md >> "$GITHUB_STEP_SUMMARY"
+          head -c 60000 /tmp/raport.md > /tmp/comentariu.md
+          gh pr comment "${{ inputs.pr }}" --repo "${{ github.repository }}" --body-file /tmp/comentariu.md
+
+      - name: Ștergerea ramurii temporare
+        if: always() && steps.copie.outputs.branch_id != ''
+        env:
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+          PROJECT_ID: ${{ vars.NEON_PROJECT_ID }}
+        run: |
+          PROJECT_ID=$(printf '%s' "$PROJECT_ID" | tr -d '[:space:]"'"'")
+          NEON_API_KEY=$(printf '%s' "$NEON_API_KEY" | tr -d '[:space:]')
+          curl -sf --max-time 60 -X DELETE -H "Authorization: Bearer $NEON_API_KEY" \
+            "https://console.neon.tech/api/v2/projects/$PROJECT_ID/branches/${{ steps.copie.outputs.branch_id }}" > /dev/null \
+            && echo "Ramura ștearsă." || { echo "::error::Ramura ${{ steps.copie.outputs.branch_id }} NU s-a șters: șterge-o din Neon."; exit 1; }

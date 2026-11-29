@@ -1,39 +1,33 @@
 import type { DeliveryZone, Farm, FarmRecord, Lot } from "@/lib/domain";
 import { farms as demoFarms } from "@/data/farms";
-import { lots } from "@/data/lots";
 import { deliveryZones } from "@/data/zones";
 import { isApproved, isOpenForPreorder, lotCodeFor, normalizeLotCode } from "@/lib/lots";
 import { slugify } from "@/lib/slug";
-import { store } from "@/server/db/store";
+import { storageKind, store } from "@/server/db/store";
 
 /**
- * Catalogul (gospodării, loturi, zone).
- *
- * Gospodăriile vin din două surse:
- * - „demo”: definite în src/data/farms.ts (pot fi doar ascunse din admin);
- * - „admin”: create din panoul de administrare, salvate în baza de date.
+ * Catalogul (gospodării, loturi, zone), **doar din baza de date** (turnul ICA, 29.11.2026). Gospodăriile și zonele
+ * din src/data au intrat în bază la trecerea pe turn, marcate `demo` / `catalog`; fără bază (dezvoltare locală), se
+ * populează o singură dată în stocarea din fișiere.
  */
 const FARMS = "farms";
-const OVERRIDES = "farm-overrides";
 
 type StoredFarm = Omit<FarmRecord, "source">;
-/** Modificările din admin peste gospodăriile demo (din cod): vizibilitatea și câmpurile editate. */
-type FarmOverride = { id: string; active?: boolean; updatedAt?: string } & Partial<Omit<Farm, "slug" | "photos" | "since">>;
+type StoredFarmRow = StoredFarm & { demo?: boolean };
+
+/** Fără bază PostgreSQL (dezvoltare locală): catalogul demo se scrie o singură dată în stocarea din fișiere. */
+let seeded: Promise<void> | null = null;
+function ensureCatalog() {
+  if (storageKind === "postgres") return Promise.resolve();
+  return (seeded ??= (async () => {
+    if (!(await store.list(FARMS)).length) for (const f of demoFarms) await store.append<StoredFarmRow>(FARMS, { ...f, id: f.slug, active: true, demo: true });
+    if (!(await store.list(ZONES)).length) for (const z of deliveryZones) await store.append<StoredZone>(ZONES, { ...z, catalog: true });
+  })());
+}
 
 async function allFarms(): Promise<FarmRecord[]> {
-  const [stored, overrides] = await Promise.all([
-    store.list<StoredFarm>(FARMS),
-    store.list<FarmOverride>(OVERRIDES),
-  ]);
-  const byId = new Map(overrides.map((o) => [o.id, o]));
-  return [
-    ...demoFarms.map((f) => {
-      const { id: _id, active, ...edits } = byId.get(f.slug) ?? { id: f.slug };
-      void _id;
-      return { ...f, ...edits, id: f.slug, active: active ?? true, source: "demo" as const };
-    }),
-    ...stored.map((f) => ({ ...f, source: "admin" as const })),
-  ];
+  await ensureCatalog();
+  return (await store.list<StoredFarmRow>(FARMS)).map(({ demo, ...f }) => ({ ...f, active: f.active ?? true, source: demo ? ("demo" as const) : ("admin" as const) }));
 }
 
 export const farmRepository = {
@@ -69,17 +63,11 @@ export const farmRepository = {
     await store.append(FARMS, farm);
     return { ...farm, source: "admin" };
   },
-  /** Gospodăriile din admin se modifică direct; cele demo, prin suprascrieri salvate în baza de date. */
   async update(slug: string, patch: Partial<Omit<Farm, "slug" | "photos" | "since">>) {
-    if (!demoFarms.some((f) => f.slug === slug)) return store.update<StoredFarm>(FARMS, slug, patch);
-    const data = { ...patch, updatedAt: new Date().toISOString() };
-    if (await store.get<FarmOverride>(OVERRIDES, slug)) return store.update<FarmOverride>(OVERRIDES, slug, data);
-    return store.append<FarmOverride>(OVERRIDES, { id: slug, ...data });
+    return store.update<StoredFarm>(FARMS, slug, { ...patch, updatedAt: new Date().toISOString() } as Partial<StoredFarm>);
   },
   async setActive(farm: FarmRecord, active: boolean) {
-    if (farm.source === "admin") return store.update<StoredFarm>(FARMS, farm.id, { active });
-    if (await store.get<FarmOverride>(OVERRIDES, farm.slug)) return store.update<FarmOverride>(OVERRIDES, farm.slug, { active });
-    return store.append<FarmOverride>(OVERRIDES, { id: farm.slug, active });
+    return store.update<StoredFarm>(FARMS, farm.id, { active });
   },
 };
 
@@ -102,8 +90,7 @@ async function allLots(): Promise<Lot[]> {
   ]);
   const booked = new Map<string, number>();
   for (const g of perLot) if (g.key) booked.set(g.key, g.sums.birds);
-  const storedCodes = new Set(stored.map((l) => l.code));
-  return [...lots.filter((l) => !storedCodes.has(l.code)), ...stored].map((l) => ({
+  return stored.map((l) => ({
     ...l,
     reservedBirds: Math.min(l.totalBirds, l.reservedBirds + (booked.get(l.code) ?? 0)),
   }));
@@ -111,7 +98,7 @@ async function allLots(): Promise<Lot[]> {
 
 /** Capacitatea de bază a lotului pentru registrul de locuri (src/server/seats.ts): totalul minus rezervările inițiale. */
 export async function lotSeatCapacity(code: string, totalBirds?: number) {
-  const lot = (await store.get<StoredLot>(LOTS, code)) ?? lots.find((l) => l.code === code);
+  const lot = await store.get<StoredLot>(LOTS, code);
   if (!lot) return null;
   return { capacity: Math.max(0, (totalBirds ?? lot.totalBirds) - lot.reservedBirds), baseReserved: lot.reservedBirds };
 }
@@ -122,7 +109,7 @@ export async function lotSeatCapacities(codes: string[]) {
   const stored = new Map((await store.list<StoredLot>(LOTS)).filter((l) => wanted.has(l.code)).map((l) => [l.code, l]));
   const out = new Map<string, { capacity: number; baseReserved: number }>();
   for (const code of codes) {
-    const lot = stored.get(code) ?? lots.find((l) => l.code === code);
+    const lot = stored.get(code);
     if (lot) out.set(code, { capacity: Math.max(0, lot.totalBirds - lot.reservedBirds), baseReserved: lot.reservedBirds });
   }
   return out;
@@ -177,27 +164,18 @@ export const lotRepository = {
     await store.append(LOTS, lot);
     return lot;
   },
-  /** Modifică un lot; pentru loturile demonstrative se salvează o copie în baza de date. */
   async update(code: string, patch: Partial<Pick<Lot, "totalBirds" | "startDate" | "growthDays" | "breed" | "feed" | "processor" | "notes" | "closed" | "approval" | "pens" | "penStarts">>) {
-    const stored = await store.get<StoredLot>(LOTS, code);
-    if (stored) return store.update<StoredLot>(LOTS, code, patch);
-    const demo = lots.find((l) => l.code === code);
-    if (!demo) return null;
-    return store.append<StoredLot>(LOTS, { ...demo, ...patch, id: code });
+    return store.update<StoredLot>(LOTS, code, patch);
   },
 };
 
 const ZONES = "zones";
-type StoredZone = DeliveryZone & { updatedAt?: string; updatedBy?: string };
+type StoredZone = DeliveryZone & { updatedAt?: string; updatedBy?: string; catalog?: boolean };
 
-/** Zonele: cele din cod (implicit) + modificările și zonele noi din admin (baza de date). */
+/** Zonele, din baza de date; `catalog`: venite din catalogul inițial (src/data/zones.ts). */
 async function allZones(): Promise<(StoredZone & { source: "cod" | "admin" })[]> {
-  const stored = await store.list<StoredZone>(ZONES);
-  const byId = new Map(stored.map((z) => [z.id, z]));
-  return [
-    ...deliveryZones.map((z) => ({ ...z, ...(byId.get(z.id) ?? {}), source: "cod" as const })),
-    ...stored.filter((z) => !deliveryZones.some((d) => d.id === z.id)).map((z) => ({ ...z, source: "admin" as const })),
-  ];
+  await ensureCatalog();
+  return (await store.list<StoredZone>(ZONES)).map(({ catalog, ...z }) => ({ ...z, source: catalog ? ("cod" as const) : ("admin" as const) }));
 }
 
 export const zoneRepository = {

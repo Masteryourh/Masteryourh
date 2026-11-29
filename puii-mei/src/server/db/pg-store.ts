@@ -3,13 +3,27 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import { Pool, type PoolClient } from "pg";
 import type { AuditRecord, DocumentStore, StoredAuditEvent, TransactStep } from "./store";
 import { pgSslConfig } from "./pg-ssl";
-import { allIndexDdl, assertContains, assertIndexed, decodeCursor, encodeCursor, fieldExpr, pathExpr } from "./indexes";
+import { assertContains, assertIndexed, decodeCursor, encodeCursor, pathExpr } from "./indexes";
+import { TABLES, type TableSpec } from "@/lib/ica/turn/spec";
+import { PARAM_SRC, insertFromSql, keyTextExpr, patchSrc, reconstructExpr } from "@/lib/ica/turn/sql";
+import { migrateToTurn, turnReady } from "@/lib/ica/turn/migrate";
 
 /**
- * Stocare PostgreSQL: un tabel `documents` cu date JSONB, creat automat.
- * Simplu și robust pentru prima versiune; schema relațională completă
- * (prisma/schema.prisma) poate înlocui acest strat ulterior.
+ * Stocare PostgreSQL pe **turnul ICA** (docs/architecture/ICA-TURN-RESTRUCTURARE.md): fiecare colecție e un tabel
+ * tipizat în compartimentul ei (schemele productie, comert, logistica, documente, financiar, identitate, control,
+ * proiectii), cu cheile căutate în coloane reale, chei străine și unicitate. Repository-urile văd în continuare
+ * documente: citirea le reconstruiește (`extra ⊕ coloane`), scrierea le descompune. La prima pornire, baza veche
+ * (`documents`) trece pe turn într-o singură tranzacție verificată (src/lib/ica/turn/migrate.ts).
  */
+const BY_COLLECTION = new Map(TABLES.map((s) => [s.collection, s]));
+function spec(collection: string): TableSpec {
+  const s = BY_COLLECTION.get(collection);
+  if (!s) throw new Error(`Colecția ${collection} nu are tabel în turnul ICA (src/lib/ica/turn/spec.ts)`);
+  return s;
+}
+/** Documentele unei colecții ca relație (data, created_at, id), pentru căutări / agregări pe câmpuri imbricate. */
+const docs = (s: TableSpec) => `(SELECT ${reconstructExpr(s)} AS data, t.stored_at AS created_at, t.id FROM ${s.table} t)`;
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 /** Eroarea apărută când alt proces a creat același tabel în paralel. */
 export function isConcurrentCreate(err: { code?: string } | null | undefined) {
   return err?.code === "23505" || err?.code === "42P07";
@@ -42,15 +56,6 @@ export function pgStore(connectionString: string): DocumentStore {
       throw err;
     });
   const createTables = async () => {
-    await ddl(
-      `CREATE TABLE IF NOT EXISTS documents (
-         collection text NOT NULL,
-         id text NOT NULL,
-         data jsonb NOT NULL,
-         created_at timestamptz NOT NULL DEFAULT now(),
-         PRIMARY KEY (collection, id)
-       )`,
-    );
     // AUD-001: jurnalul de audit, separat, DOAR ADĂUGARE (triggerul refuză modificarea, ștergerea, golirea).
     await ddl(
       `CREATE TABLE IF NOT EXISTS audit_events (
@@ -70,10 +75,6 @@ export function pgStore(connectionString: string): DocumentStore {
          event_hash text NOT NULL
        )`,
     );
-    // Paginarea (cele mai noi întâi) pe orice colecție.
-    await ddl(`CREATE INDEX IF NOT EXISTS documents_collection_created ON documents (collection, created_at DESC, id DESC)`);
-    // Căutările directe (findBy): un index parțial pentru fiecare pereche (colecție, câmp) din indexes.ts.
-    for (const sql of allIndexDdl()) await ddl(sql);
     await ddl(`CREATE INDEX IF NOT EXISTS audit_household_idx ON audit_events (household_id, occurred_at, seq)`);
     await ddl(`CREATE INDEX IF NOT EXISTS audit_actor_idx ON audit_events (actor_id, occurred_at)`);
     await ddl(`CREATE INDEX IF NOT EXISTS audit_resource_idx ON audit_events (resource_type, resource_id, occurred_at)`);
@@ -92,6 +93,23 @@ export function pgStore(connectionString: string): DocumentStore {
          END IF;
        END $$`,
     );
+    // Turnul ICA: o singură dată (sau după o versiune nouă), într-o tranzacție verificată.
+    const c = await pool.connect();
+    try {
+      if (!(await turnReady(c))) {
+        await c.query("BEGIN");
+        try {
+          const report = await migrateToTurn(c);
+          await c.query("COMMIT");
+          if (report) console.info("[puii-mei] Turnul ICA e gata", JSON.stringify({ legacy: report.legacy, dropped: report.legacyDropped, rows: report.tables.reduce((n, t) => n + t.rows, 0), notValid: report.constraints.notValid.length, notUnique: report.constraints.notUnique.length }));
+        } catch (err) {
+          await c.query("ROLLBACK").catch(() => undefined);
+          throw err;
+        }
+      }
+    } finally {
+      c.release();
+    }
   };
   const init = () =>
     (ready ??= createTables()
@@ -107,10 +125,8 @@ export function pgStore(connectionString: string): DocumentStore {
   return {
     async list<T>(collection: string) {
       await init();
-      const res = await q<{ data: T }>(
-        "SELECT data FROM documents WHERE collection = $1 ORDER BY created_at",
-        [collection],
-      );
+      const s = spec(collection);
+      const res = await q<{ data: T }>(`SELECT ${reconstructExpr(s)} AS data FROM ${s.table} t ORDER BY t.stored_at, t.id`);
       return res.rows.map((r) => r.data);
     },
     async findBy<T>(collection: string, field: string, values: string | string[]) {
@@ -118,22 +134,28 @@ export function pgStore(connectionString: string): DocumentStore {
       const list = (Array.isArray(values) ? values : [values]).filter((v) => typeof v === "string" && v !== "");
       if (!list.length) return [];
       await init();
-      // Colecția și câmpul sunt literali verificați (assertIndexed): expresia trebuie să fie identică cu cea din index.
+      const s = spec(collection);
+      const text = keyTextExpr(s, field);
+      // Cheile text: coloana (sau `extra`, dacă valoarea n-a încăput în tip); datele calendaristice: coloana `date`.
+      const where = text
+        ? `${text} = ANY($1::text[])`
+        : `(t.${s.cols.find((c) => c.key === field)!.col} = ANY($2::date[]) OR t.extra->>'${field}' = ANY($1::text[]))`;
       const res = await q<{ data: T }>(
-        `SELECT data FROM documents WHERE collection = '${collection}' AND ${fieldExpr(field)} = ANY($1::text[]) ORDER BY created_at`,
-        [list],
+        `SELECT ${reconstructExpr(s)} AS data FROM ${s.table} t WHERE ${where} ORDER BY t.stored_at, t.id`,
+        text ? [list] : [list, list.filter((v) => DATE_RE.test(v))],
       );
       return res.rows.map((r) => r.data);
     },
     async page<T>(collection: string, { limit, after }: { limit: number; after?: string | null }) {
       await init();
+      const s = spec(collection);
       const n = Math.max(1, Math.min(200, Math.floor(limit)));
       const cur = decodeCursor(after);
       // Momentul ca text, cu microsecunde (un Date din JS le-ar rotunji la ms și ar repeta rânduri între pagini).
       const res = await q<{ data: T; ts: string; id: string }>(
-        `SELECT data, created_at::text AS ts, id FROM documents WHERE collection = $1 ${cur ? "AND (created_at, id) < ($3::timestamptz, $4)" : ""}
-         ORDER BY created_at DESC, id DESC LIMIT $2`,
-        cur ? [collection, n + 1, cur[0], cur[1]] : [collection, n + 1],
+        `SELECT ${reconstructExpr(s)} AS data, t.stored_at::text AS ts, t.id FROM ${s.table} t ${cur ? "WHERE (t.stored_at, t.id) < ($2::timestamptz, $3)" : ""}
+         ORDER BY t.stored_at DESC, t.id DESC LIMIT $1`,
+        cur ? [n + 1, cur[0], cur[1]] : [n + 1],
       );
       const rows = res.rows.slice(0, n);
       const last = rows.at(-1);
@@ -141,59 +163,58 @@ export function pgStore(connectionString: string): DocumentStore {
     },
     async search<T>(collection: string, fields: string[], term: string, limit: number, opts: { digitsOnly?: boolean } = {}) {
       await init();
+      const s = spec(collection);
       // Caracterele speciale din LIKE (% _ \) se tratează ca text obișnuit.
       const pattern = `%${term.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
       const expr = (f: string) => (opts.digitsOnly ? `regexp_replace(${pathExpr(f)}, '\\D', '', 'g')` : pathExpr(f));
-      const where = fields.map((f) => `${expr(f)} ILIKE $2`).join(" OR ");
+      const where = fields.map((f) => `${expr(f)} ILIKE $1`).join(" OR ");
       const res = await q<{ data: T }>(
-        `SELECT data FROM documents WHERE collection = $1 AND (${where}) ORDER BY created_at DESC, id DESC LIMIT $3`,
-        [collection, pattern, Math.max(1, Math.min(200, Math.floor(limit)))],
+        `SELECT data FROM ${docs(s)} d WHERE (${where}) ORDER BY created_at DESC, id DESC LIMIT $2`,
+        [pattern, Math.max(1, Math.min(200, Math.floor(limit)))],
       );
       return res.rows.map((r) => r.data);
     },
     async aggregate(collection: string, { sum, groupBy, exclude }: { sum: string[]; groupBy?: string; exclude?: { field: string; values: string[] } }) {
       await init();
+      const s = spec(collection);
       const key = groupBy ? pathExpr(groupBy) : "NULL";
       const sums = sum.map((f, i) => `COALESCE(SUM(NULLIF(${pathExpr(f)}, '')::numeric), 0) AS s${i}`);
-      const where = exclude ? `AND (${pathExpr(exclude.field)} IS NULL OR NOT (${pathExpr(exclude.field)} = ANY($2::text[])))` : "";
+      const where = exclude ? `WHERE (${pathExpr(exclude.field)} IS NULL OR NOT (${pathExpr(exclude.field)} = ANY($1::text[])))` : "";
       const res = await q<Record<string, string | null>>(
-        `SELECT ${key} AS key, COUNT(*) AS count${sums.length ? `, ${sums.join(", ")}` : ""} FROM documents WHERE collection = $1 ${where} GROUP BY 1`,
-        exclude ? [collection, exclude.values] : [collection],
+        `SELECT ${key} AS key, COUNT(*) AS count${sums.length ? `, ${sums.join(", ")}` : ""} FROM ${docs(s)} d ${where} GROUP BY 1`,
+        exclude ? [exclude.values] : [],
       );
       return res.rows.map((r) => ({ key: r.key, count: Number(r.count), sums: Object.fromEntries(sum.map((f, i) => [f, Number(r[`s${i}`])])) }));
     },
     async findContaining<T>(collection: string, field: string, item: Record<string, string>) {
       assertContains(collection, field);
       await init();
+      const s = spec(collection);
+      // Câmpurile-listă stau în `extra` (index GIN pe extra->câmp).
       const res = await q<{ data: T }>(
-        `SELECT data FROM documents WHERE collection = '${collection}' AND (data->'${field}') @> $1::jsonb ORDER BY created_at`,
+        `SELECT ${reconstructExpr(s)} AS data FROM ${s.table} t WHERE (t.extra->'${field}') @> $1::jsonb ORDER BY t.stored_at, t.id`,
         [JSON.stringify([item])],
       );
       return res.rows.map((r) => r.data);
     },
     async get<T extends { id: string }>(collection: string, id: string) {
       await init();
-      const res = await q<{ data: T }>("SELECT data FROM documents WHERE collection = $1 AND id = $2", [
-        collection,
-        id,
-      ]);
+      const s = spec(collection);
+      const res = await q<{ data: T }>(`SELECT ${reconstructExpr(s)} AS data FROM ${s.table} t WHERE t.id = $1`, [id]);
       return (res.rows[0]?.data as T | undefined) ?? null;
     },
     async append<T extends { id: string }>(collection: string, item: T) {
       await init();
-      await q("INSERT INTO documents (collection, id, data) VALUES ($1, $2, $3)", [
-        collection,
-        item.id,
-        JSON.stringify(item),
-      ]);
+      await q(insertFromSql(spec(collection), PARAM_SRC, "none"), [item.id, JSON.stringify(item)]);
       return item;
     },
     async update<T extends { id: string }>(collection: string, id: string, patch: Partial<T>) {
       await init();
+      const s = spec(collection);
       const res = await q<{ data: T }>(
-        "UPDATE documents SET data = data || $3::jsonb WHERE collection = $1 AND id = $2 RETURNING data",
+        insertFromSql(s, patchSrc(s), "update", true),
         // Câmpurile setate pe `undefined` se șterg (devin null), ca în stocarea în fișiere.
-        [collection, id, JSON.stringify(patch, (_k, v) => (v === undefined ? null : v))],
+        [id, JSON.stringify(patch, (_k, v) => (v === undefined ? null : v))],
       );
       return res.rows[0]?.data ?? null;
     },
@@ -204,21 +225,16 @@ export function pgStore(connectionString: string): DocumentStore {
       initial?: T,
     ) {
       await init();
+      const s = spec(collection);
       const inTx = tx.getStore();
       const c = inTx ?? (await pool.connect());
       try {
         if (!inTx) await c.query("begin");
-        if (initial) {
-          await c.query("insert into documents (collection, id, data) values ($1, $2, $3) on conflict do nothing", [collection, id, JSON.stringify(initial)]);
-        }
-        const res = await c.query<{ data: T }>("select data from documents where collection = $1 and id = $2 for update", [collection, id]);
+        if (initial) await c.query(insertFromSql(s, PARAM_SRC, "nothing"), [id, JSON.stringify(initial)]);
+        const res = await c.query<{ data: T }>(`SELECT ${reconstructExpr(s)} AS data FROM ${s.table} t WHERE t.id = $1 FOR UPDATE`, [id]);
         const { patch, result } = await fn(res.rows[0]?.data ?? null);
         if (patch && res.rows[0]) {
-          await c.query("update documents set data = data || $3::jsonb where collection = $1 and id = $2", [
-            collection,
-            id,
-            JSON.stringify(patch, (_k, v) => (v === undefined ? null : v)),
-          ]);
+          await c.query(insertFromSql(s, patchSrc(s), "update"), [id, JSON.stringify(patch, (_k, v) => (v === undefined ? null : v))]);
         }
         if (!inTx) await c.query("commit");
         return result;
@@ -318,9 +334,8 @@ export function pgStore(connectionString: string): DocumentStore {
     },
     async remove(collection: string, ids?: string[]) {
       await init();
-      const res = ids
-        ? await q("DELETE FROM documents WHERE collection = $1 AND id = ANY($2::text[])", [collection, ids])
-        : await q("DELETE FROM documents WHERE collection = $1", [collection]);
+      const s = spec(collection);
+      const res = ids ? await q(`DELETE FROM ${s.table} WHERE id = ANY($1::text[])`, [ids]) : await q(`DELETE FROM ${s.table}`);
       return res.rowCount ?? 0;
     },
   };

@@ -28,9 +28,12 @@ test.beforeAll(async ({ request }) => {
   // Un document care expiră mâine ⇒ cel puțin un lucru „de făcut azi”.
   const tomorrow = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Bucharest" }).format(new Date(Date.now() + 86_400_000));
   const doc = randomUUID();
+  // Turnul ICA: documentul trimite spre un fișier care există (cheie străină).
+  const file = randomUUID();
+  await db.query(`insert into documents (collection, id, data) values ('files', $1, $2)`, [file, JSON.stringify({ id: file, mime: "application/pdf", name: "a.pdf", size: 1, sha256: "0", data: "JVBERg==" })]);
   await db.query(`insert into documents (collection, id, data) values ('documents', $1, $2)`, [
     doc,
-    JSON.stringify({ id: doc, farmSlug: FARM, category: "dsv", title: "Autorizație DSV (rezumat)", date: "2026-01-01", fileId: "x", fileName: "a.pdf", mime: "application/pdf", size: 1, sha256: "0", uploadedAt: new Date().toISOString(), uploadedBy: "test", expiresOn: tomorrow }),
+    JSON.stringify({ id: doc, farmSlug: FARM, category: "dsv", title: "Autorizație DSV (rezumat)", date: "2026-01-01", fileId: file, fileName: "a.pdf", mime: "application/pdf", size: 1, sha256: "0", uploadedAt: new Date().toISOString(), uploadedBy: "test", expiresOn: tomorrow }),
   ]);
 });
 test.afterAll(async () => db?.end());
