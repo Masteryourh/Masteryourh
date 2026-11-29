@@ -14,7 +14,7 @@ export const growthLogRepository = {
   async byLot(code: string) {
     return (await store.findBy<GrowthEntry>(COLLECTION, "lotCode", code)).sort((a, b) => b.at.localeCompare(a.at));
   },
-  async byFarm(slug: string) {
+  async byFarm(slug: string | string[]) {
     return (await store.findBy<GrowthEntry>(COLLECTION, "farmSlug", slug)).sort((a, b) => b.at.localeCompare(a.at));
   },
 };

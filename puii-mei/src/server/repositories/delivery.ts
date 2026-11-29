@@ -41,7 +41,7 @@ export const parcelRepository = {
     ]);
     return asClient[0] ?? asCourier[0] ?? null;
   },
-  async byFarm(slug: string) {
+  async byFarm(slug: string | string[]) {
     return store.findBy<Parcel>(PARCELS, "farmSlug", slug);
   },
   async create(p: Parcel) {
@@ -64,7 +64,7 @@ export const tourRepository = {
     if (!validToken(token)) return null;
     return (await store.findBy<Tour>(TOURS, "token", token))[0] ?? null;
   },
-  async byFarm(slug: string) {
+  async byFarm(slug: string | string[]) {
     return (await store.findBy<Tour>(TOURS, "farmSlug", slug)).sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt));
   },
   async create(data: Omit<Tour, "id" | "code" | "token" | "pickupPin" | "createdAt" | "failedPins" | "locked" | "extensions" | "status">) {

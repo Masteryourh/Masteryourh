@@ -11,13 +11,25 @@ import { effectiveLimits } from "@/lib/governance";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Loturi", robots: { index: false, follow: false } };
 
+/** Loturi pe pagină (ICA pas 1: lista nu mai trimite toate loturile și toate comenzile la fiecare cerere). */
+const PAGE = 20;
+
 export default async function AdminLotsPage({ searchParams }: PageProps<"/admin/loturi">) {
   const sp = await searchParams;
   // Întoarcerea de la o comandă (NAV / CORE): lotul ei se deschide, iar ancora (#tarc-…) duce la țarc.
   const openLot = typeof sp.deschis === "string" ? sp.deschis : "";
-  const [lots, farms, orders] = await Promise.all([lotRepository.list({ all: true }), farmRepository.listAll(), preorderRepository.list()]);
+  const [lots, farms] = await Promise.all([lotRepository.list({ all: true }), farmRepository.listAll()]);
   const farmName = new Map(farms.map((f) => [f.slug, f.name]));
   const pending = lots.filter((l) => l.approval?.status === "asteapta");
+  const rest = lots.filter((l) => l.approval?.status !== "asteapta");
+  const pages = Math.max(1, Math.ceil(rest.length / PAGE));
+  // Lotul deschis la întoarcerea de la o comandă se află pe pagina lui, oricare ar fi `pagina` din adresă.
+  const openIndex = openLot ? rest.findIndex((l) => l.code === openLot) : -1;
+  const asked = Number(typeof sp.pagina === "string" ? sp.pagina : 1);
+  const current = openIndex >= 0 ? Math.floor(openIndex / PAGE) + 1 : Math.min(pages, Math.max(1, Number.isFinite(asked) ? Math.floor(asked) : 1));
+  const visible = rest.slice((current - 1) * PAGE, current * PAGE);
+  // Doar comenzile loturilor afișate (înainte: toate precomenzile, la fiecare cerere).
+  const orders = await preorderRepository.byLots([...pending, ...visible].map((l) => l.code));
   const farm = typeof sp.gospodarie === "string" && farmName.has(sp.gospodarie) ? sp.gospodarie : farms[0]?.slug;
   const lim = farm ? effectiveLimits(await governanceRepository.bySlug(farm), await landRepository.bySlug(farm)) : null;
 
@@ -45,10 +57,21 @@ export default async function AdminLotsPage({ searchParams }: PageProps<"/admin/
         </>
       )}
       <div id="loturi" className="mt-6 space-y-2">
-        {lots.filter((l) => l.approval?.status !== "asteapta").map((l) => (
-          <LotAdminRow key={l.code} lot={l} farmName={farmName.get(l.farmSlug)} returnTo="/admin/loturi" canApprove orders={orders} adminOrders open={l.code === openLot} />
+        {visible.map((l) => (
+          <LotAdminRow key={l.code} lot={l} farmName={farmName.get(l.farmSlug)} returnTo={current > 1 ? `/admin/loturi?pagina=${current}` : "/admin/loturi"} canApprove orders={orders} adminOrders open={l.code === openLot} />
         ))}
       </div>
+      {pages > 1 && (
+        <nav aria-label="Paginile loturilor" className="mt-4 flex items-center justify-between text-sm">
+          <span className="text-slate-600" data-pagina={current}>
+            Pagina {current} din {pages} · {rest.length} loturi
+          </span>
+          <span className="flex gap-2">
+            {current > 1 && <Link href={`/admin/loturi?pagina=${current - 1}#loturi`} className="rounded-lg px-3 py-1.5 ring-1 ring-forest-900/15">← Mai noi</Link>}
+            {current < pages && <Link href={`/admin/loturi?pagina=${current + 1}#loturi`} className="rounded-lg px-3 py-1.5 ring-1 ring-forest-900/15">Mai vechi →</Link>}
+          </span>
+        </nav>
+      )}
 
       <h2 className="mt-10 text-xl">Lot nou</h2>
       <form className="mt-3 flex flex-wrap items-center gap-2 text-sm">
