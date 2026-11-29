@@ -45,3 +45,27 @@
 - **A19** (`/master/m02/a19`): panoul de conectare V01–V18 → elementele paginii, din registrul VAMA. Linia punctată
   marchează o priză fără sursă. Matricea de operațiuni se editează doar ca ciornă locală. Operațiile incompatibile
   cu tipul prizei sunt blocate. „Publică versiunea” rămâne inactiv până la aprobarea publicării versionate.
+
+## Modulele M03–M16 și Interface Builder (30.11.2026)
+
+- **Biblioteca de widgeturi** (`src/components/master/widgets.tsx`): KPI, sarcini cu „Făcut” (și puncte de bifat),
+  tabel cu file și selecție, bare, linie, donut, pipeline, calendar lunar, Gantt, hartă România, coadă de aprobări,
+  acțiuni rapide, progres, ramă de telefon. Interacțiunile sunt locale: nu scriu pe server.
+- **Paginile Home M03–M16** după machetele #131, pe date demo:
+  - pe ramă de telefon: Manager local, Gospodar, Client, Curier, Asistent;
+  - pe desktop: Investitor, Aprovizionare, Contabilitate, Calitate, Agenți AI, Manager regional;
+  - temă luminoasă: Client, Customer Care, Marketing, Juridic.
+- **Corecțiile din README-ul machetelor:**
+  - cost pe kg pe carcasa comercializabilă;
+  - calendarul regional arată loturi de pui (60 zile + 14 refacere), nu culturi;
+  - vară / iarnă, fără lot mixt;
+  - investitorul are un echipament de gospodărie, nu o linie de procesare;
+  - acțiunile sensibile din Customer Care se execută doar cu mandat;
+  - prețurile furnizorilor sunt orientative.
+- **Interface Builder** (`/master/builder`):
+  - bibliotecă de 10 widgeturi, adăugare prin tragere sau apăsare;
+  - grilă de 12 coloane, previzualizare desktop / mobil;
+  - proprietăți: titlu, dimensiuni, priză VAMA, operațiune, domeniu;
+  - validare: priza are sursă, e compatibilă cu widgetul și cu operațiunea, iar o priză ne-publică nu ajunge pe domeniul public;
+  - anulare / refacere; ciorna se salvează în browser;
+  - „Publică după validare” rămâne inactiv până la aprobarea fondatorului.

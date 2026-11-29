@@ -2,6 +2,9 @@ import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import { MODULES, PAGES, type ModuleId } from "@/lib/ica/vama/pages";
 import { socketById } from "@/lib/ica/vama/sockets";
+import { ModuleHome } from "@/components/master/ModuleHomes";
+
+const HOME_PAGES = new Set(["ML01", "G01", "C01", "CU01", "I01", "AS01", "AP01", "CT01", "Q01", "AI01", "R01", "CC01", "MK01", "J01"]);
 
 /**
  * Pagină MASTER generică din registrul VAMA (ADR-003): arată stadiul, rutele as-built și mufele cerute. Paginile se
@@ -17,6 +20,7 @@ export default async function MasterPage({ params }: { params: Promise<{ modul: 
   if (!page) notFound();
   if (page.id === "A01") redirect("/master");
   const mod = MODULES[page.module as ModuleId];
+  if (HOME_PAGES.has(page.id)) return <ModuleHome module={page.module as ModuleId} />;
   return (
     <div className="space-y-3" data-master-page={page.id}>
       <div className="flex flex-wrap items-center gap-2">

@@ -52,7 +52,7 @@ export function A01Console({ data }: { data: A01Data }) {
   return (
     <div className="space-y-3" data-master-page="A01">
       <div className="flex flex-wrap items-center gap-2">
-        <h1 className="font-display text-xl font-bold text-white">Harta operațională a României</h1>
+        <h1 className="font-display text-xl font-bold text-[var(--m-text-strong)]">Harta operațională a României</h1>
         <span className="m-chip border-amber-400/60 font-bold text-amber-300" data-demo-badge>DATE DEMO</span>
         <div className="ml-auto flex flex-wrap gap-2 text-sm">
           <label className="flex items-center gap-1"><span className="m-muted">Sezon</span>
@@ -72,7 +72,7 @@ export function A01Console({ data }: { data: A01Data }) {
         {KPI.map(([label, v, sub]) => (
           <div key={label} className="m-panel px-3 py-2" data-kpi={label}>
             <div className="m-muted text-[11px] uppercase tracking-wide">{label}</div>
-            <div className="font-display text-2xl font-bold text-white">{v}</div>
+            <div className="font-display text-2xl font-bold text-[var(--m-text-strong)]">{v}</div>
             {sub && <div className="m-muted text-[11px]">{sub}</div>}
           </div>
         ))}
@@ -120,7 +120,7 @@ export function A01Console({ data }: { data: A01Data }) {
 
         <aside className="space-y-3">
           <section className="m-panel p-3" aria-label="Straturi">
-            <h2 className="mb-2 text-sm font-semibold text-white">Straturi</h2>
+            <h2 className="mb-2 text-sm font-semibold text-[var(--m-text-strong)]">Straturi</h2>
             <div className="flex flex-wrap gap-1.5">
               {LAYERS.map(([id, label]) => {
                 const noSrc = LAYERS_WITHOUT_SOURCE.includes(id);
@@ -135,13 +135,13 @@ export function A01Console({ data }: { data: A01Data }) {
           <section className="m-panel p-3" aria-live="polite" aria-label="Detalii selecție" data-master-side>
             {sel ? (<>
               <div className="m-muted text-[11px] uppercase">{sel.kind}</div>
-              <div className="font-semibold text-white">{sel.title}</div>
+              <div className="font-semibold text-[var(--m-text-strong)]">{sel.title}</div>
               <ul className="mt-1 space-y-0.5 text-sm">{sel.lines.map((l) => <li key={l}>{l}</li>)}</ul>
               <button type="button" className="m-chip mt-2" onClick={() => setSel(null)}>Închide</button>
             </>) : <p className="m-muted text-sm">Atinge un punct sau un arc de pe hartă pentru detalii.</p>}
           </section>
           <section className="m-panel p-3" aria-label="Sarcini">
-            <h2 className="mb-1 text-sm font-semibold text-white">Sarcini</h2>
+            <h2 className="mb-1 text-sm font-semibold text-[var(--m-text-strong)]">Sarcini</h2>
             <ul className="space-y-1 text-sm">{data.tasks.map((t) => <li key={t.id} className="flex gap-2"><span className="flex-1">{t.text}</span><span className={`m-chip ${t.badge === "Urgent" ? "border-rose-400/60 text-rose-300" : ""}`}>{t.badge}</span></li>)}</ul>
           </section>
         </aside>
@@ -149,11 +149,11 @@ export function A01Console({ data }: { data: A01Data }) {
 
       <div className="grid gap-3 md:grid-cols-2">
         <section className="m-panel p-3" aria-label="Următoarele livrări">
-          <h2 className="mb-1 text-sm font-semibold text-white">Următoarele livrări</h2>
+          <h2 className="mb-1 text-sm font-semibold text-[var(--m-text-strong)]">Următoarele livrări</h2>
           <ul className="space-y-1 text-sm" data-master-deliveries>{next.map((a) => <li key={a.id} className="flex gap-2"><span className="flex-1">{a.lotId} → {destById.get(a.destinationId)?.label}</span><span style={{ color: progressColor(a.progress) }}>{a.daysLeft} zile · {a.kg} kg</span></li>)}</ul>
         </section>
         <section className="m-panel p-3" aria-label="Alerte">
-          <h2 className="mb-1 text-sm font-semibold text-white">Alerte</h2>
+          <h2 className="mb-1 text-sm font-semibold text-[var(--m-text-strong)]">Alerte</h2>
           <ul className="space-y-1 text-sm">{data.alerts.map((a) => <li key={a.id} className="flex gap-2"><span className={`m-chip ${a.level === "critic" ? "border-rose-400/60 text-rose-300" : a.level === "atentie" ? "border-amber-400/60 text-amber-300" : ""}`}>{a.level === "critic" ? "Critic" : a.level === "atentie" ? "Atenție" : "Info"}</span><span>{a.text}</span></li>)}</ul>
         </section>
       </div>
@@ -161,7 +161,7 @@ export function A01Console({ data }: { data: A01Data }) {
       <section className="m-panel flex items-center gap-3 px-3 py-2 text-xs" aria-label="Linie de timp">
         <span className="m-muted">Trecut</span>
         <div className="relative h-1.5 flex-1 rounded bg-gradient-to-r from-slate-600 via-cyan-400 to-slate-600"><span className="absolute left-1/2 top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white shadow" aria-hidden /></div>
-        <span className="font-semibold text-white">Astăzi</span>
+        <span className="font-semibold text-[var(--m-text-strong)]">Astăzi</span>
         <div className="h-1.5 flex-1 rounded bg-slate-700" />
         <span className="m-muted">Viitor</span>
       </section>

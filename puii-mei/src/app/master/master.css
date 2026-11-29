@@ -10,6 +10,7 @@
   --m-border: rgb(56 189 248 / 0.28);
   --m-border-strong: rgb(56 189 248 / 0.6);
   --m-text: #e6f4ff;
+  --m-text-strong: #ffffff;
   --m-muted: #9fb8cc;
   --m-accent: #22d3ee;
   --m-accent-2: #38bdf8;
@@ -50,3 +51,27 @@
   .master .m-pulse { animation: m-pulse 2.4s ease-in-out infinite; }
   @keyframes m-pulse { 50% { opacity: 0.45; } }
 }
+
+/* Tema luminoasă (machetele M05 Client, M14 Customer Care, M15 Marketing, M16 Juridic): aceleași componente. */
+.master .master-light {
+  --m-bg: #f6f1e4;
+  --m-bg-2: #fbf7ee;
+  --m-panel: rgb(255 255 255 / 0.92);
+  --m-panel-strong: #ffffff;
+  --m-border: rgb(30 80 50 / 0.18);
+  --m-border-strong: rgb(30 100 60 / 0.45);
+  --m-text: #1d2b22;
+  --m-text-strong: #10291a;
+  --m-muted: #4b5d52;
+  --m-accent: #1f7a45;
+  color: var(--m-text);
+  background: var(--m-bg);
+  border-radius: 16px;
+  padding: 12px;
+}
+.master .master-light .m-panel { backdrop-filter: none; box-shadow: 0 1px 3px rgb(0 0 0 / 0.08); }
+.master .master-light .text-emerald-300 { color: #047857; }
+.master .master-light .text-amber-300 { color: #92400e; }
+.master .master-light .text-rose-300 { color: #be123c; }
+.master .master-light .text-cyan-300 { color: #0e7490; }
+.master .master-light .text-violet-300 { color: #6d28d9; }
