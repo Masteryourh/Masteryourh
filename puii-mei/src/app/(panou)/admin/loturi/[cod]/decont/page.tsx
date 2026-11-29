@@ -93,7 +93,7 @@ export default async function LotSettlementPage({ params, searchParams }: PagePr
         ) : (
           <div className="mt-2 overflow-x-auto">
             <table className="w-full min-w-[560px] text-left">
-              <thead className="text-xs text-slate-500"><tr><th className="py-1">Comanda</th><th>Stare</th><th>Greutate</th><th>Decont</th></tr></thead>
+              <thead className="text-xs text-slate-500"><tr><th className="py-1">Comanda</th><th>Stare</th><th>Greutate (cântărită de gospodar la etichetă; corectabilă până la decont)</th><th>Decont</th></tr></thead>
               <tbody>
                 {v.parcels.map(({ parcel, accepted, settled }) => (
                   <tr key={parcel.id} className="border-t border-slate-100" data-colet={parcel.preorderNumber}>

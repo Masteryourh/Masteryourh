@@ -6,6 +6,7 @@ import { headers } from "next/headers";
 import type { GeoPoint, Parcel, Tour, User } from "@/lib/domain";
 import { DELIVERY, tempOk } from "@/lib/delivery";
 import { availabilityDate } from "@/lib/lots";
+import { toGrams } from "@/lib/economy-v2";
 import { optimizeOrder } from "@/lib/route";
 import { hashPassword, verifyPassword } from "./password";
 import { farmRepository, lotRepository } from "./repositories/catalog";
@@ -55,8 +56,13 @@ export async function tourStart(farmSlug: string): Promise<GeoPoint> {
 /* Etichete (generate de gospodar)                                    */
 /* ------------------------------------------------------------------ */
 
-/** Creează sau regenerează eticheta unei precomenzi. Regenerarea invalidează codurile vechi. */
-export async function generateLabel(preorderId: string, user: User, { regenerate = false } = {}) {
+/**
+ * Creează sau regenerează eticheta unei precomenzi. Regenerarea invalidează codurile vechi.
+ * Decizia fondatorului (29.11.2026): **eticheta (QR) se generează după cântărirea coletului de către gospodar** și
+ * conține kg-ul coletului; greutatea e baza decontului în lei/kg. Un colet decontat nu se mai recântărește.
+ */
+export async function generateLabel(preorderId: string, user: User, { regenerate = false, weightKg }: { regenerate?: boolean; weightKg?: number } = {}) {
+  if (!(typeof weightKg === "number" && Number.isFinite(weightKg) && weightKg > 0 && weightKg <= 2000)) throw new Error("Cântărește coletul: greutatea (kg) e obligatorie pentru etichetă");
   const preorder = await preorderRepository.byId(preorderId);
   if (!preorder || preorder.status === "anulata") throw new Error("Precomanda nu există sau e anulată");
   if (!preorder.lotCode) throw new Error("Precomanda nu are lot alocat");
@@ -66,6 +72,8 @@ export async function generateLabel(preorderId: string, user: User, { regenerate
   const existing = await parcelRepository.byId(preorderId);
   if (existing && !regenerate) return existing;
   if (existing?.delivered) throw new Error("Coletul a fost deja predat");
+  if (existing && (await isSettled(existing.id))) throw new Error("Coletul e deja decontat");
+  const weight = { weightGrams: toGrams(weightKg), weighedAt: new Date().toISOString(), weighedBy: actorOf(user) };
 
   const expires = new Date(availabilityDate(lot).getTime() + DELIVERY.shelfLifeDays * 86400_000);
   if (existing) {
@@ -79,6 +87,7 @@ export async function generateLabel(preorderId: string, user: User, { regenerate
       ],
       createdAt: new Date().toISOString(),
       createdBy: actorOf(user),
+      ...weight,
     });
   }
   return parcelRepository.create({
@@ -94,8 +103,11 @@ export async function generateLabel(preorderId: string, user: User, { regenerate
     createdAt: new Date().toISOString(),
     createdBy: actorOf(user),
     expiresOn: todayRo(expires),
+    ...weight,
   });
 }
+
+const isSettled = async (parcelId: string) => Boolean(await store.get("settlements", parcelId));
 
 /* ------------------------------------------------------------------ */
 /* Ture                                                               */

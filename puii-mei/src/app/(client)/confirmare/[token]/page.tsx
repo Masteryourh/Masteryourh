@@ -48,6 +48,7 @@ export default async function ClientParcelPage({ params }: PageProps<"/confirmar
           <h1 className="mt-2 font-mono text-3xl font-semibold">{parcel.preorderNumber}</h1>
           <dl className="mt-4 grid gap-x-8 gap-y-2 text-sm sm:grid-cols-3">
             <div><dt className="text-muted">Pui</dt><dd className="font-semibold">{parcel.birds}</dd></div>
+            {parcel.weightGrams ? <div><dt className="text-muted">Greutate (cântărită la gospodărie)</dt><dd className="font-semibold" data-colet-kg>{(parcel.weightGrams / 1000).toLocaleString("ro-RO")} kg</dd></div> : null}
             <div><dt className="text-muted">Gospodăria</dt><dd className="font-semibold">{farm ? `${farm.name}, ${farm.village}` : "—"}</dd></div>
             <div><dt className="text-muted">Lot · consum până la</dt><dd className="font-semibold">{parcel.lotCode} · {formatDate(parcel.expiresOn)}</dd></div>
           </dl>

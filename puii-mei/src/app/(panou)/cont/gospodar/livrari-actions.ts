@@ -24,7 +24,12 @@ const refresh = () => {
 async function generateLabelAction__impl(formData: FormData) {
   const user = await requireRole(["gospodar"]);
   const id = String(formData.get("id") ?? "");
-  await generateLabel(id, user, { regenerate: formData.get("regenerate") === "1" });
+  const weightKg = Number(String(formData.get("kg") ?? "").replace(/\s/g, "").replace(",", "."));
+  try {
+    await generateLabel(id, user, { regenerate: formData.get("regenerate") === "1", weightKg });
+  } catch (e) {
+    redirect(`/cont/gospodar?eroareEticheta=${encodeURIComponent((e as Error).message)}#livrari`);
+  }
   refresh();
   redirect(`/cont/gospodar/etichete?ids=${encodeURIComponent(id)}`);
 }
@@ -111,7 +116,7 @@ async function extensionDecisionAction__impl(formData: FormData) {
 }
 
 /* AUD-001: fiecare acțiune lasă un eveniment de audit, în aceeași tranzacție cu modificarea. */
-export const generateLabelAction = auditedAction({ action: "household.livrari.generateLabel", workspace: "household", resourceType: "livrari", fields: ["status", "lotCode", "reason", "decision", "category", "title", "amount", "date", "mode", "received", "choice", "declaredM2", "totalBirds", "startDate", "role", "standing", "kind", "pen", "type", "hours", "how"] }, generateLabelAction__impl);
+export const generateLabelAction = auditedAction({ action: "household.livrari.generateLabel", workspace: "household", resourceType: "livrari", fields: ["id", "kg", "regenerate"] }, generateLabelAction__impl);
 export const createTourAction = auditedAction({ action: "household.livrari.createTour", workspace: "household", resourceType: "livrari", fields: ["status", "lotCode", "reason", "decision", "category", "title", "amount", "date", "mode", "received", "choice", "declaredM2", "totalBirds", "startDate", "role", "standing", "kind", "pen", "type", "hours", "how"] }, createTourAction__impl);
 export const routeAction = auditedAction({ action: "household.livrari.route", workspace: "household", resourceType: "livrari", fields: ["status", "lotCode", "reason", "decision", "category", "title", "amount", "date", "mode", "received", "choice", "declaredM2", "totalBirds", "startDate", "role", "standing", "kind", "pen", "type", "hours", "how"] }, routeAction__impl);
 export const cancelTourAction = auditedAction({ action: "household.livrari.cancelTour", workspace: "household", resourceType: "livrari", fields: ["status", "lotCode", "reason", "decision", "category", "title", "amount", "date", "mode", "received", "choice", "declaredM2", "totalBirds", "startDate", "role", "standing", "kind", "pen", "type", "hours", "how"] }, cancelTourAction__impl);

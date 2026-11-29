@@ -348,6 +348,7 @@ export default async function FarmerDashboard({ searchParams }: PageProps<"/cont
       </section>
 
       <h2 id="loturi" className="mt-10 scroll-mt-6 text-2xl font-semibold">Loturi</h2>
+      {typeof sp.eroareEticheta === "string" && <p role="alert" className="mt-3 rounded-lg bg-red-50 p-3 text-sm font-medium text-red-800">{sp.eroareEticheta}</p>}
       {typeof sp.eroareLot === "string" && <p role="alert" className="mt-3 rounded-lg bg-red-50 p-3 text-sm font-medium text-red-800">{sp.eroareLot}</p>}
       {typeof sp.lotNou === "string" && <p className="mt-3 rounded-lg bg-green-50 p-3 text-sm font-medium text-green-900">Lotul {sp.lotNou} a fost creat și apare la precomandă.</p>}
       {typeof sp.lotPropus === "string" && <p className="mt-3 rounded-lg bg-amber-50 p-3 text-sm font-medium text-amber-900">Lotul {sp.lotPropus} a fost trimis spre aprobare. Apare la precomandă după ce îl aprobă Puii mei.</p>}
@@ -540,22 +541,24 @@ function LabelCell({ preorderId, parcel, delivered }: { preorderId: string; parc
     return delivered ? (
       <span className="text-xs text-muted">—</span>
     ) : (
-      <form action={generateLabelAction}>
+      <form action={generateLabelAction} className="flex items-center gap-1">
         <input type="hidden" name="id" value={preorderId} />
-        <button className={`${small} bg-grain-400 text-forest-900`}>Generează eticheta</button>
+        <input name="kg" type="number" step="0.001" min="0.001" max="2000" required placeholder="kg" aria-label="Greutatea coletului (kg)" className="w-20 rounded-lg border border-slate-300 px-2 py-1 text-xs" />
+        <button className={`${small} bg-grain-400 text-forest-900`} title="Cântărește coletul, apoi generează eticheta cu QR">Cântărit: generează eticheta</button>
       </form>
     );
   }
   return (
     <div className="flex flex-col items-start gap-1">
-      <span className="text-xs text-muted">{parcelStageLabels[parcelStage(parcel)]} · v{parcel.version}</span>
+      <span className="text-xs text-muted">{parcelStageLabels[parcelStage(parcel)]} · v{parcel.version}{parcel.weightGrams ? ` · ${(parcel.weightGrams / 1000).toLocaleString("ro-RO")} kg` : ""}</span>
       <div className="flex flex-wrap gap-1">
         <Link href={`/cont/gospodar/etichete?ids=${parcel.id}`} className={`${small} ring-1 ring-forest-900/15`}>Tipărește</Link>
         {!parcel.loaded && (
-          <form action={generateLabelAction}>
+          <form action={generateLabelAction} className="flex items-center gap-1">
             <input type="hidden" name="id" value={preorderId} />
             <input type="hidden" name="regenerate" value="1" />
-            <button className={`${small} ring-1 ring-forest-900/15`} title="Codurile vechi nu mai funcționează">Regenerează</button>
+            <input name="kg" type="number" step="0.001" min="0.001" max="2000" required defaultValue={parcel.weightGrams ? parcel.weightGrams / 1000 : undefined} aria-label="Greutatea coletului (kg)" className="w-20 rounded-lg border border-slate-300 px-2 py-1 text-xs" />
+            <button className={`${small} ring-1 ring-forest-900/15`} title="Recântărește; codurile vechi nu mai funcționează">Regenerează</button>
           </form>
         )}
       </div>
