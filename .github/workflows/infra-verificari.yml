@@ -20,22 +20,35 @@ jobs:
         run: |
           code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 20 https://www.puiimei.ro/)
           echo "www.puiimei.ro → HTTP $code"
-          test "$code" = "200"
+          test "$code" = "200" || { echo "::error::Site-ul nu răspunde (HTTP $code)."; exit 1; }
 
       - name: Cheia Neon și numărul de branch-uri
         env:
           NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
           PROJECT_ID: ${{ vars.NEON_PROJECT_ID }}
         run: |
+          # Spațiile / ghilimelele / rândurile noi copiate din greșeală se elimină; apoi se verifică forma ID-ului.
+          PROJECT_ID=$(printf '%s' "$PROJECT_ID" | tr -d '[:space:]"'"'")
+          NEON_API_KEY=$(printf '%s' "$NEON_API_KEY" | tr -d '[:space:]')
           if [ -z "$NEON_API_KEY" ] || [ -z "$PROJECT_ID" ]; then
             echo "::warning::NEON_API_KEY / NEON_PROJECT_ID nu sunt configurate (INFRA-AUTORIZARI.md, A1–A2)."
             exit 0
           fi
+          if ! printf '%s' "$PROJECT_ID" | grep -Eq '^[a-z0-9-]+$'; then
+            echo "::error::NEON_PROJECT_ID are caractere nepermise (lungime ${#PROJECT_ID}). Pune ID-ul din Neon → Settings → General → Project ID, de forma cuvant-cuvant-123456."
+            exit 1
+          fi
+          echo "Proiect Neon: $PROJECT_ID"
           auth="Authorization: Bearer $NEON_API_KEY"
-          code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 20 -H "$auth" "https://console.neon.tech/api/v2/projects/$PROJECT_ID")
+          code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 20 -H "$auth" "https://console.neon.tech/api/v2/projects/$PROJECT_ID" || echo "eroare-curl-$?")
           echo "Cheia Neon → HTTP $code"
-          test "$code" = "200" || { echo "::error::Cheia Neon nu mai e valabilă (HTTP $code). Rotește-o (A1)."; exit 1; }
-          n=$(curl -s --max-time 20 -H "$auth" "https://console.neon.tech/api/v2/projects/$PROJECT_ID/branches" | jq '.branches | length')
+          case "$code" in
+            200) ;;
+            401) echo "::error::Neon refuză cheia (401): cheia e greșită sau revocată. Pune din nou NEON_API_KEY (A1)."; exit 1 ;;
+            403|404) echo "::error::Neon nu găsește proiectul $PROJECT_ID cu această cheie (HTTP $code): verifică NEON_PROJECT_ID sau proiectul ales la cheie."; exit 1 ;;
+            *) echo "::error::Cererea către Neon a eșuat ($code)."; exit 1 ;;
+          esac
+          n=$(curl -s --max-time 20 -H "$auth" "https://console.neon.tech/api/v2/projects/$PROJECT_ID/branches" | jq '.branches | length') || { echo "::error::Lista branch-urilor Neon nu s-a putut citi."; exit 1; }
           echo "Branch-uri Neon: $n (țintă ≤ 8, limita planului 10)"
           test "$n" -le 8 || { echo "::error::$n branch-uri Neon, peste ținta de 8."; exit 1; }
 
@@ -43,7 +56,9 @@ jobs:
         env:
           CREATED: ${{ vars.NEON_API_KEY_CREATED }}
         run: |
+          CREATED=$(printf '%s' "$CREATED" | tr -d '[:space:]"')
           if [ -z "$CREATED" ]; then echo "::notice::NEON_API_KEY_CREATED nu e setată: vârsta cheii nu se verifică."; exit 0; fi
+          date -u -d "$CREATED" +%s >/dev/null 2>&1 || { echo "::error::NEON_API_KEY_CREATED trebuie să fie o dată AAAA-LL-ZZ (acum: $CREATED)."; exit 1; }
           age=$(( ( $(date -u +%s) - $(date -u -d "$CREATED" +%s) ) / 86400 ))
           echo "Cheia Neon are $age zile (rotație la 90)."
           test "$age" -lt 76 || { echo "::error::Cheia Neon are $age zile: rotește-o înainte de 90 (A1)."; exit 1; }
