@@ -74,18 +74,11 @@ test("🔒 o factură nu devine publică nici dacă formularul e trimis cu mâna
   await upload(a, "factura", factura);
   await a.goto(`/admin/gospodarii/${FARM}/documente`);
   const docId = (await a.locator("tr", { hasText: factura }).locator("a", { hasText: "Deschide" }).getAttribute("href"))!.match(/fisiere\/([^?]+)/)![1];
-  // Injectează formularul de afișare pe rândul facturii și îl trimite: serverul trebuie să refuze.
-  await a.evaluate((id) => {
-    const tpl = document.querySelector<HTMLFormElement>("form:has(input[name=afiseaza])");
-    const row = [...document.querySelectorAll("tr")].find((tr) => tr.querySelector(`a[href*="${id}"]`))!;
-    const f = (tpl?.cloneNode(true) as HTMLFormElement) ?? null;
-    if (!f) throw new Error("nu există niciun formular de afișare pe pagină");
-    f.querySelector<HTMLInputElement>("input[name=id]")!.value = id;
-    f.querySelector<HTMLInputElement>("input[name=afiseaza]")!.value = "1";
-    f.setAttribute("data-injectat", "1");
-    row.appendChild(f);
-  }, docId);
-  await a.locator("form[data-injectat] button").click();
+  // Ia un formular „Afișează public” al altui document și îi schimbă id-ul cu al facturii: serverul trebuie să refuze.
+  const form = a.locator("form:has(input[name=afiseaza][value='1'])").first();
+  await form.locator("input[name=id]").evaluate((el, id) => ((el as HTMLInputElement).value = id), docId);
+  await form.locator("button").click();
+  await a.waitForURL(/admin/);
   await a.waitForLoadState("load");
   expect((await (await browser.newContext()).request.get(`/fisiere/${docId}?vezi=1`)).status()).toBe(401);
 });
