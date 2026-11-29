@@ -36,8 +36,8 @@ export function Intention() {
           </div>
           <div className="space-y-5 text-lg leading-relaxed text-ink/85">
             <p>
-              În satele din Bucovina sunt oameni harnici și gospodării bine rânduite. Munca de acolo aduce însă rar un
-              venit pe măsură: produsele se vând ocazional, fără acte și fără un plan, iar câștigul rămâne mic.
+              În multe gospodării sunt oameni harnici și curți bine rânduite. Munca de acolo aduce însă rar un venit pe
+              măsură: produsele se vând ocazional, fără acte și fără un plan, iar câștigul rămâne mic.
             </p>
             <p>
               De aceea, mulți gospodari aleg un loc de muncă la oraș sau în altă țară, iar gospodăria rămâne fără cine
@@ -45,7 +45,8 @@ export function Intention() {
             </p>
             <p className="font-medium text-forest-900">
               Puii mei pornește de la o idee simplă: gospodăria poate deveni o mică afacere de familie, legală și
-              stabilă, fără ca gospodarul să plece de acasă.
+              stabilă, fără ca gospodarul să plece de acasă. Fiecare lot crescut aduce un venit calculat clar, pe
+              kilogramul livrat, iar cu fiecare sezon gospodăria poate crește mai mult și câștiga mai mult.
             </p>
           </div>
         </div>

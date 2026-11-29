@@ -34,7 +34,8 @@ Document de lucru: tot ce s-a stabilit până acum, ce e implementat și ce urme
 - **Greutate**: **~4,8 kg puiul curățat, gata de gătit** (prețul se calculează pe această greutate); curățat ≈ 70% din viu ⇒
   **~6,9 kg în viu**.
 - **Furaj**: randament de asimilare ~70% ⇒ 6,9 / 0,7 ≈ **9,8 kg furaj / pui** (intră în avans).
-- **Preț la client**: prețul pieței + 20–30% (acum 30 lei/kg + 20% = **36 lei/kg**).
+- **Preț la client**: **fix pe sezon** = prețul pieței la începutul sezonului + adaos (ex. 30 lei/kg + 20% = **36 lei/kg**;
+  dacă piața e la 25, 25 + adaos). Remunerarea participanților e în **lei/kg livrat** (ADR-002): companie 3, manager local 1.
 - **Alocarea precomenzilor (automată)**: clientul **nu alege lotul**; precomanda merge la **primul loc disponibil**.
   Dacă prima gospodărie disponibilă poate primi **toată comanda**, se alocă acolo. Dacă nu, clientul e **anunțat** și
   alege: **împărțire** în mai multe gospodării (livrări și plăți separate, câte una pe gospodărie) sau **așteptare**

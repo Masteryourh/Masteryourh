@@ -3,6 +3,7 @@ import { todayRo } from "@/lib/today-ro";
 import type { Lot, Preorder } from "@/lib/domain";
 import { penOrders } from "@/lib/order-pens";
 import { speciesLabels } from "@/lib/products";
+import { seasonDescriptions, seasonLabels, seasonOf } from "@/lib/economy-v2";
 import { availableBirds, lotStatus, statusLabels } from "@/lib/lots";
 import { createLotAction, decideLotAction, startPenAction, updateLotAction } from "@/app/(panou)/cont/gospodar/loturi-actions";
 import { GROWTH, lotPens, penStateLabels, penView } from "@/lib/growth";
@@ -23,6 +24,15 @@ function Fields({ lot, maxPens: maxPensProp }: { lot?: Lot; maxPens?: number }) 
           </select>
         </label>
       )}
+      <label className="text-sm font-semibold">
+        Tipul lotului
+        <select name="season" required defaultValue={lot ? seasonOf(lot) ?? "" : ""} className={input}>
+          <option value="" disabled>Alege</option>
+          {(["vara", "iarna"] as const).map((k) => (
+            <option key={k} value={k}>{seasonLabels[k]}: {seasonDescriptions[k].toLowerCase()}</option>
+          ))}
+        </select>
+      </label>
       <label className="text-sm font-semibold">
         Data estimată de pornire (primul țarc)
         <input name="startDate" type="date" required defaultValue={lot?.startDate} className={input} />

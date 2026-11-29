@@ -2,8 +2,16 @@
 
 **Decizia fondatorului din 29.11.2026:** #62, comentariul 7260494623; specificația ChatGPT în #127, `ECONOMY-V2-SETTLEMENT.md`.
 
-**Stare:** motorul de decontare v2 e scris și testat (`src/lib/economy-v2.ts`). **Nu e legat de aplicație**: fără UI, fără
-tabele noi, fără deploy. Istoricul nu se rescrie: v2 se aplică prospectiv, de la versiunea de tarife `2026-11-29.v2`.
+**Stare (29.11.2026, 20:42):** fondatorul a cerut *„Unește și mută. Curăță tot ce era vechi și înlocuiește peste tot,
+inclusiv în text.”* Am făcut următoarele:
+- politica procentuală (`economic-policy.ts`) e ștearsă, iar deciziile ei confirmate (lot, costuri eligibile, 21 de zile)
+  au trecut în `economy-v2.ts`;
+- ADR-001 e retras, iar locul lui îl ia ADR-002;
+- documentele de arhitectură sunt rescrise pe lei/kg;
+- prețul la client e fix pe sezon (Admin › Prețuri);
+- lotul are tipul vară / iarnă.
+
+Rămân de construit tabelele de decont și ecranele (§3). Istoricul comenzilor nu se rescrie.
 
 ## 1. Motorul v2 (ce face)
 

@@ -68,3 +68,13 @@ test("reconcilierea lotului: disponibil − costuri finale = rezultat; vara și 
   assert.equal(r.resultBani, r.availableBani - toBani(4440));
   assert.equal(r.mixedSeasons, false);
 });
+
+test("sezonul lotului: ales la pornire sau, pentru loturile vechi, după luna pornirii", async () => {
+  const { seasonOf, mortalityPhase } = await import("./economy-v2.ts");
+  assert.equal(seasonOf({ season: "iarna", startDate: "2026-06-01" }), "iarna");
+  assert.equal(seasonOf({ startDate: "2026-06-01" }), "vara");
+  assert.equal(seasonOf({ startDate: "2026-11-01" }), "iarna");
+  assert.equal(seasonOf({}), null);
+  assert.equal(mortalityPhase("2026-05-01", "2026-05-22"), "fereastra");
+  assert.equal(mortalityPhase("2026-05-01", "2026-05-23"), "dupa-fereastra");
+});

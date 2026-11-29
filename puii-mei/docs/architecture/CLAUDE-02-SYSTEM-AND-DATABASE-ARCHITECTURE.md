@@ -133,7 +133,7 @@ flowchart LR
 | **commerce** (Marketplace) | clienți, produse, prețuri, precomenzi, alocarea pe țarcuri, anulări | customers, products, price_lists, orders, order_lines, allocations | production, program, household |
 | **contracts** [din ChatGPT] | șabloane de contract versionate, contracte emise (client–gospodărie, administrare gospodărie–PUII MEI, investiții), acceptări și semnături | contract_templates, contract_template_versions, contracts, contract_parties, signatures | household, commerce, documents |
 | **inventory** [din ChatGPT] | stocul gospodăriei: articole, recepții, consumuri, aprovizionare (pui de o zi, furaje, materiale) | inventory_items, supply_orders, stock_movements | household, production |
-| **finance** | plăți (avans, sold), confirmări cu referință, rambursări, registrul gospodăriei, închiderea lotului, onorariul (ADR-001), facturi, investiții | payments, payment_confirmations, refunds, ledger_entries, lot_closings, fee_calculations, invoices, investments, repayments | commerce, production, household, documents |
+| **finance** | plăți (avans, sold), confirmări cu referință, rambursări, registrul gospodăriei, închiderea lotului, decontul lei/kg (ADR-002), facturi, investiții | payments, payment_confirmations, refunds, ledger_entries, lot_closings, settlements, tariffs, invoices, investments, repayments | commerce, production, household, documents |
 | **logistics** | zone, procesare (sacrificare) ca etapă, colete, ture, curieri, temperaturi | zones, processing_runs, parcels, tours, tour_stops, tour_events | commerce, production |
 | **quality** | verificări, neconformități, acțiuni corective, incidente, evaluări clienți, blocarea lotului | inspections, nonconformities, corrective_actions, incidents, ratings, lot_holds | production, logistics, household |
 | **traceability** | *fără tabele proprii de scriere*: vederi care compun istoricul lotului / produsului din celelalte module; publicare către client | vederi `traceability.*` | toate (doar citire) |
@@ -168,7 +168,7 @@ Evenimente inițiale [PROPUS]:
 | `monitoring.alert_raised` | production (job) | notifications (admin), quality |
 | `lot.ready`, `processing.completed` | production / logistics | logistics (ture), notifications |
 | `parcel.delivered`, `parcel.confirmed` | logistics | finance (sold), quality (evaluare) |
-| `lot.closed` | finance | finance (calcul onorariu ADR-001), analytics |
+| `lot.closed` | finance | finance (decont lei/kg, ADR-002), analytics |
 | `compliance.gate_changed`, `household.standing_changed` | household | production / commerce (blocare activitate) |
 | `nonconformity.opened`, `lot.hold_placed` | quality | commerce / logistics (blocare livrare) |
 
@@ -476,8 +476,7 @@ create table program.cost_standards (       -- rețete și costuri standard vers
   approved_at        timestamptz,
   unique (program_version_id, category, basis)
 );
--- Folosire: bugetul lotului, avansul (pui + furaj), și — dacă ADR-001 se definește pe „cheltuieli standard” —
--- calculul onorariului. Abaterile real vs. standard se înregistrează în finance.cost_variances.
+-- Folosire: bugetul lotului, avansul (pui + furaj) și estimarea în lei/kg înainte de producție (ADR-002). Abaterile real vs. standard se înregistrează în finance.cost_variances.
 ```
 
 ### 8.4 production
@@ -755,7 +754,7 @@ create table finance.ledger_entries (       -- registrul gospodăriei (cheltuiel
   lot_id        uuid references production.lots(id),
   direction     text not null check (direction in ('cheltuiala','venit')),
   category      text not null,              -- catalog: pui, furaj, sanatate, energie, asternut, ambalaje, transport,
-                                            -- manopera, taxe, onorariu_puii_mei, contabilitate, vanzare, avans, altele
+                                            -- manopera, taxe, tarif_puii_mei_lei_kg, contabilitate, vanzare, avans, altele
   counterparty  text not null,
   description   text not null,
   amount_bani   bigint not null check (amount_bani > 0),
@@ -773,15 +772,15 @@ create table finance.ledger_entries (       -- registrul gospodăriei (cheltuiel
 create index on finance.ledger_entries (household_id, occurred_on);
 create index on finance.ledger_entries (lot_id);
 
-create table finance.lot_closings (           -- închiderea lotului și calculul onorariului (ADR-001)
+create table finance.lot_closings (           -- reconcilierea lotului (ADR-002): disponibil − costuri finale
   id               uuid primary key,
   lot_id           uuid not null unique references production.lots(id),
-  revenue_bani     bigint not null,
-  expenses_bani    bigint not null,
-  difference_bani  bigint generated always as (revenue_bani - expenses_bani) stored,
-  fee_pct          numeric(5,2) not null default 10.00,          -- [CONFIRMAT ADR-001]
-  fee_bani         bigint not null,              -- = round(fee_pct% × max(0, difference)); calculat de aplicație
-  rules_version    text not null,                -- definiția venituri / cheltuieli [DESCHIS ADR-001]
+  season           text not null check (season in ('vara','iarna')),
+  delivered_grams  bigint not null,
+  available_bani   bigint not null,              -- suma „disponibil” a livrărilor (încasat − tarife − rambursare)
+  final_costs_bani bigint not null,
+  result_bani      bigint generated always as (available_bani - final_costs_bani) stored,
+  tariff_version   text not null,                -- versiunea tarifelor lei/kg (ex. 2026-11-29.v2)
   status           text not null check (status in ('calcul','verificat_gospodar','aprobat','facturat','contestat')),
   /* audit */
 );
@@ -798,7 +797,7 @@ create table finance.cost_variances (       -- abateri real vs. standard [din Ch
   /* audit */
 );
 
-create table finance.invoices (               -- facturi PUII MEI → gospodărie (onorariu)
+create table finance.invoices (               -- facturi PUII MEI → gospodărie (tarif lei/kg livrat, ADR-002)
   id           uuid primary key,
   household_id uuid not null references household.households(id),
   lot_closing_id uuid references finance.lot_closings(id),
@@ -1231,7 +1230,7 @@ erDiagram
   PAYMENTS ||--o{ PAYMENT_CONFIRMATIONS : dovada
   HOUSEHOLDS ||--o{ LEDGER_ENTRIES : registru
   LOTS ||--o| LOT_CLOSINGS : inchidere
-  LOT_CLOSINGS ||--o| INVOICES : onorariu
+  LOT_CLOSINGS ||--o| INVOICES : tarif_lei_kg
   ORDERS ||--o| PARCELS : colet
   TOURS ||--o{ TOUR_STOPS : opriri
   PARCELS ||--o{ TOUR_STOPS : "in tura"
@@ -1270,7 +1269,7 @@ erDiagram
 | INV-08 | O gospodărie fără Compliance Gate valid sau suspendată nu poate avea lot nou / alocări noi | verificare în `production.createLot` și `commerce.reserveCapacity` pe `households.standing` și `compliance_status` |
 | INV-09 | Țarcurile unui lot pornesc în fereastra de 7 zile; un lot pe rând (dacă programul o cere) | verificare în `startPen` / `createLot` pe parametrii versiunii de program |
 | INV-10 | Prețul comenzii nu se schimbă după plasare | `orders.price_list_id` + `order_lines.unit_price_bani` înghețate |
-| INV-11 | Onorariul = 10% × max(0, venituri − cheltuieli), o singură închidere pe lot | `lot_closings.lot_id unique`; formula în aplicație + test; `fee_pct` [CONFIRMAT ADR-001] |
+| INV-11 | Decontul = tarif (lei/kg, versionat) × kg livrate, idempotent pe livrare; o singură reconciliere pe lot (ADR-002) | `lot_closings.lot_id unique`; formula în aplicație + test; `fee_pct` [CONFIRMAT ADR-001] |
 | INV-12 | Aceeași cheie de idempotență cu alt conținut e respinsă [din ChatGPT] | hash-ul cererii păstrat lângă cheie; `IDEMPOTENCY_CONFLICT` (409) |
 | INV-13 | Un fișier nescanat sau infectat nu se servește | `documents.files.scan_status = 'curat'` verificat la descărcare |
 | INV-14 | Jurnalul de audit nu poate fi modificat nedetectat | lanț `prev_hash` / `row_hash`; job de verificare + alertă |
@@ -1351,7 +1350,7 @@ Nucleul (identity, household, commerce, finance, logistics, quality, traceabilit
 - [ ] Fiecare invariant din §10 are un test automat definit înainte de implementare:
   INV-01 test de concurență; INV-02 retry dublu; INV-03 al doilea avans respins; INV-05 confirmare fără document
   respinsă; INV-06 `UPDATE` pe tabel append-only respins de baza de date; INV-07 / INV-08 alocare refuzată;
-  INV-11 calcul onorariu pe exemple (pozitiv, zero, negativ).
+  INV-11 decont lei/kg pe exemple (0 kg, livrări parțiale, reîncercări, rotunjire la ban).
 - [ ] Testele de migrare (M2) rulează în CI pe un export anonimizat.
 - [ ] Varianta ChatGPT pentru același capitol e comparată, iar diferențele sunt rezolvate prin ADR.
 

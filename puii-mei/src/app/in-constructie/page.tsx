@@ -4,7 +4,7 @@ import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "În construcție",
-  description: "Puii mei – pui crescuți la comandă în gospodării din Bucovina. Lansăm în curând.",
+  description: "Puii mei – pui crescuți la comandă în gospodării partenere. Lansăm în curând.",
   robots: { index: false, follow: false },
 };
 
@@ -28,9 +28,9 @@ export default function UnderConstructionPage() {
         <span className="mt-10 inline-block rounded-md px-3 py-1 text-xs font-bold tracking-[0.18em] text-black uppercase" style={{ background: "#f5c400" }}>
           Site în construcție
         </span>
-        <h1 className="mt-5 text-title text-white [text-shadow:0_4px_20px_rgba(0,0,0,0.3)]">Pregătim lansarea în Bucovina</h1>
+        <h1 className="mt-5 text-title text-white [text-shadow:0_4px_20px_rgba(0,0,0,0.3)]">Pregătim lansarea</h1>
         <p className="mx-auto mt-4 max-w-md text-lead text-white/90">
-          Pui crescuți la comandă, fără grabă, în gospodării de la munte. Revino curând.
+          Pui crescuți la comandă, fără grabă, în gospodării partenere. Revino curând.
         </p>
 
         <div className="mx-auto mt-10 max-w-sm rounded-3xl bg-white/90 p-6 text-sm text-ink backdrop-blur">

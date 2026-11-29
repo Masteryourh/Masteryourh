@@ -200,14 +200,14 @@ Toate entitățile sunt documente JSON în tabelul unic `documents(collection, i
 | Limite | 10.000 pui / an, 300 / lot (editabile) | `lib/governance.ts` | [DESCHIS juridic] |
 | Greutate pui curățat | 4,8 kg (≈70% din viu) | `lib/pricing.ts` | [CONFIRMAT ca ipoteză] |
 | Furaj / pui | ~9,8 kg (asimilare 70%); `README.md` încă spune ~6 kg (neactualizat) | `lib/pricing.ts` | ipoteză — de validat zootehnic; README de corectat |
-| Preț client | piață × (1 + adaos); implicit 30 lei + 20% = 36 lei/kg, editabil | `settings` | [CONFIRMAT ca model]; valoarea de piață se actualizează |
+| Preț client | fix pe sezon: piața la începutul sezonului × (1 + adaos); editabil | `settings` | [CONFIRMAT 29.11.2026] |
 | Avans | pui de o zi + furaj, plătit gospodăriei, scăzut din total | `lib/pricing.ts` | [CONFIRMAT] (F1, SC-041) |
 | Livrare gratuită | nu (prag 0, editabil) | `settings` | [CONFIRMAT de PO] |
 | Alocare | primul lot cu loc pentru toată comanda; altfel clientul alege împărțire / așteptare | `server/allocation.ts` | [CONFIRMAT de PO] |
 | Monitorizare | alertă la țarc nemutat 2 zile, poză lipsă > 7 zile | `lib/growth-log.ts` | [CONFIRMAT de PO] |
 | Lanț de frig | 0–4 °C; termen consum 5 zile | `lib/delivery.ts` | [DESCHIS] — de validat DSVSA (SC-021) |
 | Rambursare investiție | lei / pui livrat, „de stabilit” | `investments` | [DESCHIS] |
-| Onorariu PUII MEI | **nu există în cod** | — | [CONFIRMAT, ADR-001]: 10% din (venituri − cheltuieli); definițiile [DESCHIS] |
+| Remunerare | lei/kg livrat: companie 3, manager local 1 (ADR-002) | `src/lib/economy-v2.ts` | [CONFIRMAT 29.11.2026]; alte roluri [DESCHIS] |
 
 ---
 
@@ -230,7 +230,7 @@ fiecare rol, fluxul curierului, registrul fiscal, investiții, încărcare fiși
 |---|---|---|---|---|
 | CX-01 | Contractul clientului e **tripartit**, ECORATE apare ca parte („Consultantul”) | `/comanda/[token]/contract` | BA §3: contract comercial **gospodărie–client**; tripartit = [VALIDARE], nu impus; PUII MEI = prestator B2B al gospodăriei | Contractul clientului devine bipartit (gospodărie–client), cu PUII MEI menționat ca administrator / reprezentant al gospodăriei în limita mandatului; textul final de la jurist |
 | CX-02 | Pagina publică `/cifre` arată venituri / cheltuieli / profit **pe fiecare gospodărie** | `app/(site)/cifre` | BA-010 / DEC-009: ce date vede fiecare actor e [DESCHIS] + GDPR | Doar totaluri agregate până la decizie |
-| CX-03 | Onorariul PUII MEI nu există în model; registrul fiscal nu are categoria „onorariu PUII MEI” și nici calculul profitului eligibil | `lib/documents.ts`, `expenses` | ADR-001: 10% din (venituri − cheltuieli) | Modul Finance: închidere lot → venituri − cheltuieli → onorariu 10% → factură, după definirea veniturilor / cheltuielilor |
+| CX-03 | Rezolvat parțial: motorul de decontare în lei/kg există (`economy-v2.ts`); lipsesc tabelele de decont și UI-ul | `lib/economy-v2.ts` |
 | CX-04 | Confirmarea avansului se face prin click („primit”) de gospodar / admin, fără referință bancară | `plati-actions.ts`, `FeedCell` | F1 pas 4 + SC-017: confirmare cu document / identificator extern | Câmp obligatoriu: referință extras / OP + document atașat |
 | CX-05 | Rambursarea investițiilor „lei / pui livrat” | `investments.repayment` | DEC-007: statutul investitorilor [DESCHIS] | Păstrat ca funcție internă, neexpusă juridic până la decizie |
 | CX-06 | „Un lot pe rând” și limitele 10.000 / 300 aplicate ca reguli dure | `governance.ts`, `growth.ts` | SC-019: ipoteze configurabile, nevalidate legal | Mutate în configurație versionată pe program (Program Engine) |
@@ -270,7 +270,7 @@ fiecare rol, fluxul curierului, registrul fiscal, investiții, încărcare fiși
 | 6 | Producție | parțial | lipsesc: efectiv cu evenimente, greutate, randament, predicții, calendar |
 | 7 | Comercial | parțial | lipsesc: facturare, rambursări, produse multiple, contract corect (CX-01) |
 | 8 | Trasabilitate | bun | jurnal + documente + livrare; lipsesc procesarea ca etapă și incidentele |
-| 9 | Financiar | parțial | registru fiscal; lipsesc POE, onorariu, decontări, reconciliere bancară |
+| 9 | Financiar | parțial | registru fiscal; lipsesc tabelele de decont lei/kg (motorul există), reconciliere bancară |
 | 10 | Logistic | parțial | livrări bune; lipsesc aprovizionare, stocuri, procesare |
 | 11 | Calitate și conformitate | slab | evaluări clienți + documente; lipsesc Compliance Gate, neconformități, acțiuni corective |
 | 12 | Agenți AI | absent | |
@@ -287,9 +287,8 @@ fiecare rol, fluxul curierului, registrul fiscal, investiții, încărcare fiși
 
 ## 12. Decizii noi descoperite în documentele aprobate (de reflectat în cod și în spec)
 
-- **[CONFIRMAT de PO, 23 nov. 2026 — ADR-001]** Onorariul PUII MEI = **10% din (venituri − cheltuieli)** per lot / ciclu,
-  facturat gospodăriei; înlocuiește „20% din POE” din BA §14. Definiția exactă a veniturilor și cheltuielilor: [DESCHIS]
-  (`adr/ADR-001-ONORARIU-PUII-MEI.md`).
+- **[CONFIRMAT de PO, 29 nov. 2026 — ADR-002]** Remunerarea e în **lei/kg livrat** (companie 3, manager local 1); formula
+  procentuală (ADR-001) e retrasă (`adr/ADR-002-ECONOMIA-LEI-PE-KG.md`).
 - **[CONFIRMAT, SC-041]** Clientul plătește integral gospodăriei; PUII MEI încasează doar de la gospodărie.
 - **[CONFIRMAT, SC-042]** Contabilitatea e externalizată, plătită din contul gospodăriei.
 - **[PROPUS, SC-043]** Compliance Gate obligatoriu înainte de orice activitate comercială.
