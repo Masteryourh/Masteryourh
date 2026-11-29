@@ -8,7 +8,11 @@ import { join, relative } from "node:path";
  * Le scrie numai funcția lor de proiecție, din lista de mai jos; nicio acțiune, pagină sau rută nu le atinge direct.
  * Un panou nou se adaugă aici conștient, odată cu funcția lui de reconstruire.
  */
-const ALLOWED = new Set(["src/server/metrics-read-model.ts"]);
+const ALLOWED = new Set([
+  "src/server/metrics-read-model.ts",
+  // Maparea turnului ICA (migrarea): numește colecția ca s-o copieze în proiectii.read_models; nu scrie în ea.
+  "src/lib/ica/turn/spec.ts",
+]);
 const ROOT = process.cwd();
 const files = (dir: string): string[] =>
   readdirSync(dir).flatMap((n) => {

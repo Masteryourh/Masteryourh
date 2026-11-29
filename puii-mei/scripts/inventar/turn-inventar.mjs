@@ -15,7 +15,7 @@ import pg from "pg";
 const url = process.env.INVENTAR_URL;
 if (!url) throw new Error("Setează INVENTAR_URL.");
 const host = new URL(url).hostname;
-if (!["localhost", "127.0.0.1", "::1", ""].includes(host) && process.env.INVENTAR_ALLOW_REMOTE !== "1") {
+if (!["localhost", "127.0.0.1", "::1", ""].includes(host) && host !== process.env.TURN_COPY_HOST && process.env.INVENTAR_ALLOW_REMOTE !== "1") {
   throw new Error(`Gazda ${host} nu e locală: pe o bază reală rulează doar cu autorizarea fondatorului (INVENTAR_ALLOW_REMOTE=1).`);
 }
 

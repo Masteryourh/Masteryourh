@@ -1,5 +1,6 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import pg from "pg";
+import { randomUUID } from "node:crypto";
 
 /**
  * CG-04: locurile unui lot nu pot fi depășite, pe nicio cale (alocare automată simultană, alocare manuală, reactivare,
@@ -164,7 +165,7 @@ test("date istorice peste capacitate: adminul vede avertismentul, iar lotul nu m
   const template = (await db.query(`select data from documents where collection = 'preorders' limit 1`)).rows[0].data;
   for (const [i, birds] of [30, 20].entries()) {
     const id = `istoric-${code}-${i}`;
-    const doc = { ...template, id, number: `PM9999-IS${i}${seq}`, birds, lotCode: code, status: "alocata-lot", parentNumber: undefined, allocation: undefined };
+    const doc = { ...template, id, number: `PM9999-IS${i}${seq}`, birds, lotCode: code, status: "alocata-lot", parentNumber: undefined, allocation: undefined, trackingToken: randomUUID() };
     await db.query(`insert into documents (collection, id, data) values ('preorders', $1, $2)`, [id, JSON.stringify(doc)]);
   }
   const page = await admin(browser);
