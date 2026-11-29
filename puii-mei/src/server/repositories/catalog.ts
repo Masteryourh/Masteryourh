@@ -116,6 +116,18 @@ export async function lotSeatCapacity(code: string, totalBirds?: number) {
   return { capacity: Math.max(0, (totalBirds ?? lot.totalBirds) - lot.reservedBirds), baseReserved: lot.reservedBirds };
 }
 
+/** `lotSeatCapacity` pentru mai multe loturi, dintr-o singură citire (verificarea globală a locurilor, Admin). */
+export async function lotSeatCapacities(codes: string[]) {
+  const wanted = new Set(codes);
+  const stored = new Map((await store.list<StoredLot>(LOTS)).filter((l) => wanted.has(l.code)).map((l) => [l.code, l]));
+  const out = new Map<string, { capacity: number; baseReserved: number }>();
+  for (const code of codes) {
+    const lot = stored.get(code) ?? lots.find((l) => l.code === code);
+    if (lot) out.set(code, { capacity: Math.max(0, lot.totalBirds - lot.reservedBirds), baseReserved: lot.reservedBirds });
+  }
+  return out;
+}
+
 export type NewLot = Pick<Lot, "farmSlug" | "species" | "breed" | "startDate" | "growthDays" | "totalBirds" | "feed" | "processor" | "notes" | "pens">;
 
 /** Implicit doar loturile aprobate (publice); `{ all: true }` în panouri. */

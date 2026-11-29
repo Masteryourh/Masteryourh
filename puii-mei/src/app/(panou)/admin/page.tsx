@@ -50,9 +50,9 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
   ]);
   const farmName = new Map(farms.map((f) => [f.slug, f.name]));
   const lotFarm = new Map(lots.map((l) => [l.code, l.farmSlug]));
-  const payments = new Map(
-    (await Promise.all(farms.map((f) => farmPaymentRepository.bySlug(f.slug)))).filter((x) => x !== null).map((x) => [x.id, x]),
-  );
+  // O singură citire (înainte: una pe gospodărie); activarea IBAN-urilor ajunse la termen rămâne în `list()`.
+  const farmSlugs = new Set(farms.map((f) => f.slug));
+  const payments = new Map((await farmPaymentRepository.list()).filter((x) => farmSlugs.has(x.id)).map((x) => [x.id, x]));
   const zoneName = new Map(zones.map((z) => [z.id, z.name]));
   const seatProblems = await seatViolations();
   const ibanPending = [...payments.values()]

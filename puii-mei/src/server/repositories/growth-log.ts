@@ -11,7 +11,7 @@ export const growthLogRepository = {
   async list(): Promise<GrowthEntry[]> {
     return (await store.list<GrowthEntry>(COLLECTION)).sort((a, b) => b.at.localeCompare(a.at));
   },
-  async byLot(code: string) {
+  async byLot(code: string | string[]) {
     return (await store.findBy<GrowthEntry>(COLLECTION, "lotCode", code)).sort((a, b) => b.at.localeCompare(a.at));
   },
   /** Notările din ziua `date` (AAAA-LL-ZZ), prin indexul pe zi: fără citirea istoricului. */

@@ -1,5 +1,6 @@
 import { todayRo } from "@/lib/today-ro";
 import "server-only";
+import { cache } from "react";
 import { tourRepository } from "./repositories/delivery";
 import { farmRepository, lotRepository } from "./repositories/catalog";
 import { growthLogRepository } from "./repositories/growth-log";
@@ -16,11 +17,23 @@ export interface AdminAlert {
   href: string;
 }
 
-/** Ce cere atenția adminului: cereri de prelungire ale curierilor și abateri de la monitorizarea creșterii. */
-export async function adminAlerts(): Promise<AdminAlert[]> {
-  const [tours, lots, entries, farms] = await Promise.all([tourRepository.list(), lotRepository.list({ all: true }), growthLogRepository.list(), farmRepository.listAll()]);
+/**
+ * Ce cere atenția adminului: cereri de prelungire ale curierilor și abateri de la monitorizarea creșterii.
+ * `cache` (React): layout-ul Admin și pagina Astăzi o cer în aceeași cerere; se calculează o singură dată pe cerere.
+ */
+export const adminAlerts = cache(async function adminAlerts(): Promise<AdminAlert[]> {
+  const [tours, lots, farms] = await Promise.all([tourRepository.list(), lotRepository.list({ all: true }), farmRepository.listAll()]);
+  // Doar jurnalul loturilor care pot avea alerte (cu țarcuri pornite, încă în creștere), nu tot istoricul.
+  const now = new Date();
+  const growing = lots.filter((l) => {
+    const first = l.penStarts?.[0]?.date;
+    if (!first) return false;
+    const age = (now.getTime() - Date.parse(`${first}T00:00:00Z`)) / 86400_000;
+    return age > -1 && age < l.growthDays + 1;
+  });
+  const entries = growing.length ? await growthLogRepository.byLot(growing.map((l) => l.code)) : [];
   const farmName = new Map(farms.map((f) => [f.slug, f.name]));
-  const growth: AdminAlert[] = growthAlerts(lots, entries).map((g) => ({
+  const growth: AdminAlert[] = growthAlerts(growing, entries, now).map((g) => ({
     id: g.id,
     kind: "crestere",
     at: todayRo(),
@@ -51,4 +64,4 @@ export async function adminAlerts(): Promise<AdminAlert[]> {
         })),
     )
     .sort((a, b) => b.at.localeCompare(a.at))];
-}
+});
