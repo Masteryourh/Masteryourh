@@ -23,6 +23,7 @@ const LABELS: Record<string, string> = {
   "/admin/mesaje": "Mesaje netrimise",
   "/admin/azi": "Astăzi",
   "/admin/diagnostic": "Diagnostic tehnic",
+  "/admin/setari/acces": "Setări › Acces",
   "/cont/gospodar": "Gospodăria mea",
   "/cont/gospodar/jurnal": "Jurnal de creștere",
   "/cont/gospodar/documente": "Documente și cheltuieli",
