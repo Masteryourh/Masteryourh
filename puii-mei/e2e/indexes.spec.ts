@@ -47,4 +47,7 @@ test("Admin › Diagnostic tehnic: măsoară latența reală la baza de date", a
   await expect(page.locator("[data-ceiling]")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Unde rulează" })).toBeVisible();
   await expect(page.getByText("Comandă după număr (index)")).toBeVisible();
+  // Raportul trecerii pe turnul ICA (pe o bază nouă: catalogul demo).
+  await expect(page.locator("[data-diagnostic=turn]")).toContainText("Turnul ICA");
+  await expect(page.locator("[data-turn-tabele]")).toContainText("productie.farm_profiles");
 });
