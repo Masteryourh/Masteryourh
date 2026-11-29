@@ -1,6 +1,7 @@
 import "server-only";
 import type { User } from "@/lib/domain";
 import { farmRepository } from "./repositories/catalog";
+import { sameWorld } from "@/lib/sandbox";
 
 /**
  * Teritoriul managerilor: managerul local are o comună, managerul zonal mai multe; adminul vede toate comunele.
@@ -15,8 +16,12 @@ export async function communesFor(user: User): Promise<string[]> {
   return [];
 }
 
-/** Gospodăriile active din comunele managerului. */
+/**
+ * Gospodăriile active din comunele managerului. Managerul din simulare („rădăcina temp”, src/lib/sandbox.ts) vede doar
+ * gospodăriile simulării, iar managerul real doar pe cele reale, chiar dacă sunt în aceeași comună. Adminul vede tot.
+ */
 export async function farmsInScope(user: User) {
   const communes = new Set(await communesFor(user));
-  return (await farmRepository.list()).filter((f) => f.commune && communes.has(f.commune));
+  const inCommunes = (await farmRepository.list()).filter((f) => f.commune && communes.has(f.commune));
+  return user.role === "admin" ? inCommunes : sameWorld(user, inCommunes);
 }

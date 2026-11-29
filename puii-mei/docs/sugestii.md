@@ -82,8 +82,9 @@ _Ultima actualizare: 28 noiembrie 2026_
       peste PWA, confirmarea pașilor cu audit. Planul se propune fondatorului înainte de implementare.
 - [ ] **Neon: curățarea automată a branch-urilor** (amânat de fondator, 28 nov. 2026): secretul GitHub
       `NEON_API_KEY` (+ `NEON_PROJECT_ID`); pașii se dau fondatorului când reluăm.
-- [ ] **Izolarea simulării** (P0, 28 nov. 2026, PR `claude/simulare-izolare`): precomenzile reale nu mai intră în
-      loturile din „rădăcina temp”; imediat: închiderea precomenzilor la loturile demonstrative deschise din Admin → Loturi.
+- [x] **Izolarea simulării** (P0, 28 nov. 2026): precomenzile reale nu mai intră în loturile din „rădăcina temp” (#103,
+      unit); managerii demo văd doar gospodăriile simulării, cei reali doar pe cele reale (`claude/simulare-scope-manager`).
+      De făcut de fondator: închiderea precomenzilor la loturile demonstrative deschise din Admin → Loturi.
 - [ ] **Direcție de design: bara laterală „glassy”** (27 nov. 2026, cerută de fondator – de ținut cont la toate
       modificările următoare de panou). Model: „Glassy Sidebar V5” (code.xr). Ce păstrăm din el:
       - panou flotant cu colțuri foarte rotunjite, fundal translucid (blur) peste imagine / culoare caldă;
