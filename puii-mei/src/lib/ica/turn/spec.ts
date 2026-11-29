@@ -76,12 +76,14 @@ export const TABLES: TableSpec[] = [
   { collection: "expenses", table: "financiar.expenses", cols: [FARM(), LOT(), fk(t("documentId"), "documente.documents"), t("kind"), t("category"), n("amount"), d("date"), t("supplier"), t("invoiceNumber"), ts("createdAt"), t("createdBy"), ts("confirmedAt"), t("confirmedBy")] },
   { collection: "investments", table: "financiar.investments", cols: [fk(t("investorId"), "identitate.users"), FARM(), t("status")] },
   { collection: "preturi", table: "financiar.prices", cols: [] },
+  { collection: "iban-audit", table: "financiar.account_audit", cols: [FARM(), ts("at"), t("action"), t("by")] },
   // control
   { collection: "legal", table: "control.legal_sources", cols: [t("kind"), t("title"), t("url"), d("date"), b("verified"), ts("createdAt"), t("createdBy")] },
   { collection: "settings", table: "control.settings", cols: [] },
   { collection: "livrare", table: "control.delivery_settings", cols: [] },
   { collection: "outbox", table: "control.outbox", cols: [t("status"), t("kind"), n("attempts"), ts("createdAt"), ts("nextAttemptAt"), ts("sentAt")] },
   { collection: "rate-limits", table: "control.rate_limits", cols: [] },
+  { collection: "digest-log", table: "control.digest_log", cols: [] },
   // proiectii
   { collection: "read-models", table: "proiectii.read_models", cols: [ts("computedAt")] },
 ];

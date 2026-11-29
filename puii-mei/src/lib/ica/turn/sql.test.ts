@@ -37,3 +37,18 @@ test("numele coloanelor: snake_case", () => {
   assert.equal(snake("_temp"), "temp");
   assert.equal(snake("sha256"), "sha256");
 });
+
+test("fiecare colecție folosită de server are tabel în turn (altfel scrierea ar eșua în producție)", async () => {
+  const { readdirSync, readFileSync, statSync } = await import("node:fs");
+  const { join } = await import("node:path");
+  const walk = (d: string): string[] => readdirSync(d).flatMap((n) => { const p = join(d, n); return statSync(p).isDirectory() ? walk(p) : /\.ts$/.test(n) && !/\.test\.ts$/.test(n) ? [p] : []; });
+  const NOT_COLLECTIONS = new Set(["cifre", "env-admin"]); // id-uri, nu colecții
+  const known = new Set(TABLES.map((s) => s.collection));
+  const used = new Set<string>();
+  for (const f of walk(join(process.cwd(), "src/server"))) {
+    const src = readFileSync(f, "utf8");
+    for (const m of src.matchAll(/^\s*(?:export )?const [A-Z_]+ = "([a-z][a-z-]*)";/gm)) if (!NOT_COLLECTIONS.has(m[1])) used.add(m[1]);
+    for (const m of src.matchAll(/store\.\w+(?:<[^>(]*>)?\(\s*"([a-z][a-z-]*)"/g)) used.add(m[1]);
+  }
+  assert.deepEqual([...used].filter((c) => !known.has(c)).sort(), []);
+});
