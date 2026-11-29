@@ -1,7 +1,7 @@
 import "server-only";
 import type { User } from "@/lib/domain";
 import { farmRepository } from "./repositories/catalog";
-import { sameWorld } from "@/lib/sandbox";
+import { farmsVisibleTo } from "./corridor";
 
 /**
  * Teritoriul managerilor: managerul local are o comună, managerul zonal mai multe; adminul vede toate comunele.
@@ -23,5 +23,6 @@ export async function communesFor(user: User): Promise<string[]> {
 export async function farmsInScope(user: User) {
   const communes = new Set(await communesFor(user));
   const inCommunes = (await farmRepository.list()).filter((f) => f.commune && communes.has(f.commune));
-  return user.role === "admin" ? inCommunes : sameWorld(user, inCommunes);
+  // ICA pas 2: comunele și lumea (real / simulare) le decide Librarian-ul; adminul vede tot.
+  return farmsVisibleTo(user, inCommunes);
 }

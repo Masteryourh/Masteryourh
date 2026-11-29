@@ -1,4 +1,5 @@
 import "server-only";
+import { canManageFarmVia } from "./corridor";
 import { todayRo } from "@/lib/today-ro";
 import { randomUUID } from "node:crypto";
 import { headers } from "next/headers";
@@ -32,8 +33,9 @@ export const clientParcelUrl = (origin: string, p: Parcel) => `${origin}/confirm
 export const courierTourUrl = (origin: string, t: Tour) => `${origin}/livrare/${t.token}`;
 
 /** Gospodarul își administrează doar gospodăria; adminul, oricare. */
+/** ICA pas 2: decizia vine din Librarian (`decide`), punctul unic de politică; echivalența e testată. */
 export function canManageFarm(user: User, farmSlug: string) {
-  return user.role === "admin" || (user.role === "gospodar" && user.farmSlug === farmSlug);
+  return canManageFarmVia(user, farmSlug);
 }
 
 const actorOf = (user: User) => `${user.name} (${user.role})`;
