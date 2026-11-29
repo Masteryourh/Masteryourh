@@ -57,7 +57,7 @@ export function MasterShell({ children }: { children: ReactNode }) {
           ))}
         </nav>
         <nav className="m-nav mt-4 space-y-0.5 border-t border-[var(--m-border)] pt-4 text-sm">
-          <Link href="/master/vama" aria-current={special === "VAMA" ? "page" : undefined} className="flex items-center gap-2.5 rounded-lg px-3 py-1.5 text-[var(--m-muted)] hover:bg-white/5 hover:text-white">
+          <Link href="/master/m02/a19" aria-current={special === "VAMA" || pageId === "A19" ? "page" : undefined} className="flex items-center gap-2.5 rounded-lg px-3 py-1.5 text-[var(--m-muted)] hover:bg-white/5 hover:text-white">
             <Icon d="M6 6a2 2 0 100 4 2 2 0 000-4zm0 8a2 2 0 100 4 2 2 0 000-4zm12-8a2 2 0 100 4 2 2 0 000-4zM8 8c4 0 4 8 8 8M8 16c3 0 4-4 8-8" /> VAMA
           </Link>
           <Link href="/master/builder" aria-current={special === "Interface Builder" ? "page" : undefined} className="flex items-center gap-2.5 rounded-lg px-3 py-1.5 text-[var(--m-muted)] hover:bg-white/5 hover:text-white">

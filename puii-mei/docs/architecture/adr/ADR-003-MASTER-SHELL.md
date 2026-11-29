@@ -35,3 +35,13 @@
 - Panoul admin clasic (`/admin`) rămâne neschimbat; MASTER îl înlocuiește treptat, modul cu modul.
 - Trecerea A01 pe date reale cere: mufele V01/V02/V05 aprobate și sursele pentru straturile dezactivate.
 - Interface Builder va compune pagini doar din componente înregistrate, legate la mufe VAMA aprobate.
+
+## A07 Financiar și A19 VAMA (adăugate în același PR)
+
+- **A07** (`/master/m02/a07`), date demo: fiecare decont trece prin motorul real `settleDelivery` (economia v2):
+  companie 3 lei/kg, manager local 1 leu/kg, rambursare 3–10 lei/kg plafonată la sold. Fără comision procentual.
+  Costul real pe kg se ia pe carcasa comercializabilă, la cântărire. KPI, cash flow pe 12 luni, decontări pe lot,
+  tranzacții cu filtru, căutare și export CSV.
+- **A19** (`/master/m02/a19`): panoul de conectare V01–V18 → elementele paginii, din registrul VAMA. Linia punctată
+  marchează o priză fără sursă. Matricea de operațiuni se editează doar ca ciornă locală. Operațiile incompatibile
+  cu tipul prizei sunt blocate. „Publică versiunea” rămâne inactiv până la aprobarea publicării versionate.

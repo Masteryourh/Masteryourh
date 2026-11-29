@@ -61,3 +61,32 @@ test("mobil: fără depășire orizontală, selector de modul", async ({ browser
   expect(overflow).toBeLessThanOrEqual(1);
   await a.screenshot({ path: "test-results/master-a01-mobil.png", fullPage: true });
 });
+
+test("A07 Financiar: tarife lei/kg, decontări, filtru tranzacții", async ({ browser }) => {
+  const a = await admin(browser);
+  await a.goto("/master/m02/a07");
+  await expect(a.locator("[data-master-page=A07] [data-demo-badge]")).toBeVisible();
+  await expect(a.locator("[data-a07-unit]")).toContainText("3 lei/kg");
+  await expect(a.locator("[data-a07-unit]")).toContainText("1 leu/kg");
+  await expect(a.locator("[data-a07-unit]")).not.toContainText("%");
+  await expect(a.locator("[data-a07-lots] tbody tr")).toHaveCount(10);
+  const rows = a.locator("[data-a07-tx] tbody tr");
+  const all = await rows.count();
+  await a.getByLabel("Categorie").selectOption("rambursare");
+  expect(await rows.count()).toBeLessThan(all);
+  await a.screenshot({ path: "test-results/master-a07-desktop.png", fullPage: true });
+});
+
+test("A19 VAMA: cabluri din registru, ciorna nu se publică, operații incompatibile blocate", async ({ browser }) => {
+  const a = await admin(browser);
+  await a.goto("/master/m02/a19");
+  await expect(a.locator("[data-vama-board] [data-cable]")).toHaveCount(5);
+  await expect(a.locator("[data-vama-mode]")).toContainText("as-built");
+  await a.getByLabel("Export registru precomenzi").click();
+  await expect(a.locator("[data-vama-mode]")).toContainText("ciornă");
+  await expect(a.getByRole("button", { name: "Publică versiunea" })).toBeDisabled();
+  await expect(a.getByLabel("Descărcare registru precomenzi")).toBeDisabled();
+  await a.getByRole("button", { name: "Revino la as-built" }).click();
+  await expect(a.locator("[data-vama-mode]")).toContainText("as-built");
+  await a.screenshot({ path: "test-results/master-a19-desktop.png", fullPage: true });
+});
