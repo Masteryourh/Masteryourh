@@ -1,3 +1,4 @@
+import { requireUser } from "@/server/session";
 import { todayRo } from "@/lib/today-ro";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -15,6 +16,8 @@ export const metadata: Metadata = { title: "Investiții", robots: { index: false
 const input = "mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal";
 
 export default async function AdminInvestmentsPage({ searchParams }: PageProps<"/admin/investitii">) {
+  // Gardă proprie (defense in depth, P2 din CLAUDE-ICA-PAS0-5.md): nu doar layout-ul Admin.
+  await requireUser(["admin"], "/admin/investitii");
   const sp = await searchParams;
   const [investments, users, farms] = await Promise.all([investmentRepository.list(), userRepository.list(), farmRepository.listAll()]);
   const investors = users.filter((u) => u.role === "investitor");

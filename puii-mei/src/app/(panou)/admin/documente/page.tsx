@@ -1,3 +1,4 @@
+import { requireUser } from "@/server/session";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Container } from "@/components/ui/Container";
@@ -14,6 +15,8 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Documente", robots: { index: false, follow: false } };
 
 export default async function AdminDocumentsPage({ searchParams }: PageProps<"/admin/documente">) {
+  // Gardă proprie (defense in depth, P2 din CLAUDE-ICA-PAS0-5.md): nu doar layout-ul Admin.
+  await requireUser(["admin"], "/admin/documente");
   const sp = await searchParams;
   const [farms, docs] = await Promise.all([farmRepository.listAll(), documentRepository.list()]);
   const farmNames = new Map(farms.map((f) => [f.slug, f.name]));

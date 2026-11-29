@@ -1,3 +1,4 @@
+import { requireUser } from "@/server/session";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Container } from "@/components/ui/Container";
@@ -19,6 +20,8 @@ const fmt = (n: number | null) => (n === null ? "—" : `${n.toLocaleString("ro-
 
 /** Calitatea pe verigi: gospodărie, curier, platformă – din confirmări și evaluări. */
 export default async function QualityPage() {
+  // Gardă proprie (defense in depth, P2 din CLAUDE-ICA-PAS0-5.md): nu doar layout-ul Admin.
+  await requireUser(["admin"], "/admin/calitate");
   const [parcels, tours, farms] = await Promise.all([parcelRepository.list(), tourRepository.list(), farmRepository.listAll()]);
   const farmName = new Map(farms.map((f) => [f.slug, `${f.name}, ${f.village}`]));
   const delivered = parcels.filter((p) => p.delivered);

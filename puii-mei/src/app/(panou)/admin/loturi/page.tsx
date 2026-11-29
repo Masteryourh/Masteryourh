@@ -1,3 +1,4 @@
+import { requireUser } from "@/server/session";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { Container } from "@/components/ui/Container";
@@ -15,6 +16,8 @@ export const metadata: Metadata = { title: "Loturi", robots: { index: false, fol
 const PAGE = 20;
 
 export default async function AdminLotsPage({ searchParams }: PageProps<"/admin/loturi">) {
+  // Gardă proprie (defense in depth, P2 din CLAUDE-ICA-PAS0-5.md): nu doar layout-ul Admin.
+  await requireUser(["admin"], "/admin/loturi");
   const sp = await searchParams;
   // Întoarcerea de la o comandă (NAV / CORE): lotul ei se deschide, iar ancora (#tarc-…) duce la țarc.
   const openLot = typeof sp.deschis === "string" ? sp.deschis : "";

@@ -1,3 +1,4 @@
+import { requireUser } from "@/server/session";
 import type { Metadata } from "next";
 import { Container } from "@/components/ui/Container";
 import { clientPricePerKg, estimatePrice, feedAdvance, paymentSplit, pricing } from "@/lib/pricing";
@@ -11,6 +12,8 @@ export const metadata: Metadata = { title: "Prețuri", robots: { index: false, f
 const input = "mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2";
 
 export default async function PricesPage({ searchParams }: PageProps<"/admin/preturi">) {
+  // Gardă proprie (defense in depth, P2 din CLAUDE-ICA-PAS0-5.md): nu doar layout-ul Admin.
+  await requireUser(["admin"], "/admin/preturi");
   const sp = await searchParams;
   const s = await priceSettingsRepository.get();
   const ex = estimatePrice(10, null, s.pricePerKg);

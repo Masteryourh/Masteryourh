@@ -1,3 +1,4 @@
+import { requireUser } from "@/server/session";
 import type { Metadata } from "next";
 import type { DeliveryZone } from "@/lib/domain";
 import { Container } from "@/components/ui/Container";
@@ -50,6 +51,8 @@ function ZoneForm({ z }: { z?: DeliveryZone & { updatedAt?: string; updatedBy?: 
 }
 
 export default async function ZonesPage({ searchParams }: PageProps<"/admin/zone">) {
+  // Gardă proprie (defense in depth, P2 din CLAUDE-ICA-PAS0-5.md): nu doar layout-ul Admin.
+  await requireUser(["admin"], "/admin/zone");
   const sp = await searchParams;
   const [zones, delivery] = await Promise.all([zoneRepository.listAll(), deliverySettingsRepository.get()]);
 

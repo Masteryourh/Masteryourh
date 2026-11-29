@@ -1,3 +1,4 @@
+import { requireUser } from "@/server/session";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Container } from "@/components/ui/Container";
@@ -12,6 +13,8 @@ export const metadata: Metadata = { title: "Monitorizare creștere", robots: { i
 
 /** Toate loturile în creștere: ziua, ultimele mutări și poze, alertele. */
 export default async function MonitoringPage() {
+  // Gardă proprie (defense in depth, P2 din CLAUDE-ICA-PAS0-5.md): nu doar layout-ul Admin.
+  await requireUser(["admin"], "/admin/monitorizare");
   const [lots, entries, farms] = await Promise.all([lotRepository.list({ all: true }), growthLogRepository.list(), farmRepository.listAll()]);
   const farmName = new Map(farms.map((f) => [f.slug, f.name]));
   const active = lots.filter((l) => l.penStarts?.length && penAgeDays(l.penStarts[0].date) < l.growthDays + GROWTH.turnaroundDays);

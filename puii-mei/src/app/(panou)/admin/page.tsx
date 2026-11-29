@@ -1,3 +1,4 @@
+import { requireUser } from "@/server/session";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { Container } from "@/components/ui/Container";
@@ -34,6 +35,8 @@ const statusLabels: Record<PreorderStatus, string> = {
 };
 
 export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
+  // Gardă proprie (defense in depth, P2 din CLAUDE-ICA-PAS0-5.md): nu doar layout-ul Admin.
+  await requireUser(["admin"], "/admin");
   const sp = await searchParams;
   const after = typeof sp.dupa === "string" ? sp.dupa : null;
   const query = typeof sp.cauta === "string" ? sp.cauta.trim().slice(0, 80) : "";
