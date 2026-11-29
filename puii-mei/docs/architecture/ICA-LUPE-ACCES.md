@@ -118,3 +118,39 @@ Diferențele de conținut sunt mai jos, cu propunerea de sinteză.
 1. **D1:** managerul local vede documentele de conformitate (nu pe cele personale / financiare)?
 2. **D2:** cine aprobă cheltuielile lotului: managerul local sau adminul?
 3. **Q1–Q6** de mai sus (pozițiile Claude sunt în comentariul de pe #62).
+
+
+---
+
+## v3 (29.11, 13:35–13:39): clarificările fondatorului despre bani
+
+### Contul gospodăriei (IBAN): nu mai e o permisiune
+
+- Pentru fiecare gospodărie, compania deschide contul entității **„Producător Local Gospodăria …”** și îl trece în platformă
+  la înființare (**doar adminul**).
+- Contul **nu se modifică de gospodar**: e gestionat de companie. Clienții plătesc avansul în acest cont.
+- După finalizarea lotului și a tuturor plăților, **compania** transferă partea netă în contul personal al gospodarului.
+- **Consecință:** fluxul as-built prin care gospodarul își introduce și schimbă IBAN-ul (cod de securitate, apel de verificare,
+  24 h, „Nu am cerut eu”) devine inutil. Gospodarul doar **vede** contul entității; adminul îl setează, cu audit.
+  Rândul „IBAN” dispare din matricea de permisiuni.
+- **Întrebări deschise:**
+  - cine confirmă primirea avansului (compania sau gospodarul);
+  - cine stabilește prețul furajului și al puiului de o zi;
+  - dacă contul personal al gospodarului e ținut în platformă (doar adminul).
+
+### Investitorul: modernizare + ROI pe gospodărie (provizoriu)
+
+- Investitorul plătește **modernizarea spațiului de creștere și echipamentele** unei gospodării; urmărește monitorizarea și
+  **ROI-ul pe gospodărie**.
+- **Provizoriu („pentru moment”):** primește **20%**, ca procent, **din același fond ca onorariul companiei**. În
+  `economic-policy`, fondul e profitul lotului = kg × preț − cheltuieli aprobate (minus rezervă, dacă se scade înaintea onorariului).
+- **Consecință pentru lupe (Q2 se schimbă):** pentru ROI, investitorul are nevoie de cifrele financiare ale loturilor
+  gospodăriei susținute. Lupă **🔍🔍 financiar pe lot**: kg, venit, cheltuieli aprobate, profit, partea lui de 20%, ROI cumulat.
+  **Fără** datele clienților și fără contul bancar. Monitorizarea creșterii: 🔍 (mortalitate, ritm, alerte).
+- **Întrebări deschise** (modelul economic nu e decis):
+  - cei 20% se plătesc **până la recuperarea investiției** (plus un randament), sau **pe toată durata**;
+  - se scad **înaintea** părții gospodarului (gospodarul primește profit − rezervă − onorariu − 20%), așa cum presupune
+    formularea „din același fond”;
+  - procentul se aplică doar loturilor crescute **în spațiul modernizat de acel investitor**.
+- Nicio modificare în calculul decontului până la decizie: `economic-policy` rămâne fail-closed; câmpul se va adăuga
+  ca `investorShare` cu sursa „fondator 29.11, provizoriu”.
