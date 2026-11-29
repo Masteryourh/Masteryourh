@@ -3,6 +3,8 @@ import { Container } from "@/components/ui/Container";
 import { requireUser } from "@/server/session";
 import { measureLatency } from "@/server/diagnostic";
 import { writeCeiling } from "@/lib/db-region";
+import { store } from "@/server/db/store";
+import type { TurnReport } from "@/lib/ica/turn/migrate";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Diagnostic", robots: { index: false, follow: false } };
@@ -16,6 +18,8 @@ const ms = (v: number | null) => (v === null ? "—" : `${v.toFixed(1)} ms`);
 export default async function DiagnosticPage() {
   await requireUser(["admin"], "/admin/diagnostic");
   const m = await measureLatency();
+  // Raportul trecerii pe turnul ICA (src/lib/ica/turn/migrate.ts), salvat în control.settings.
+  const turn = m.storage === "postgres" ? await store.get<TurnReport & { id: string }>("settings", "turn-migrare") : null;
   const p50 = m.rtt.p50;
   const ceiling = p50 === null ? null : writeCeiling(p50);
   const mismatch = Boolean(m.db?.vercel && m.region && m.db.vercel !== m.region);
@@ -59,6 +63,31 @@ export default async function DiagnosticPage() {
               </p>
             )}
           </section>
+          {turn && (
+            <section className="mt-4 rounded-xl bg-white p-4 text-sm ring-1 ring-slate-200" data-diagnostic="turn">
+              <h2 className="text-lg">Turnul ICA: trecerea bazei de date</h2>
+              <p className="mt-1 text-slate-600">
+                {new Date(turn.at).toLocaleString("ro-RO", { timeZone: "Europe/Bucharest" })} ·{" "}
+                {turn.legacy ? (turn.legacyDropped ? "datele vechi mutate și verificate, tabelul vechi șters" : "date vechi mutate") : "bază nouă, populată cu catalogul demo"} ·{" "}
+                {turn.fromCatalog} rânduri din catalogul demo
+              </p>
+              <ul className="mt-2 grid grid-cols-1 gap-x-6 gap-y-0.5 sm:grid-cols-2" data-turn-tabele>
+                {turn.tables.filter((t) => t.rows > 0).map((t) => (
+                  <li key={t.table} className="flex justify-between gap-3"><span className="truncate">{t.table}</span><span className="font-semibold tabular-nums">{t.rows}</span></li>
+                ))}
+              </ul>
+              <p className="mt-3">
+                Total <strong>{turn.tables.reduce((n, t) => n + t.rows, 0)}</strong> înregistrări, fiecare verificată identic cu
+                originalul. Legături și unicitate: <strong>{turn.constraints.total - turn.constraints.notValid.length - turn.constraints.notUnique.length}</strong> din {turn.constraints.total} validate.
+              </p>
+              {(turn.constraints.notValid.length > 0 || turn.constraints.notUnique.length > 0) && (
+                <ul className="mt-2 rounded-lg bg-amber-50 p-3 text-amber-950" data-turn-de-verificat>
+                  {turn.constraints.notValid.map((c) => <li key={c.name}>{c.name}: {c.detail} (se aplică doar scrierilor noi)</li>)}
+                  {turn.constraints.notUnique.map((n) => <li key={n}>{n}: valori repetate în datele vechi (index simplu, nu unic)</li>)}
+                </ul>
+              )}
+            </section>
+          )}
           <section className="mt-4 rounded-xl bg-white p-4 text-sm ring-1 ring-slate-200">
             <h2 className="text-lg">Operații tipice</h2>
             <ul className="mt-2 space-y-1">
