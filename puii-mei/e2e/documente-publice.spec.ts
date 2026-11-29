@@ -23,6 +23,7 @@ async function admin(browser: Browser) {
 
 async function upload(a: Page, category: string, title: string) {
   await a.goto(`/cont/gospodar/documente?gospodarie=${FARM}`);
+  await a.locator("summary", { hasText: "Încarcă un document" }).click(); // formularul stă într-un <details> închis
   const form = a.locator("form:has(select[name=category] option[value=dsv])").first();
   await form.locator("select[name=category]").selectOption(category);
   await form.locator("input[name=title]").fill(title);
