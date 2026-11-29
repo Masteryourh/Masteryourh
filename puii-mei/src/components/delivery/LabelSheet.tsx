@@ -18,9 +18,12 @@ export async function Label({
   zone: string;
   origin: string;
 }) {
+  const kgText = parcel.weightGrams ? (parcel.weightGrams / 1000).toLocaleString("ro-RO", { maximumFractionDigits: 3 }) : "";
+  const kgParam = parcel.weightGrams ? `?kg=${(parcel.weightGrams / 1000).toFixed(3)}` : "";
   const [courierQr, clientQr] = await Promise.all([
-    qr(`${origin}/livrare/c/${parcel.courierToken}`),
-    qr(`${origin}/confirmare/${parcel.clientToken}`),
+    // QR-ul poartă și kg-ul coletului (cântărit de gospodar înainte de etichetă); sursa decontului rămâne baza de date.
+    qr(`${origin}/livrare/c/${parcel.courierToken}${kgParam}`),
+    qr(`${origin}/confirmare/${parcel.clientToken}${kgParam}`),
   ]);
   return (
     <article className="label-paper mx-auto w-[15cm] max-w-full break-inside-avoid rounded-xl border-2 border-black bg-white p-[0.35cm] text-black print:mb-[0.5cm] print:rounded-none">
@@ -32,7 +35,7 @@ export async function Label({
         <div className="text-right">
           <p className="font-mono text-base font-bold">{parcel.preorderNumber}</p>
           <p className="text-[11px]">
-            {parcel.birds} pui · lot <strong>{parcel.lotCode}</strong> · v{parcel.version}
+            {parcel.birds} pui{kgText ? <> · <strong data-eticheta-kg>{kgText} kg</strong></> : null} · lot <strong>{parcel.lotCode}</strong> · v{parcel.version}
           </p>
         </div>
       </header>

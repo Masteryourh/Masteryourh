@@ -242,6 +242,10 @@ export interface Parcel {
   createdBy: string;
   /** Data limită de consum, tipărită pe etichetă (YYYY-MM-DD). */
   expiresOn: string;
+  /** Greutatea reală a coletului (carcasă comercializabilă), în grame, cântărită la etichetare: baza decontului lei/kg. */
+  weightGrams?: number;
+  weighedAt?: string;
+  weighedBy?: string;
   tourId?: string;
   /** Încărcarea la ridicare (curierul scanează QR-ul „Curier”). */
   loaded?: { at: string; temp: number; photoIds: string[]; lat?: number; lng?: number };
@@ -266,6 +270,46 @@ export interface Parcel {
 }
 
 export type TourStatus = "planificata" | "in-curs" | "incheiata" | "anulata";
+
+/** Cântărirea lotului după sacrificare (economia lei/kg, ADR-002): kg carcasă comercializabilă. */
+export interface LotWeighing {
+  /** = codul lotului (o cântărire finală pe lot; corecturile o înlocuiesc, cu istoric). */
+  id: string;
+  lotCode: string;
+  farmSlug: string;
+  carcassGrams: number;
+  at: string;
+  by: string;
+  history?: { carcassGrams: number; at: string; by: string }[];
+}
+
+/** O linie de decont (imuabilă): livrarea acceptată a unui colet, la tarifele în vigoare. id = id-ul coletului. */
+export interface SettlementRecord {
+  id: string;
+  lotCode: string;
+  farmSlug: string;
+  preorderNumber: string;
+  season: "vara" | "iarna";
+  deliveredGrams: number;
+  priceBaniPerKg: number;
+  tariffVersion: string;
+  grossBani: number;
+  parts: { role: string; baniPerKg: number; bani: number }[];
+  repayment: { principalBani: number; remunerationBani: number };
+  availableBani: number;
+  at: string;
+  by: string;
+}
+
+/** Planul de finanțare al gospodăriei (investiția): rata aleasă la start și soldurile. id = slug-ul gospodăriei. */
+export interface FundingPlanRecord {
+  id: string;
+  repaymentLeiPerKg: number;
+  principalBani: number;
+  remunerationBani: number;
+  updatedAt: string;
+  updatedBy: string;
+}
 
 export interface TourExtension {
   id: string;

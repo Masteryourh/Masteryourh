@@ -141,6 +141,11 @@ export function LotAdminRow({ lot, farmName, returnTo, canApprove = false, maxPe
     <details id={`lot-${lot.code}`} open={open} className="scroll-mt-24 rounded-xl bg-white ring-1 ring-slate-200">
       {summary}
       <PensPanel lot={lot} returnTo={returnTo} orders={orders} ordersHref={ordersHref} adminOrders={adminOrders} />
+      {adminOrders && (
+        <p className="border-t border-slate-200 px-4 py-2 text-sm">
+          <a href={`/admin/loturi/${encodeURIComponent(lot.code)}/decont`} className="font-semibold text-forest-700 underline">Decontul lotului (lei/kg)</a>
+        </p>
+      )}
       {lot.approval?.status === "respins" && lot.approval.reason && (
         <p className="border-t border-slate-200 bg-red-50 px-4 py-2 text-sm text-red-900">
           Motivul respingerii: {lot.approval.reason}. Corectează și salvează; lotul intră din nou la aprobare.

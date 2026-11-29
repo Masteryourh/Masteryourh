@@ -1,5 +1,5 @@
 import { ENTITIES, TABLES, type TableSpec } from "./spec.ts";
-import { compatViewSql, constraintsSql, entitiesDdl, entityTriggersSql, insertFromSql, keyIndexDdl, orphansSql, schemasDdl, tableDdl, verifySql } from "./sql.ts";
+import { addColumnsDdl, compatViewSql, constraintsSql, entitiesDdl, entityTriggersSql, insertFromSql, keyIndexDdl, orphansSql, schemasDdl, tableDdl, verifySql } from "./sql.ts";
 import { farms as catalogFarms } from "../../../data/farms.ts";
 import { deliveryZones as catalogZones } from "../../../data/zones.ts";
 
@@ -20,7 +20,11 @@ export interface Queryable {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   query(text: string, params?: unknown[]): Promise<{ rows: any[]; rowCount: number | null }>;
 }
-export const TURN_VERSION = 1;
+/**
+ * Versiunea turnului. O versiune nouă (tabele noi, ex. 2 = decontul lei/kg) reia pașii idempotenți: tabelele și
+ * constrângerile lipsă se creează, cele existente rămân; raportul trecerii inițiale (`turn-migrare`) rămâne neatins.
+ */
+export const TURN_VERSION = 2;
 export type TurnReport = {
   version: number;
   at: string;
@@ -39,7 +43,7 @@ export async function turnReady(c: Queryable) {
   );
   const { has_turn, legacy_kind } = r.rows[0];
   if (!has_turn || legacy_kind === "r") return false;
-  const m = await c.query(`SELECT (extra->>'version')::int AS v FROM control.settings WHERE id = 'turn-migrare'`);
+  const m = await c.query(`SELECT max((extra->>'version')::int) AS v FROM control.settings WHERE id IN ('turn-migrare', 'turn-versiune')`);
   return (m.rows[0]?.v ?? 0) >= TURN_VERSION;
 }
 
@@ -50,7 +54,10 @@ export async function migrateToTurn(c: Queryable, { dropLegacy = true } = {}): P
 
   await c.query(schemasDdl());
   await c.query(entitiesDdl());
-  for (const s of TABLES) await c.query(tableDdl(s));
+  for (const s of TABLES) {
+    await c.query(tableDdl(s));
+    await c.query(addColumnsDdl(s));
+  }
   await c.query(entityTriggersSql());
 
   const legacy = (await c.query(`SELECT relkind FROM pg_class WHERE oid = to_regclass('public.documents')`)).rows[0]?.relkind === "r";
@@ -102,6 +109,9 @@ export async function migrateToTurn(c: Queryable, { dropLegacy = true } = {}): P
   for (const s of TABLES) {
     for (const k of constraintsSql(s)) {
       total++;
+      // La o versiune nouă, constrângerile existente rămân cum sunt.
+      const exists = (await c.query(`SELECT 1 FROM pg_constraint WHERE conname = $1 UNION ALL SELECT 1 FROM pg_indexes WHERE indexname IN ($1, $2)`, [k.name, k.name.replace(/_uq$/, "_nu")])).rows.length > 0;
+      if (exists) continue;
       await c.query("SAVEPOINT k");
       try {
         await c.query(k.sql);
@@ -131,10 +141,13 @@ export async function migrateToTurn(c: Queryable, { dropLegacy = true } = {}): P
   if (!legacy || legacyDropped) await c.query(compatViewSql(TABLES));
 
   const report: TurnReport = { version: TURN_VERSION, at: new Date().toISOString(), legacy, fromCatalog, tables, constraints: { total, notValid, notUnique }, legacyDropped };
+  // Raportul trecerii inițiale rămâne; versiunile următoare își scriu raportul separat.
+  const first = (await c.query(`SELECT 1 FROM control.settings WHERE id = 'turn-migrare'`)).rows.length === 0;
+  const reportId = first ? "turn-migrare" : "turn-versiune";
   await c.query(
-    `INSERT INTO control.settings (id, extra, stored_at, source) VALUES ('turn-migrare', $1::jsonb, now(), 'turn')
+    `INSERT INTO control.settings (id, extra, stored_at, source) VALUES ($1, $2::jsonb, now(), 'turn')
      ON CONFLICT (id) DO UPDATE SET extra = EXCLUDED.extra, stored_at = now()`,
-    [JSON.stringify({ id: "turn-migrare", ...report })],
+    [reportId, JSON.stringify({ id: reportId, ...report })],
   );
   return report;
 }
@@ -165,4 +178,5 @@ export const SEARCH: [string, string[]][] = [
   ["growth-log", ["lotCode", "farmSlug", "date"]],
   ["outbox", ["status"]],
   ["care-checks", ["date"]],
+  ["settlements", ["lotCode"]],
 ];

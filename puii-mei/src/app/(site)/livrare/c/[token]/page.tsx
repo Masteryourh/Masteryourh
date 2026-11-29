@@ -59,7 +59,7 @@ export default async function CourierParcelPage({ params }: PageProps<"/livrare/
           <Link href={`/livrare/${tour.token}`} className="text-sm text-muted">← Tura {tour.code}</Link>
           <h1 className="mt-2 font-mono text-2xl font-semibold">{parcel.preorderNumber}</h1>
           <p className="mt-1 text-sm text-muted">
-            {parcel.birds} pui · lot {parcel.lotCode} · {preorder?.customer.name}
+            {parcel.birds} pui{parcel.weightGrams ? ` · ${(parcel.weightGrams / 1000).toLocaleString("ro-RO")} kg` : ""} · lot {parcel.lotCode} · {preorder?.customer.name}
           </p>
           {preorder?.address && <p className="text-sm text-muted">{preorder.address}</p>}
         </Container>
