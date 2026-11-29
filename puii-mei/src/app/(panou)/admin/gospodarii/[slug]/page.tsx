@@ -1,3 +1,4 @@
+import { requireUser } from "@/server/session";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -10,6 +11,8 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Editare gospodărie", robots: { index: false, follow: false } };
 
 export default async function EditFarmPage({ params, searchParams }: PageProps<"/admin/gospodarii/[slug]">) {
+  // Gardă proprie (defense in depth, P2 din CLAUDE-ICA-PAS0-5.md): nu doar layout-ul Admin.
+  await requireUser(["admin"], "/admin/gospodarii");
   const { slug } = await params;
   const sp = await searchParams;
   const farm = await farmRepository.bySlug(slug, { includeInactive: true });

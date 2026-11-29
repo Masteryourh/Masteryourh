@@ -16,7 +16,11 @@ const advanceRo: Record<string, string> = { "de-platit": "Avans de plătit", dec
 export default async function ClientOrdersPage() {
   const user = await requireUser(["client"], "/cont/client");
   const orders = user.role === "client" ? await preorderRepository.byCustomerUser(user.id) : [];
-  const [farms, lots] = await Promise.all([farmRepository.listAll(), Promise.all(orders.map((o) => (o.lotCode ? lotRepository.byCode(o.lotCode, { all: true }) : null)))]);
+  // Loturile comenzilor, dintr-o singură citire (înainte: o citire de lot pe fiecare comandă).
+  const codes = new Set(orders.flatMap((o) => (o.lotCode ? [o.lotCode] : [])));
+  const [farms, allLots] = await Promise.all([farmRepository.listAll(), codes.size ? lotRepository.list({ all: true }) : []]);
+  const lotByCode = new Map(allLots.filter((l) => codes.has(l.code)).map((l) => [l.code, l]));
+  const lots = orders.map((o) => (o.lotCode ? (lotByCode.get(o.lotCode) ?? null) : null));
   const farmName = new Map(farms.map((f) => [f.slug, f.name]));
   return (
     <div className="mx-auto max-w-3xl px-4 pt-4 sm:px-6 sm:pt-6">

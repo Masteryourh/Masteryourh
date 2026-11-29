@@ -1,3 +1,4 @@
+import { requireUser } from "@/server/session";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Container } from "@/components/ui/Container";
@@ -12,6 +13,8 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Gospodării", robots: { index: false, follow: false } };
 
 export default async function AdminFarmsPage() {
+  // Gardă proprie (defense in depth, P2 din CLAUDE-ICA-PAS0-5.md): nu doar layout-ul Admin.
+  await requireUser(["admin"], "/admin/gospodarii");
   const [farms, lots, govs] = await Promise.all([farmRepository.listAll(), lotRepository.list({ all: true }), governanceRepository.list()]);
   const govBySlug = new Map(govs.map((g) => [g.id, g]));
   return (

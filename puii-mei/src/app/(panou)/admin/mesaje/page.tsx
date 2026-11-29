@@ -1,3 +1,4 @@
+import { requireUser } from "@/server/session";
 import type { Metadata } from "next";
 import { Container } from "@/components/ui/Container";
 import { formatDate } from "@/lib/format";
@@ -23,6 +24,8 @@ const statusLabel: Record<OutboxStatus, string> = {
  * Se afișează doar rezumatul (subiectul), nu destinatarul sau conținutul.
  */
 export default async function UnsentMessagesPage() {
+  // Gardă proprie (defense in depth, P2 din CLAUDE-ICA-PAS0-5.md): nu doar layout-ul Admin.
+  await requireUser(["admin"], "/admin/mesaje");
   const messages = await unsentMessages();
   const count = (s: OutboxStatus) => messages.filter((m) => m.status === s).length;
   return (

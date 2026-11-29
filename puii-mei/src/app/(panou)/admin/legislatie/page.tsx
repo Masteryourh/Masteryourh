@@ -1,3 +1,4 @@
+import { requireUser } from "@/server/session";
 import type { Metadata } from "next";
 import { Container } from "@/components/ui/Container";
 import { LegalList } from "@/components/legal/LegalList";
@@ -30,6 +31,8 @@ function Fields({ e }: { e?: LegalEntry }) {
 }
 
 export default async function AdminLegalPage({ searchParams }: PageProps<"/admin/legislatie">) {
+  // Gardă proprie (defense in depth, P2 din CLAUDE-ICA-PAS0-5.md): nu doar layout-ul Admin.
+  await requireUser(["admin"], "/admin/legislatie");
   const sp = await searchParams;
   const entries = await legalRepository.list({ includeArchived: true });
 
