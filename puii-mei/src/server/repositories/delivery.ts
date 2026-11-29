@@ -20,6 +20,10 @@ export const parcelRepository = {
   async byId(id: string) {
     return store.get<Parcel>(PARCELS, id);
   },
+  /** Coletele cu `tourId` (index), într-o singură citire. */
+  async byTour(tourId: string) {
+    return store.findBy<Parcel>(PARCELS, "tourId", tourId);
+  },
   async byClientToken(token: string) {
     if (!validToken(token)) return null;
     return (await store.findBy<Parcel>(PARCELS, "clientToken", token))[0] ?? null;

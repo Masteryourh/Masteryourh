@@ -1,5 +1,5 @@
 import "server-only";
-import type { Tour } from "@/lib/domain";
+import type { Parcel, Tour } from "@/lib/domain";
 import type { Stop } from "@/components/delivery/TourTimeline";
 import { farmRepository } from "./repositories/catalog";
 import { preorderRepository } from "./repositories/preorders";
@@ -8,9 +8,14 @@ import { tourStart } from "./delivery";
 
 /** Datele necesare pentru afișarea unei ture (opriri, start, gospodărie). */
 export async function loadTourView(tour: Tour) {
-  const parcels = await Promise.all(tour.parcelIds.map((id) => parcelRepository.byId(id)));
-  const stops: Stop[] = [];
-  for (const p of parcels) if (p) stops.push({ parcel: p, preorder: await preorderRepository.byId(p.id) });
+  // Coletele turei și comenzile lor, cu citiri constante (înainte: 2 citiri pe colet, comenzile una după alta).
+  // Ordinea rămâne cea din `tour.parcelIds`; ce nu se găsește prin index (colet mutat, comandă fără lot) se citește după id.
+  const onTour = new Map((await parcelRepository.byTour(tour.id)).map((p) => [p.id, p]));
+  const parcels = await Promise.all(tour.parcelIds.map((id) => onTour.get(id) ?? parcelRepository.byId(id)));
+  const present = parcels.filter((p): p is Parcel => p !== null);
+  const lotCodes = [...new Set(present.flatMap((p) => (p.lotCode ? [p.lotCode] : [])))];
+  const byLot = new Map((lotCodes.length ? await preorderRepository.byLots(lotCodes) : []).map((o) => [o.id, o]));
+  const stops: Stop[] = await Promise.all(present.map(async (p) => ({ parcel: p, preorder: byLot.get(p.id) ?? (await preorderRepository.byId(p.id)) })));
   const [start, farm] = await Promise.all([
     tourStart(tour.farmSlug),
     farmRepository.bySlug(tour.farmSlug, { includeInactive: true }),
