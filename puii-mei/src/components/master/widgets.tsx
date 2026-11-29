@@ -2,6 +2,7 @@
 
 import { Fragment, useState, type ReactNode } from "react";
 import { ROMANIA_OUTLINE, project, type GeoPoint } from "@/lib/master/a01";
+import { useDevice } from "./device";
 
 /**
  * Biblioteca de widgeturi MASTER (ADR-003). Aceleași componente servesc paginile de modul și Interface Builder.
@@ -198,7 +199,7 @@ export function Calendar({ title, start, events }: { title: string; start: strin
   const monthEvents = Object.entries(events).filter(([k]) => k.startsWith(key(1).slice(0, 7))).sort();
   return (
     <Panel title={title} right={<div className="flex items-center gap-1 text-sm"><button type="button" className="m-chip" aria-label="Luna anterioară" onClick={() => move(-1)}>‹</button><span data-cal-month>{MONTHS_RO[ym[1]]} {ym[0]}</span><button type="button" className="m-chip" aria-label="Luna următoare" onClick={() => move(1)}>›</button></div>}>
-      <div className="grid gap-3 sm:grid-cols-[auto_1fr]" data-widget="calendar">
+      <div className="grid grid-cols-1 gap-3 [&>*]:min-w-0 sm:grid-cols-[auto_1fr]" data-widget="calendar">
         <div className="grid grid-cols-7 gap-1 text-center text-xs">
           {["Lu", "Ma", "Mi", "Jo", "Vi", "Sâ", "Du"].map((d) => <div key={d} className="m-muted">{d}</div>)}
           {Array.from({ length: lead }, (_, i) => <div key={`e${i}`} />)}
@@ -299,18 +300,22 @@ export function Progress({ value, max, label, tone = "info" }: { value: number; 
 }
 
 export function Fields({ fields }: { fields: [string, Cell][] }) {
-  return <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">{fields.map(([k, v]) => <Fragment key={k}><dt className="m-muted">{k}</dt><dd><Badge c={v} /></dd></Fragment>)}</dl>;
+  return <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-sm">{fields.map(([k, v]) => <Fragment key={k}><dt className="m-muted">{k}</dt><dd className="min-w-0 break-words [&_.m-chip]:whitespace-normal"><Badge c={v} /></dd></Fragment>)}</dl>;
 }
 
-/** Ramă de telefon pentru modulele „Mobile Remote”, cu bară de navigare jos (file locale). */
+/**
+ * Navigarea modulelor „Mobile Remote”: pe PC, file sus și conținut pe toată lățimea (ca restul paginilor);
+ * pe Telefon (comutatorul din antet), bară de navigare jos, ca în machete. Rama o pune consola.
+ */
 export function Phone({ tabs, children }: { tabs: string[]; children: (tab: string) => ReactNode }) {
   const [tab, setTab] = useState(tabs[0]);
-  return (
-    <div className="mx-auto w-full max-w-[430px] overflow-hidden rounded-[2rem] border-4 border-slate-700 bg-[var(--m-bg)] shadow-2xl" data-phone>
-      <div className="max-h-[78dvh] min-h-[640px] space-y-3 overflow-y-auto p-3">{children(tab)}</div>
-      <nav className="grid border-t border-[var(--m-border)] bg-[var(--m-panel-strong)]" style={{ gridTemplateColumns: `repeat(${tabs.length},1fr)` }} aria-label="Navigare aplicație">
-        {tabs.map((t) => <button key={t} type="button" aria-current={tab === t ? "page" : undefined} onClick={() => setTab(t)} className={`py-2.5 text-xs font-semibold ${tab === t ? "bg-[rgb(34_211_238_/_0.18)] text-[var(--m-text-strong)]" : "m-muted"}`}>{t}</button>)}
-      </nav>
-    </div>
+  const { device } = useDevice();
+  const nav = (bottom: boolean) => (
+    <nav className={`grid ${bottom ? "sticky bottom-0 z-10 border-t" : "rounded-xl border"} border-[var(--m-border)] bg-[var(--m-panel-strong)]`} style={{ gridTemplateColumns: `repeat(${tabs.length},1fr)` }} aria-label="Navigare aplicație">
+      {tabs.map((t) => <button key={t} type="button" aria-current={tab === t ? "page" : undefined} onClick={() => setTab(t)} className={`py-2.5 text-xs font-semibold ${tab === t ? "bg-[rgb(34_211_238_/_0.18)] text-[var(--m-text-strong)]" : "m-muted"}`}>{t}</button>)}
+    </nav>
   );
+  return device === "telefon"
+    ? <div className="space-y-3" data-phone="telefon">{children(tab)}{nav(true)}</div>
+    : <div className="space-y-3" data-phone="pc">{nav(false)}<div className="grid grid-cols-1 items-start gap-3 xl:grid-cols-2 [&>*]:min-w-0 xl:[&>*:first-child]:col-span-2 xl:[&>[data-widget=kpis]]:col-span-2">{children(tab)}</div></div>;
 }

@@ -44,5 +44,5 @@ export function ThemeToggle({ className, label = false }: { className?: string; 
   );
 }
 
-/** Rulează înainte de afișare: aplică tema salvată sau pe cea a sistemului (fără „clipire”). */
-export const themeScript = `(function(){try{var t=localStorage.getItem('tema');if(t!=='light'&&t!=='dark'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='light'}})();`;
+/** Rulează înainte de afișare: tema salvată; altfel panourile (admin, cont, master) pornesc în tema MASTER întunecată, iar site-ul urmează sistemul. */
+export const themeScript = `(function(){try{var t=localStorage.getItem('tema');if(t!=='light'&&t!=='dark'){t=/^\\/(admin|cont|master)(\\/|$)/.test(location.pathname)||window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='light'}})();`;

@@ -78,7 +78,7 @@ export function A01Console({ data }: { data: A01Data }) {
         ))}
       </section>
 
-      <div className="grid gap-3 xl:grid-cols-[1fr_320px]">
+      <div className="grid grid-cols-1 gap-3 [&>*]:min-w-0 xl:grid-cols-[1fr_320px]">
         <section className="m-panel relative overflow-hidden p-2" aria-label="Harta">
           <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label="Harta României cu gospodării, loturi, destinații și arce" data-master-map>
             <defs>
@@ -147,7 +147,7 @@ export function A01Console({ data }: { data: A01Data }) {
         </aside>
       </div>
 
-      <div className="grid gap-3 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 [&>*]:min-w-0 md:grid-cols-2">
         <section className="m-panel p-3" aria-label="Următoarele livrări">
           <h2 className="mb-1 text-sm font-semibold text-[var(--m-text-strong)]">Următoarele livrări</h2>
           <ul className="space-y-1 text-sm" data-master-deliveries>{next.map((a) => <li key={a.id} className="flex gap-2"><span className="flex-1">{a.lotId} → {destById.get(a.destinationId)?.label}</span><span style={{ color: progressColor(a.progress) }}>{a.daysLeft} zile · {a.kg} kg</span></li>)}</ul>

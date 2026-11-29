@@ -106,7 +106,7 @@ export function InterfaceBuilder() {
       </div>
       <p role="status" className="m-muted text-xs" data-builder-status>{saved ?? "Ciorna nu acordă drepturi; serverul refuză implicit orice priză neaprobată."} · Validare: {valid ? <b className="text-emerald-300">OK</b> : <b className="text-amber-300">de corectat</b>}</p>
 
-      <div className="grid gap-3 xl:grid-cols-[180px_1fr_300px]">
+      <div className="grid grid-cols-1 gap-3 [&>*]:min-w-0 xl:grid-cols-[180px_1fr_300px]">
         <section className="m-panel p-3" aria-label="Bibliotecă widgeturi">
           <h2 className="mb-2 text-sm font-semibold text-[var(--m-text-strong)]">Bibliotecă</h2>
           <p className="m-muted mb-2 text-[11px]">Trage pe pânză sau apasă.</p>

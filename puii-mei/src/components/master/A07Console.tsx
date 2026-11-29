@@ -37,7 +37,7 @@ export function A07Console({ data }: { data: A07Data }) {
         ))}
       </section>
 
-      <div className="grid gap-3 xl:grid-cols-[1fr_440px]">
+      <div className="grid grid-cols-1 gap-3 [&>*]:min-w-0 xl:grid-cols-[1fr_440px]">
         <section className="m-panel p-3" aria-label="Cash flow">
           <h2 className="mb-2 text-sm font-semibold text-[var(--m-text-strong)]">Cash flow (încasări / plăți), ultimele 12 luni</h2>
           <svg viewBox="0 0 600 220" className="h-auto w-full" role="img" aria-label="Încasări și plăți pe luni">

@@ -106,7 +106,7 @@ function M04() {
 function M05() {
   const steps = ["Comandă confirmată", "Lot alocat", "În creștere", "Cântărire", "Livrare"];
   return (
-    <div className="master-light mx-auto max-w-[460px]">
+    <div className="master-light">
       <Phone tabs={["Acasă", "Comenzi", "Urmărire", "Ajutor"]}>
         {(tab) => <>
           <Head code="C01" title="Comanda mea #PM-0248" light />
@@ -118,7 +118,7 @@ function M05() {
                 {steps.map((s, i) => <li key={s} className={i < 2 ? "text-emerald-700" : i === 2 ? "font-bold text-emerald-800" : "m-muted"}><span className={`mx-auto mb-1 flex h-7 w-7 items-center justify-center rounded-full ${i < 3 ? "bg-emerald-600 text-white" : "bg-black/10"}`}>{i < 2 ? "✓" : i + 1}</span>{s}</li>)}
               </ol>
             </Panel>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid gap-2 sm:grid-cols-2">
               <Panel title="Gospodăria parteneră"><p className="m-muted text-sm">Localitate din mediul rural (demo).</p></Panel>
               <Panel title="Valoare"><Fields fields={[["Preț contractual", "30 lei/kg"], ["Valoare finală", c("după cântărire", "ok")], ["Avans", c("demo", "muted")]]} /></Panel>
             </div>
@@ -166,7 +166,7 @@ function M07() {
     <div className="space-y-3">
       <Head code="I01" title="Investitor · Portofoliu" />
       <Kpis items={[{ label: "Capital utilizat", value: "10.000 lei" }, { label: "Principal recuperat", value: "4.000 lei", tone: "ok" }, { label: "Sold principal", value: "6.000 lei" }, { label: "Remunerație contractuală", value: "500 lei", tone: "warn" }]} />
-      <div className="grid gap-3 lg:grid-cols-[2fr_1fr]">
+      <div className="grid grid-cols-1 gap-3 [&>*]:min-w-0 lg:grid-cols-[2fr_1fr]">
         <Line title="Recuperare principal" labels={months} unit=" lei" series={[{ name: "Recuperat (real)", points: real, color: "#2dd4bf" }, { name: "Estimat (plan)", points: plan, color: "#fbbf24", dashed: true }]} />
         <Panel title="Plan de rambursare">
           <div className="font-display text-2xl font-bold text-amber-300">5 lei/kg livrat</div>
@@ -212,7 +212,7 @@ function M09() {
     <div className="space-y-3">
       <Head code="AP01" title="Aprovizionare" sub="Necesar · oferte · comenzi · stocuri · recepții" />
       <Kpis items={[{ label: "Necesar 7 zile", value: "3.280 kg", sub: "plan agregat" }, { label: "Comenzi în curs", value: "4", sub: "1.920 kg / 18 articole" }, { label: "Stoc disponibil", value: "5.860 kg", sub: "≈ 13,2 zile" }, { label: "Întârzieri", value: "1", tone: "bad", sub: "1 comandă / 240 kg" }]} />
-      <div className="grid gap-3 xl:grid-cols-[3fr_2fr]">
+      <div className="grid grid-cols-1 gap-3 [&>*]:min-w-0 xl:grid-cols-[3fr_2fr]">
         <Table title="Necesar agregat (7 zile)" cols={["Articol", "Unitate", "Necesar", "Stoc", "Termen", "Stare"]} tabs={["Toate", "OK", "Planificat"]} tabCol={5} rows={[
           ["Furaj starter (0–14 zile)", "kg", "720", "1.200", "în 2 zile", c("OK", "ok")], ["Furaj creștere (15–35 zile)", "kg", "1.260", "1.800", "în 3 zile", c("OK", "ok")], ["Furaj finisare (35+ zile)", "kg", "540", "800", "în 4 zile", c("Planificat", "warn")],
           ["Așternut (talaș)", "kg", "420", "1.200", "în 3 zile", c("OK", "ok")], ["Saci 25 kg", "buc", "120", "300", "în 4 zile", c("Planificat", "warn")], ["Dezinfectant", "litri", "10", "40", "în 5 zile", c("OK", "ok")],
@@ -228,7 +228,7 @@ function M09() {
           <Calendar title="Recepții programate" start="2026-12-01" events={{ "2026-12-02": "Furaje 240 kg (#C-001)", "2026-12-03": "Așternut 420 kg (#C-002)", "2026-12-05": "Consumabile 30 buc (#C-003)" }} />
         </div>
       </div>
-      <div className="grid gap-3 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 [&>*]:min-w-0 lg:grid-cols-2">
         <Bars title="Stocuri (selecție)" items={[{ label: "Furaj starter", value: 1200, max: 2000, text: "1.200 / 2.000 kg" }, { label: "Furaj creștere", value: 1800, max: 2800, text: "1.800 / 2.800 kg" }, { label: "Așternut", value: 1200, max: 1620, text: "1.200 / 1.620 kg" }, { label: "Saci 25 kg", value: 300, max: 420, tone: "warn", text: "300 / 420 buc" }]} />
         <Line title="Evoluție preț furaj creștere (ilustrativ)" unit="" labels={["1", "5", "9", "13", "17", "21", "25", "29"]} series={[{ name: "lei/kg", points: [2.4, 2.45, 2.47, 2.46, 2.5, 2.48, 2.53, 2.6], color: "#2dd4bf" }]} />
       </div>
@@ -251,14 +251,14 @@ function M10() {
     <div className="space-y-3">
       <Head code="CT01" title="Contabilitate" sub="Gospodăria G-012 · noiembrie 2026" />
       <Kpis items={[{ label: "Documente lipsă", value: "3", tone: "bad" }, { label: "Tranzacții nereconciliate", value: "7", tone: "warn" }, { label: "Sold (perioadă)", value: "12.430,00 lei" }, { label: "Decontări în verificare", value: "2" }]} />
-      <div className="grid gap-3 xl:grid-cols-[3fr_2fr]">
+      <div className="grid grid-cols-1 gap-3 [&>*]:min-w-0 xl:grid-cols-[3fr_2fr]">
         <Table title="Reconciliere tranzacții" cols={["Data", "Document", "Categorie", "Sumă (lei)", "Stare"]} rows={rows} tabs={["Toate", "De reconciliat", "Reconciliată", "În verificare"]} tabCol={4} onSelect={setSel} selected={sel} />
         <Panel title="Previzualizare document">
           <Fields fields={[["Document", rows[sel][1] as string], ["Data", rows[sel][0] as string], ["Categorie", rows[sel][2] as string], ["Total", `${rows[sel][3] as string} lei`], ["Stare", rows[sel][4]]]} />
           <p className="m-muted mt-2 text-xs">Reconcilierea efectivă se face pe extrasul bancar; aici doar previzualizare (demo).</p>
         </Panel>
       </div>
-      <div className="grid gap-3 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 [&>*]:min-w-0 lg:grid-cols-2">
         <Panel title="Cost pe kilogram (lot activ G-012)">
           <Fields fields={[["Costuri totale lot", lei(costs)], ["Carcasă comercializabilă", `${carcassKg.toLocaleString("ro-RO")} kg`], ["Cost mediu / kg carcasă", c(`${(costs / carcassKg).toFixed(2).replace(".", ",")} lei/kg`, "ok")]]} />
           <p className="m-muted mt-2 text-xs">Costul pe kg se calculează pe carcasa comercializabilă cântărită, nu pe greutatea vie.</p>
@@ -280,7 +280,7 @@ function M11() {
     <div className="space-y-3">
       <Head code="Q01" title="Calitate și conformitate" />
       <Kpis items={[{ label: "Inspecții programate", value: "128" }, { label: "Documente expirante", value: "37", tone: "warn", sub: "în 30 de zile" }, { label: "Neconformități", value: "19", tone: "bad" }, { label: "Loturi restricționate", value: "7" }]} />
-      <div className="grid gap-3 xl:grid-cols-[3fr_2fr]">
+      <div className="grid grid-cols-1 gap-3 [&>*]:min-w-0 xl:grid-cols-[3fr_2fr]">
         <MapRO title="Gospodării pe teritoriul României" points={pts} legend={st.map(([tone, label]) => ({ tone, label, count: pts.filter((p) => p.tone === tone).length }))} />
         <div className="space-y-3">
           <Table title="Coada de inspecții" cols={["Gospodărie", "Stare", "Data"]} rows={queue} onSelect={setSel} selected={sel} />
@@ -302,7 +302,7 @@ function M12() {
     <div className="space-y-3">
       <Head code="AI01" title="Agenți AI · Mission Control" sub="Coordonare · execuție · aprobări umane · costuri" />
       <Kpis items={[{ label: "Agenți activi", value: `${agents.filter((a) => a[1] === "Activ").length} / 6` }, { label: "Sarcini", value: "28" }, { label: "Aprobări în așteptare", value: "3", tone: "warn" }, { label: "Consum", value: "42,60 lei", sub: "din 150,00 lei" }]} />
-      <div className="grid gap-3 xl:grid-cols-[3fr_2fr]">
+      <div className="grid grid-cols-1 gap-3 [&>*]:min-w-0 xl:grid-cols-[3fr_2fr]">
         <Panel title="Organizația agenților (AI Coordinator)">
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3" data-agents>
             {agents.map(([n, s], i) => <div key={n} className="rounded-xl border border-[var(--m-border)] p-2 text-center"><div className="font-semibold text-[var(--m-text-strong)]">{n}</div><span className={`m-chip ${s === "Activ" ? TONE.ok : s === "Idle" ? TONE.warn : TONE.bad}`}>{s}</span><button type="button" className="m-chip mt-1 block w-full" onClick={() => toggle(i)}>{s === "Suspendat" ? "Reia" : "Pauză"}</button></div>)}
@@ -311,7 +311,7 @@ function M12() {
         </Panel>
         <Queue title="Coadă de aprobări" items={[{ id: "q1", title: "Raport costuri lot", by: "AI Financial", text: "analiză costuri L-024" }, { id: "q2", title: "Propunere aprovizionare", by: "AI Procurement", text: "furaje 1.000 kg" }, { id: "q3", title: "Planificare livrări", by: "AI Logistics", text: "3 rute, 12 comenzi" }]} />
       </div>
-      <div className="grid gap-3 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 [&>*]:min-w-0 lg:grid-cols-2">
         <Table title="Audit activitate" cols={["Ora", "Agent", "Descriere", "Stare"]} rows={[["10:24", "AI Procurement", "Propunere aprovizionare furaje", c("Finalizat", "ok")], ["10:07", "AI Financial", "Calcul costuri L-024", c("Finalizat", "ok")], ["09:56", "AI Logistics", "Planificare rute (3)", c("În analiză", "warn")], ["09:41", "AI Analytics", "Previziune cerere 7 zile", c("Finalizat", "ok")]]} />
         <Bars title="Buget pe categorie (lei)" items={[{ label: "Producție", value: 12.4, max: 50, text: "12,40 / 50,00" }, { label: "Aprovizionare", value: 18.9, max: 60, text: "18,90 / 60,00" }, { label: "Logistică", value: 5.2, max: 20, text: "5,20 / 20,00" }, { label: "Analiză", value: 3.1, max: 10, text: "3,10 / 10,00" }]} />
       </div>
@@ -328,7 +328,7 @@ function M13() {
     <div className="space-y-3">
       <Head code="R01" title="Regiunea Nord-Est" sub="Coordonare manageri locali · gospodării · producție · extindere" />
       <Kpis items={[{ label: "Manageri locali", value: "3" }, { label: "Gospodării active", value: "148" }, { label: "Loturi", value: "412" }, { label: "Kg livrate", value: "38.620 kg" }]} />
-      <div className="grid gap-3 xl:grid-cols-[3fr_2fr]">
+      <div className="grid grid-cols-1 gap-3 [&>*]:min-w-0 xl:grid-cols-[3fr_2fr]">
         <MapRO title="Teritorii și manageri" points={[{ at: at("SV"), tone: "ok", label: "ML-01 · 54 gospodării" }, { at: at("BT"), tone: "ok", label: "ML-01" }, { at: at("NT"), tone: "info", label: "ML-02 · 47 gospodării" }, { at: at("IS"), tone: "info", label: "ML-02" }, { at: at("BC"), tone: "warn", label: "ML-03 · 47 gospodării" }, { at: at("VS"), tone: "warn", label: "ML-03" }]} legend={[{ tone: "ok", label: "ML-01 (nord)" }, { tone: "info", label: "ML-02 (centru)" }, { tone: "warn", label: "ML-03 (sud-est)" }]} />
         <div className="space-y-3">
           <Bars title="Kg livrate pe manager" unit=" kg" items={[{ label: "ML-01", value: 14760, tone: "ok" }, { label: "ML-02", value: 12840, tone: "info" }, { label: "ML-03", value: 11020, tone: "warn" }]} />
@@ -352,7 +352,7 @@ function M14() {
     <div className="master-light space-y-3">
       <Head code="CC01" title="Customer Care" sub="CRM pentru clienți și comenzi" light />
       <Kpis items={[{ label: "Solicitări noi", value: "12" }, { label: "În lucru", value: "18" }, { label: "Rezolvate", value: "47", tone: "ok" }, { label: "Timp de răspuns", value: "14 min" }]} />
-      <div className="grid gap-3 xl:grid-cols-[1fr_1.4fr_1fr]">
+      <div className="grid grid-cols-1 gap-3 [&>*]:min-w-0 xl:grid-cols-[1fr_1.4fr_1fr]">
         <Table title="Coada de solicitări" cols={["ID", "Subiect", "Stare"]} rows={tickets.map((t) => [t[0], t[1], c(t[3], t[3] === "Nou" ? "info" : "warn")])} tabs={["Toate", "Nou", "În lucru"]} tabCol={2} onSelect={setSel} selected={sel} />
         <Panel title={`${tickets[sel][0]} — ${tickets[sel][1]}`}>
           <ul className="max-h-72 space-y-2 overflow-y-auto" data-chat>{thread.map((m, i) => <li key={i} className={`max-w-[85%] rounded-xl px-3 py-2 text-sm ${m.me ? "ml-auto bg-emerald-100" : "bg-black/5"}`}>{m.t}</li>)}</ul>
@@ -379,11 +379,11 @@ function M15() {
     <div className="master-light space-y-3">
       <Head code="MK01" title="Marketing și dezvoltare comercială" sub="Estimări, date demo" light />
       <Kpis items={[{ label: "Clienți noi", value: "138" }, { label: "Kg comandate", value: "5.820 kg" }, { label: "Cost marketing/kg", value: "1,28 lei/kg" }, { label: "Conversie", value: "6,3%" }]} />
-      <div className="grid gap-3 xl:grid-cols-[3fr_2fr]">
+      <div className="grid grid-cols-1 gap-3 [&>*]:min-w-0 xl:grid-cols-[3fr_2fr]">
         <MapRO title="Cerere / ofertă pe județe (estimări)" points={COUNTY_LABELS.map((x) => ({ at: x.at, tone: (hot.includes(x.county) ? "bad" : cap.includes(x.county) ? "ok" : "warn") as Tone, label: x.county }))} legend={[{ tone: "bad", label: "Cerere neacoperită" }, { tone: "warn", label: "Echilibru" }, { tone: "ok", label: "Capacitate disponibilă" }]} />
         <Table title="Campanii (estimări)" cols={["Campanie", "Obiectiv", "Rezultat", "Stare"]} rows={[["Pui de vară", "≈ 3.000 kg", "≈ 1.860 kg", c("Aprobată", "ok")], ["Pui de iarnă", "≈ 2.500 kg", "≈ 1.420 kg", c("Aprobată", "ok")], ["Program de recomandări", "≈ 60 clienți", "≈ 38 clienți", c("Ciornă", "warn")]]} />
       </div>
-      <div className="grid gap-3 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 [&>*]:min-w-0 lg:grid-cols-2">
         <Pipeline title="Dezvoltare rețea (estimări)" steps={[{ label: "Prospectare", value: 76 }, { label: "Evaluare", value: 34 }, { label: "Negociere", value: 16 }, { label: "Extindere", value: 7 }]} />
         <Line title="Kg comandate pe lună (estimativ)" unit=" kg" labels={["Sep", "Oct", "Nov"]} series={[{ name: "Kg comandate", points: [1620, 1970, 2230], color: "#15803d" }]} />
       </div>
@@ -399,7 +399,7 @@ function M16() {
     <div className="master-light space-y-3">
       <Head code="J01" title="Juridic și contracte" sub="Mediu de test, date fictive" light />
       <Kpis items={[{ label: "Contracte în lucru", value: "14" }, { label: "Semnături în așteptare", value: "6", tone: "warn" }, { label: "Termene apropiate", value: "5", tone: "bad", sub: "≤ 30 zile" }, { label: "Mandate active", value: "12" }]} />
-      <div className="grid gap-3 xl:grid-cols-[3fr_2fr]">
+      <div className="grid grid-cols-1 gap-3 [&>*]:min-w-0 xl:grid-cols-[3fr_2fr]">
         <Table title="Registrul contractelor" cols={["ID", "Tip", "Obiect", "Vers.", "Termen", "Stare"]} rows={rows} onSelect={setSel} selected={sel} />
         <Panel title="Previzualizare document" right={<span className={`m-chip ${TONE.bad}`}>CIORNĂ — NEAPROBAT</span>}>
           <Fields fields={[["ID", rows[sel][0]], ["Tip", rows[sel][1]], ["Obiect", rows[sel][2]], ["Versiune", rows[sel][3]], ["Termen", rows[sel][4]], ["Stare", rows[sel][5]]]} />
