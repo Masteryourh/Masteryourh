@@ -27,7 +27,7 @@ export function VamaBoard() {
   return (
     <div className="space-y-3" data-master-page="A19">
       <div className="flex flex-wrap items-center gap-2">
-        <h1 className="font-display text-xl font-bold text-white">VAMA — panoul de conectare</h1>
+        <h1 className="font-display text-xl font-bold text-[var(--m-text-strong)]">VAMA — panoul de conectare</h1>
         <span className={`m-chip ${dirty ? "border-amber-400/60 text-amber-300" : ""}`} data-vama-mode>{dirty ? "Mod: ciornă (nepublicată)" : "Mod: as-built"}</span>
         <label className="ml-auto flex items-center gap-1 text-sm"><span className="m-muted">Pagina</span>
           <select aria-label="Pagina" value={pageId} onChange={(e) => { setPageId(e.target.value); setDraft({}); }} className="max-w-[16rem] rounded-md border border-[var(--m-border)] bg-[var(--m-panel-strong)] px-2 py-1">
@@ -62,7 +62,7 @@ export function VamaBoard() {
       </section>
 
       <section className="m-panel overflow-x-auto p-3" aria-label="Matricea de operațiuni">
-        <h2 className="mb-2 text-sm font-semibold text-white">Matricea de operațiuni — {page.id} {page.title}</h2>
+        <h2 className="mb-2 text-sm font-semibold text-[var(--m-text-strong)]">Matricea de operațiuni — {page.id} {page.title}</h2>
         <table className="w-full min-w-[640px] text-sm" data-vama-matrix>
           <thead className="m-muted text-xs"><tr><th className="py-1 pr-2 text-left">Element · priză · domeniu</th>{OPS.map(([, l]) => <th key={l} className="px-1">{l}</th>)}</tr></thead>
           <tbody>{page.mufe.map((m) => { const key = m.element + "|" + m.socket; const s = socketById.get(m.socket); const cur = ops(key); return (
