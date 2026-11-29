@@ -98,10 +98,6 @@ _Ultima actualizare: 28 noiembrie 2026_
 - [ ] **Dashboard admin mai atractiv pentru verificări și teste** (27 nov. 2026, cerut de fondator): de lucrat pe
       design împreună cu bara „glassy” (vezi mai sus).
 - [ ] **Română / engleză** – amânat de utilizator (22 nov. 2026); întâi site-ul public, apoi panourile.
-- [ ] **Documentele încărcate de companie pentru altcineva** (29 nov. 2026, fără răspuns): un contract încărcat de
-      companie pentru gospodar / investitor îl vede și destinatarul? Propunere: proprietar + destinatari expliciți.
-- [ ] **Panourile persistente de proiecții** (29 nov. 2026, `docs/architecture/ICA-PANOURI-PROIECTII.md`): aprobarea
-      pasului 1 (prospețimea afișată + test static pe `read-models`) și a benchmark-ului ICA-B2 pe copie izolată.
 
 ## De configurat (Vercel / servicii)
 

@@ -203,9 +203,8 @@ Decizia fondatorului: **un gospodar poate fi investitor în propria gospodărie 
   - fiecare cont vede **🔍🔍🔍 documentele încărcate de el**;
   - zona financiară și adminul văd tot;
   - restul conturilor văd doar cifre din rapoarte.
-- **De verificat față de as-built:** azi `canViewDocument` lasă gospodarul să vadă toate documentele gospodăriei lui
-  (inclusiv cele încărcate de admin) și investitorul să vadă documentele investiției lui. Regula nouă le restrânge.
-  **Întrebarea pentru fondator:** un document încărcat de companie **pentru** gospodar sau investitor (ex. contractul
-  semnat) rămâne vizibil destinatarului, sau doar celui care l-a încărcat? Propunere: documentele au **proprietar**
-  (cine le-a încărcat) și **destinatari expliciți** (lista celor cărora li s-a trimis), fără vizibilitate implicită pe
-  gospodărie.
+- **Decis de fondator (29.11, 14:25):** *„îl vede și destinatarul atât timp cât actele sunt ale lui. Sunt încărcate
+  din contul lui sau, în cazuri speciale, din contul admin. Adminul are multe permisiuni din astea, dar nu le
+  folosește.”* Documentul aparține omului căruia îi e destinat: gospodarul vede actele gospodăriei lui, investitorul
+  doar actele investițiilor lui (nu și documentele gospodăriei susținute, acolo doar cifre). Implementat în **#121**
+  (`documentVisibleTo`).

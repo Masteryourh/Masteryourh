@@ -102,4 +102,6 @@ Prototipul (b) stă doar pe ramura de benchmark, fără migrare și fără deplo
    pentru că agregă pe toată istoria lotului și crește cu timpul.
 3. **Tipul C devine persistent** doar unde ICA-B2 arată depășirea pragului.
 
-**Decizia fondatorului:** aprobă (1) și benchmark-ul ICA-B2 pe copie izolată? (1) nu atinge schema și nu costă nimic.
+**Decizia fondatorului (29.11, 14:25):** *„nu aș zice o copie separată, mergem înainte”*. Pasul (1) e implementat în
+**#122**. ICA-B2 pe copie separată **nu se face**; pragul de la §6 se urmărește pe paginile reale, iar un panou de tip C
+devine persistent abia când o pagină îl depășește.
