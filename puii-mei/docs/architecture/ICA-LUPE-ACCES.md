@@ -32,7 +32,7 @@ doar gospodăria lui, managerul doar comunele lui, clientul doar comenzile lui, 
 | Comenzile pe țarcuri | 🔍🔍🔍 (nume pe țarc, adresă pe etichetă) | 🔍🔍 🔒 mascat | 🔍 🔒 | — | 🔍🔍🔍 ✏️ (doar ale lui) | — | 🔍 🔒 fără identități | 🔍🔍🔍 ✏️ |
 | Livrări, ture, colete | 🔍🔍🔍 ✏️ | 🔍🔍 (starea) | 🔍 | 🔍🔍🔍 ✏️ (tura lui, ziua ei) 🔒 | 🔍🔍 (coletul lui) | — | 🔍 | 🔍🔍🔍 |
 | Documente (autorizații, contracte) | 🔍🔍🔍 ✏️ | — 🔒 (doar „expiră în X zile”) | — 🔒 | — | — | 🔍🔍🔍 (documentele investiției lui) | — | 🔍🔍🔍 ✏️ |
-| Bani: IBAN, avansuri, onorariu, cheltuieli | 🔍🔍🔍 ✏️ (IBAN cu confirmare admin) | — 🔒 | — 🔒 | — | 🔍🔍🔍 (plățile lui) | 🔍 (transparența gospodăriei susținute) | — 🔒 | 🔍🔍🔍 ✏️ |
+| Bani: contul Producător Local, avansuri, decont lei/kg, cheltuieli | 🔍🔍🔍 ✏️ (IBAN cu confirmare admin) | — 🔒 | — 🔒 | — | 🔍🔍🔍 (plățile lui) | 🔍 (transparența gospodăriei susținute) | — 🔒 | 🔍🔍🔍 ✏️ |
 | Investiții | — | — | — | — | — | 🔍🔍🔍 (ale lui) | — | 🔍🔍🔍 ✏️ |
 | Oameni și conturi | 🔍 (managerul lui, curierul turei) | 🔍🔍 (gospodarii din comună, fără date de cont) | 🔍🔍 | — | — | — | — 🔒 | 🔍🔍🔍 ✏️ |
 | Sarcini și justificări (pasul 4 ICA) | 🔍🔍🔍 ✏️ (justifică) | 🔍🔍🔍 ✏️ (dă sarcini, rezolvă) | 🔍🔍 (vede rezolvările) | — | — | — | 🔍 (propune) | 🔍🔍🔍 ✏️ |
@@ -138,22 +138,16 @@ Diferențele de conținut sunt mai jos, cu propunerea de sinteză.
   - cine stabilește prețul furajului și al puiului de o zi;
   - dacă contul personal al gospodarului e ținut în platformă (doar adminul).
 
-### Investitorul: modernizare + ROI pe gospodărie (provizoriu)
+### Investitorul: modernizare + rambursare în lei/kg (ADR-002)
 
-- Investitorul plătește **modernizarea spațiului de creștere și echipamentele** unei gospodării; urmărește monitorizarea și
-  **ROI-ul pe gospodărie**.
-- **Provizoriu („pentru moment”):** primește **20%**, ca procent, **din același fond ca onorariul companiei**. În
-  `economic-policy`, fondul e profitul lotului = kg × preț − cheltuieli aprobate (minus rezervă, dacă se scade înaintea onorariului).
-- **Consecință pentru lupe (Q2 se schimbă):** pentru ROI, investitorul are nevoie de cifrele financiare ale loturilor
-  gospodăriei susținute. Lupă **🔍🔍 financiar pe lot**: kg, venit, cheltuieli aprobate, profit, partea lui de 20%, ROI cumulat.
-  **Fără** datele clienților și fără contul bancar. Monitorizarea creșterii: 🔍 (mortalitate, ritm, alerte).
-- **Întrebări deschise** (modelul economic nu e decis):
-  - cei 20% se plătesc **până la recuperarea investiției** (plus un randament), sau **pe toată durata**;
-  - se scad **înaintea** părții gospodarului (gospodarul primește profit − rezervă − onorariu − 20%), așa cum presupune
-    formularea „din același fond”;
-  - procentul se aplică doar loturilor crescute **în spațiul modernizat de acel investitor**.
-- Nicio modificare în calculul decontului până la decizie: `economic-policy` rămâne fail-closed; câmpul se va adăuga
-  ca `investorShare` cu sursa „fondator 29.11, provizoriu”.
+- Investitorul plătește **modernizarea spațiului de creștere și echipamentele** unei gospodării și urmărește monitorizarea
+  și **rambursarea pe gospodărie**.
+- **Economia lei/kg (fondator, 29.11.2026, înlocuiește cei 20% provizorii):**
+  - gospodarul alege la start o rambursare de **3–10 lei/kg livrat**;
+  - se plătește întâi principalul, apoi remunerația investitorului, până la stingere;
+  - nu există randament garantat; regula remunerației (minimul contractual, creșterea cu durata) e DESCHISĂ.
+- **Lupe:** 🔍🔍 financiar pe gospodăria susținută (kg livrate, rambursări, sold rămas), monitorizarea creșterii 🔍.
+  **Fără** datele clienților și fără contul bancar.
 
 
 ### Gospodarul poate fi și investitor (29.11, 13:40)
