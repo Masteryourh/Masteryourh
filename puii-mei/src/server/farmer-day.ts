@@ -1,4 +1,5 @@
 import "server-only";
+import type { Lot } from "@/lib/domain";
 import { farmerToday } from "@/lib/farmer-today";
 import { growthAlerts } from "@/lib/growth-log";
 import { expiringDocuments } from "@/lib/document-expiry";
@@ -13,7 +14,7 @@ import { growthLogRepository } from "./repositories/growth-log";
 /** Ziua de azi în calendarul din România (AAAA-LL-ZZ). */
 const todayRo = (now: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Bucharest" }).format(now);
 
-type DayOpts = { q?: string; now?: Date };
+type DayOpts = { q?: string; now?: Date; lots?: Lot[] };
 
 /**
  * „De făcut azi” pentru o gospodărie: o singură sursă pentru panoul gospodarului și pentru rezumatul de dimineață.
@@ -27,10 +28,12 @@ export async function farmerDayItems(farmSlug: string, opts: DayOpts = {}) {
  * „De făcut azi” pentru mai multe gospodării, cu un număr constant de citiri (ICA pas 1: fără N+1 la manager).
  * Fiecare colecție se citește o singură dată, prin index, pentru toate gospodăriile; calculul rămâne per gospodărie.
  */
-export async function farmerDayBatch(farmSlugs: string[], { q = "", now = new Date() }: DayOpts = {}) {
+export async function farmerDayBatch(farmSlugs: string[], { q = "", now = new Date(), lots: known }: DayOpts = {}) {
   const result = new Map<string, ReturnType<typeof farmerToday>>();
   if (!farmSlugs.length) return result;
-  const allLots = await lotRepository.byFarms(farmSlugs, { all: true });
+  // `lots`: loturile deja citite de apelant (toate, inclusiv neaprobate), ca să nu se recitească.
+  const wanted = new Set(farmSlugs);
+  const allLots = known ? known.filter((l) => wanted.has(l.farmSlug)) : await lotRepository.byFarms(farmSlugs, { all: true });
   const [preorders, parcels, tours, payments, docs, journal] = await Promise.all([
     preorderRepository.byLots(allLots.map((l) => l.code)),
     parcelRepository.byFarm(farmSlugs),

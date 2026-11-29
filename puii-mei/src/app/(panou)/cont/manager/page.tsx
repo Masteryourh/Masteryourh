@@ -5,15 +5,16 @@ import { farmerDayBatch } from "@/server/farmer-day";
 import { careToday, todayRo } from "@/server/care";
 import { careCheckRepository } from "@/server/repositories/care-checks";
 import { lotRepository } from "@/server/repositories/catalog";
-import { userRepository } from "@/server/repositories/users";
-import { growthProgress, lotDay, lotStatus, statusLabels } from "@/lib/lots";
-import type { TodayItem } from "@/lib/today";
+import { lotStatus } from "@/lib/lots";
 import { cn } from "@/lib/cn";
+import { ManagerFarmCompact, type ManagerFarmRow } from "@/components/panel/ManagerFarm";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Astăzi în teritoriu", robots: { index: false, follow: false } };
 
-const dot: Record<TodayItem["severity"], string> = { urgent: "bg-red-500", atentie: "bg-lime-500", info: "bg-slate-400" };
+/** Ordinea pe ecranul compact: întâi gospodăriile cu urgențe, apoi cele cu observații, apoi pașii neterminați. */
+const attention = (r: ManagerFarmRow) =>
+  r.items.filter((i) => i.severity === "urgent").length * 100 + r.notes.length * 10 + r.care.reduce((s, c) => s + (c.total - c.done), 0);
 const Label = ({ children, className }: { children: React.ReactNode; className?: string }) => (
   <p className={cn("font-mono text-[10px] font-medium tracking-[0.18em] text-slate-500 uppercase", className)}>{children}</p>
 );
@@ -27,18 +28,14 @@ export default async function ManagerTodayPage() {
   const [communes, farms] = await Promise.all([communesFor(user), farmsInScope(user)]);
   // ICA pas 1: o singură citire pe colecție pentru tot teritoriul (înainte: ≈ 11 citiri pe gospodărie).
   const slugs = farms.map((f) => f.slug);
-  const [lots, items, people, care, checks] = await Promise.all([
-    lotRepository.byFarms(slugs, { all: true }),
-    farmerDayBatch(slugs),
-    userRepository.byFarm(slugs),
-    careToday(slugs),
-    careCheckRepository.forDay(slugs, todayRo()),
-  ]);
-  const rows = farms.map((f) => ({
+  // ICA Mobile Remote: ecranul de start nu citește oamenii (nume, telefon); îi arată detaliul, la cerere.
+  const lots = await lotRepository.byFarms(slugs, { all: true });
+  const [items, care, checks] = await Promise.all([farmerDayBatch(slugs, { lots }), careToday(slugs, { lots }), careCheckRepository.forDay(slugs, todayRo())]);
+  const rows: ManagerFarmRow[] = farms.map((f) => ({
     farm: f,
     lot: lots.find((l) => l.farmSlug === f.slug && lotStatus(l) !== "livrat") ?? null,
     items: items.get(f.slug) ?? [],
-    farmer: people.find((u) => u.farmSlug === f.slug && u.role === "gospodar") ?? null,
+    farmer: null,
     care: care.get(f.slug) ?? [],
     notes: checks.filter((c) => c.farmSlug === f.slug && c.note),
   }));
@@ -63,79 +60,12 @@ export default async function ManagerTodayPage() {
       {communes.map((c) => (
         <section key={c} aria-label={`Comuna ${c}`} data-comuna={c} className="mt-8">
           <h2 className="text-lg font-semibold">Comuna {c}</h2>
-          <ul className="mt-3 grid gap-3 lg:grid-cols-2">
+          <ul className="mt-3 grid gap-2 lg:grid-cols-2">
             {rows
               .filter((r) => r.farm.commune === c)
-              .map(({ farm, lot, items, farmer, care: farmCare, notes }) => (
-                <li key={farm.slug} data-gospodarie={farm.slug} className="rounded-2xl bg-white p-4 ring-1 ring-slate-200">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="font-semibold">{farm.name}</p>
-                      <p className="text-xs text-slate-500">{farmer ? `${farmer.name} · ${farmer.phone}` : farm.owner} · {farm.village}</p>
-                    </div>
-                    <span className={cn("shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold", lot ? "bg-slate-900 text-white" : "bg-lime-200 text-slate-900")}>
-                      {lot ? statusLabels[lotStatus(lot)] : "Disponibilă"}
-                    </span>
-                  </div>
-                  {lot ? (
-                    <div className="mt-3">
-                      <div className="flex items-baseline justify-between text-sm">
-                        <span className="font-mono font-semibold">{lot.code}</span>
-                        <span className="text-slate-500">{lot.reservedBirds}/{lot.totalBirds} pui</span>
-                      </div>
-                      {lotStatus(lot) === "in-crestere" ? (
-                        <div className="mt-2 flex items-center gap-2">
-                          <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-100">
-                            <span className="block h-full rounded-full bg-slate-900" style={{ width: `${growthProgress(lot)}%` }} />
-                          </span>
-                          <span className="font-mono text-[11px] text-slate-500">ziua {Math.max(0, lotDay(lot))}/{lot.growthDays}</span>
-                        </div>
-                      ) : (
-                        <p className="mt-1 text-xs text-slate-500">Pornire: {lot.startDate}</p>
-                      )}
-                    </div>
-                  ) : (
-                    <p className="mt-3 text-sm text-slate-500">Fără lot în lucru. Poate primi un lot nou.</p>
-                  )}
-                  {farmCare.length > 0 && (
-                    <div className="mt-3 border-t border-slate-100 pt-3" data-care-farm={farm.slug}>
-                      <Label>Îngrijirea de azi</Label>
-                      {farmCare.map((c) => (
-                        <p key={c.lot.code} className="mt-1 text-sm">
-                          <span className="font-mono">{c.lot.code}</span>:{" "}
-                          <span className={cn("font-semibold tabular-nums", c.done === c.total ? "text-green-700" : "text-slate-900")}>
-                            {c.done}/{c.total} făcute
-                          </span>
-                        </p>
-                      ))}
-                      {notes.length > 0 && (
-                        <ul className="mt-1.5 space-y-1" aria-label="Observațiile gospodarului">
-                          {notes.map((n) => (
-                            <li key={n.id} data-care-note className="rounded-lg bg-amber-50 px-2.5 py-1.5 text-sm">
-                              „{n.note}” <span className="text-xs text-slate-500">· {n.lotCode}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                    </div>
-                  )}
-                  <div className="mt-3 border-t border-slate-100 pt-3">
-                    <Label>De făcut azi la gospodar · {items.length}</Label>
-                    {items.length === 0 ? (
-                      <p className="mt-1 text-sm text-slate-500">Totul e la zi.</p>
-                    ) : (
-                      <ul className="mt-1.5 space-y-1">
-                        {items.slice(0, 4).map((i) => (
-                          <li key={i.id} className="flex items-start gap-2 text-sm">
-                            <span aria-hidden className={cn("mt-1.5 h-2 w-2 shrink-0 rounded-full", dot[i.severity])} />
-                            <span>{i.title}</span>
-                          </li>
-                        ))}
-                        {items.length > 4 && <li className="text-xs text-slate-500">și încă {items.length - 4}</li>}
-                      </ul>
-                    )}
-                  </div>
-                </li>
+              .sort((a, b) => attention(b) - attention(a))
+              .map((row) => (
+                <ManagerFarmCompact key={row.farm.slug} {...row} />
               ))}
           </ul>
         </section>

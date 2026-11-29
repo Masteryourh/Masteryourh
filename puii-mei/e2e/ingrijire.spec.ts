@@ -81,9 +81,25 @@ test("gospodarul vede pașii zilei și bifează „Făcut”, cu observație op�
 test("managerul local vede progresul și observația", async ({ browser }) => {
   const page = await login(browser, `mgri${S}`);
   await page.goto("/cont/manager");
-  const card = page.locator(`[data-care-farm="${farmA}"]`);
-  await expect(card).toContainText("2/4 făcute");
-  await expect(card.locator("[data-care-note]")).toContainText(`Doi pui mai slabi ${S}`);
+  // Ecranul compact (ICA Mobile Remote): cifrele, fără textul observației.
+  const row = page.locator(`[data-gospodarie="${farmA}"]`);
+  await expect(row.locator(`[data-care-farm="${farmA}"]`)).toContainText("2/4 făcute");
+  await expect(row.locator("[data-care-notes]")).toHaveAttribute("data-care-notes", "1");
+  await expect(row).not.toContainText(`Doi pui mai slabi ${S}`);
+  // Detaliul, la cerere: observația.
+  await row.getByRole("link").click();
+  await page.waitForURL(`**/cont/manager/gospodarii/${farmA}`);
+  await expect(page.locator("[data-care-note]")).toContainText(`Doi pui mai slabi ${S}`);
+});
+
+test("detaliul unei gospodării din afara teritoriului: 404", async ({ browser }) => {
+  await db.query(`insert into documents (collection, id, data) values ('farms', $1, $2)`, [
+    `ingr-afara-${S}`,
+    JSON.stringify({ id: `ingr-afara-${S}`, slug: `ingr-afara-${S}`, name: "Afară", owner: "Test", village: "Altundeva", county: "Suceava", commune: `Alta${S}`, since: 2026, capacityPerLot: 300, shortDescription: "", description: "", practices: [], photos: [], veterinaryRegistration: "x", active: true }),
+  ]);
+  const page = await login(browser, `mgri${S}`);
+  const res = await page.goto(`/cont/manager/gospodarii/ingr-afara-${S}`);
+  expect(res?.status()).toBe(404);
 });
 
 test("alt gospodar nu poate confirma pe lotul altcuiva", async ({ browser }) => {

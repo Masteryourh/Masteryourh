@@ -124,7 +124,7 @@ export default async function FarmerDashboard({ searchParams }: PageProps<"/cont
   // „De făcut azi”: ce cere o acțiune a gospodarului acum, cu legătura spre locul în care se face.
   const today = await farmerDayItems(farm.slug, { q: user.role === "admin" ? `?gospodarie=${farm.slug}` : "" });
   // Îngrijirea de azi: pașii programului lotului, fiecare cu „Făcut” (observația e opțională).
-  const care = (await careToday([farm.slug])).get(farm.slug) ?? [];
+  const care = (await careToday([farm.slug], { lots })).get(farm.slug) ?? [];
 
   const mapLots = activeLots.filter((l) => !l.approval || l.approval.status !== "respins").slice(0, FARM_SPOTS.length);
 
