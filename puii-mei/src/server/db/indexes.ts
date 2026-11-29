@@ -1,7 +1,7 @@
 /**
- * Câmpurile după care se caută direct în baza de date (fără citirea întregii colecții). Pentru fiecare pereche
- * (colecție, câmp) există un index parțial PostgreSQL pe `data->>'câmp'`. O căutare pe un câmp neînregistrat aici
- * e refuzată (`findBy` aruncă eroare): orice câmp nou de căutare primește și index.
+ * Câmpurile după care se caută direct în baza de date (fără citirea întregii colecții). Pe turnul ICA, fiecare pereche
+ * (colecție, câmp) are un index pe coloana tipizată a tabelului (src/lib/ica/turn/migrate.ts, SEARCH). O căutare pe un
+ * câmp neînregistrat aici e refuzată (`findBy` aruncă eroare): orice câmp nou de căutare primește și index.
  *
  * Funcții pure, testate unitar (indexes.test.ts).
  */
@@ -45,21 +45,6 @@ export function assertContains(collection: string, field: string) {
   }
 }
 
-export const indexName = (collection: string, field: string) => `docs_${collection.replace(/-/g, "_")}_${field.toLowerCase()}`;
-
-/** Expresia căutată; trebuie să fie IDENTICĂ în index și în interogare ca PostgreSQL să folosească indexul. */
-export const fieldExpr = (field: string) => `(data->>'${field}')`;
-
-export function indexDdl(collection: string, field: string) {
-  assertIndexed(collection, field);
-  return `CREATE INDEX IF NOT EXISTS ${indexName(collection, field)} ON documents (${fieldExpr(field)}, created_at) WHERE collection = '${collection}'`;
-}
-
-export function containsDdl(collection: string, field: string) {
-  assertContains(collection, field);
-  return `CREATE INDEX IF NOT EXISTS ${indexName(collection, field)} ON documents USING gin ((data->'${field}') jsonb_path_ops) WHERE collection = '${collection}'`;
-}
-
 /** Câmp (sau câmp.subcâmp) folosit în agregări; ajunge în SQL ca literal, deci doar nume simple. */
 const PATH = /^[A-Za-z][A-Za-z0-9]{0,40}(\.[A-Za-z][A-Za-z0-9]{0,40})?$/;
 export function assertPath(path: string) {
@@ -85,8 +70,3 @@ export function decodeCursor(c: string | undefined | null): [string, string] | n
     return null;
   }
 }
-
-export const allIndexDdl = () => [
-  ...Object.entries(INDEXED_FIELDS).flatMap(([c, fields]) => (fields as readonly string[]).map((f) => indexDdl(c, f))),
-  ...Object.entries(CONTAINS_FIELDS).flatMap(([c, fields]) => (fields as readonly string[]).map((f) => containsDdl(c, f))),
-];
