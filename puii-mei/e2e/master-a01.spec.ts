@@ -1,0 +1,63 @@
+import { expect, test, type Browser } from "@playwright/test";
+
+/** MASTER/A01 pe date demo (mandat #131): shell cu 16 module, hartă cu arce, straturi, filtre; doar admin. */
+async function admin(browser: Browser, viewport = { width: 1440, height: 900 }) {
+  const page = await (await browser.newContext({ viewport })).newPage();
+  await page.goto("/cont/autentificare?inapoi=/admin");
+  await page.fill("input[name=email]", process.env.ADMIN_USER ?? "admin@test.ro");
+  await page.fill("input[name=password]", process.env.ADMIN_PASSWORD ?? "Parola12345");
+  await page.click("button[type=submit]");
+  await page.waitForURL((u) => u.pathname === "/admin");
+  return page;
+}
+
+test("vizitatorul neautentificat e trimis la autentificare", async ({ page }) => {
+  await page.goto("/master");
+  await expect(page).toHaveURL(/\/cont\/autentificare/);
+});
+
+test("admin: shell MASTER, 16 module, DATE DEMO, harta cu arce", async ({ browser }) => {
+  const a = await admin(browser);
+  await a.goto("/master");
+  await expect(a.locator("[data-master-module-nav] a")).toHaveCount(16);
+  await expect(a.locator("[data-master-breadcrumbs]")).toContainText("MASTER");
+  await expect(a.locator("[data-demo-badge]")).toHaveText("DATE DEMO");
+  await expect(a.getByText("PUII MEI").first()).toBeVisible();
+  await expect(a.getByText("Administrator de gospodării").first()).toBeVisible();
+  expect(await a.locator("[data-master-map] [data-layer=arcuri]").count()).toBeGreaterThan(5);
+  await a.screenshot({ path: "test-results/master-a01-desktop.png", fullPage: true });
+});
+
+test("stratul se ascunde; straturile fără sursă sunt dezactivate; filtrul de sezon reduce loturile", async ({ browser }) => {
+  const a = await admin(browser);
+  await a.goto("/master");
+  const farms = a.locator("[data-master-map] [data-layer=gospodarii]");
+  expect(await farms.count()).toBeGreaterThan(0);
+  await a.locator("[data-layer-toggle=gospodarii]").click();
+  await expect(farms).toHaveCount(0);
+  await expect(a.locator("[data-layer-toggle=curieri]")).toBeDisabled();
+  const lots = a.locator("[data-master-map] [data-layer=loturi]");
+  const all = await lots.count();
+  await a.getByLabel("Sezon").selectOption("vara");
+  expect(await lots.count()).toBeLessThan(all);
+  await a.locator("[data-master-map] [data-layer=arcuri] text").first().click({ force: true });
+  await expect(a.locator("[data-master-side]")).toContainText("Zile rămase");
+});
+
+test("pagini de modul din registru și VAMA", async ({ browser }) => {
+  const a = await admin(browser);
+  await a.goto("/master/m02/a07");
+  await expect(a.locator("[data-master-page=A07]")).toBeVisible();
+  await expect(a.locator("[data-master-page-nav]")).toBeVisible();
+  await a.goto("/master/vama");
+  await expect(a.locator("[data-master-page=VAMA]")).toContainText("150");
+});
+
+test("mobil: fără depășire orizontală, selector de modul", async ({ browser }) => {
+  const a = await admin(browser, { width: 390, height: 844 });
+  await a.goto("/master");
+  await expect(a.getByLabel("Modul", { exact: true })).toBeVisible();
+  const overflow = await a.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow).toBeLessThanOrEqual(1);
+  await a.screenshot({ path: "test-results/master-a01-mobil.png", fullPage: true });
+});
