@@ -213,3 +213,64 @@ node scripts/bench/ica-scale.mjs 10   # refuză orice bază care nu e locală
 
 ---
 _Claude Code, 28.11.2026_
+
+---
+
+## 6. Analiza pe niveluri (planul aprobat de fondator pe 29.11, 03:18)
+
+Pentru fiecare nivel: ce informații îi trebuie, permisiunile, comenzile, volumul de date și eficiența interfeței.
+
+**Cum s-a măsurat:**
+- local, pe simulare × 10 (120 de gospodării, 1.960 de precomenzi), cu `scripts/bench/ica-payload.mjs`;
+- curierul, cu `scripts/bench/ica-curier.mjs`: ture de benchmark cu câte 20 de colete, șterse la final;
+- „după” = cu PR-urile deschise (#106, #108, #110, #112, #113).
+
+Nimic nu a rulat pe producție. Testele care modifică date au rulat doar pe baze locale.
+
+**Notă despre „Interogări”:** pentru curier, cifrele se referă la 20 de colete, nu la volumul × 10.
+
+| Nivel | Informații de care are nevoie | Permisiuni (IAM, server) | Comenzi | Volum ecran de start: RSC (gz) | Interogări: înainte → după | Eficiența interfeței |
+|---|---|---|---|---|---|---|
+| **Gospodar** | lotul în lucru, pașii de azi, comenzile pe țarcuri, ture, documente, cheltuieli, venituri | doar gospodăria lui (`canManageFarm`) | 24 (lot, jurnal, ture, colete, documente, plăți, IBAN, MFA) + „Făcut” (#108) | 111 → 113 KB (16,6 KB gz), **constant la volum** | 25 → 25 | Bun. „Îngrijirea de azi” e acum primul bloc, cu butoane mari; textul se scrie doar la nevoie. |
+| **Manager local** | gospodăriile din comună: lot, ziua, pașii făcuți, urgențe, observațiile gospodarilor | comunele lui, doar citire, lumea lui (real / simulare) | 0 (vizualizare); sarcinile și justificările sunt în pasul 4 ICA | 111,8 → **74 KB** (7,2 KB gz) | 644 → **15** | Ecran compact sortat după atenție; detaliul la cerere (#110) |
+| **Manager zonal** | aceleași, pe mai multe comune | comunele lui, doar citire | 0 | 226,5 → **135,7 KB** (9,8 KB gz) | 1.304 → **15** | Ca la local; comenzile din teritoriu: 1.352 → 52 KB, pe pagini (#106) |
+| **Curier** | opririle turei, adresele, PIN-ul de preluare, confirmările | sesiune per tură (token + PIN, `sessionVersion`), fără cont | 10 (preluare, start, livrare, prelungire, încheiere…) | 23,3 KB (5 KB gz) | 45 → **7** (#113) | Bun pe telefon; pagina coletului: 3 interogări |
+| **Admin** | tot: cozi de decizie, comenzi, loturi, alerte, bani | tot (env + cont admin) | 33 | `/admin/azi` 225 KB; `/admin` **960 KB**; `/admin/loturi` 2,3 MB → 568 KB | `/admin` 348 → **26**; `/admin/azi` 243 → **26** (#112) | Vezi mai jos (A1–A2) |
+| **AI** | (nu există în aplicație) | – | – | – | – | Propunere mai jos (AI-1) |
+
+### Ce rămâne de îmbunătățit
+
+- **A1. `/admin` (lista de comenzi) crește cu numărul de loturi.** Fiecare dintre cele 50 de rânduri are un `<select>` cu
+  **toate** loturile (`admin/page.tsx:222`), deci volumul e rânduri × loturi. Propunere:
+  - în select apar doar loturile deschise cu locuri, plus lotul curent al comenzii;
+  - sau mutarea pe lot se face din detaliul comenzii.
+
+  Câștigul estimat e de ~90% din payload la volum mare (INFERAT). Mutarea pe un lot închis se face azi tot din acest
+  select, deci schimbarea cere **decizia fondatorului**.
+- **A2. Admin › Loturi:** 568 KB pentru 20 de loturi, pentru că fiecare rând randează comenzile pe țarcuri, ascunse în
+  `<details>`. Propunere: comenzile se încarcă la deschiderea lotului, ca detaliu la cerere, la fel ca la manager.
+- **M1. Managerii nu au încă sarcini și justificări** (decizia din 26.11). E pasul 4 ICA. Observațiile din #108 sunt
+  primul canal gospodar → manager.
+- **C1. Curierul:** pagina turei se reîncarcă după fiecare acțiune. După #113 costă 7 interogări, constant.
+
+### AI-1. Nivelul AI: propunere, nu implementare
+
+AI-ul ar fi un **actor cu Corridor propriu** (#109), nu un utilizator cu toate drepturile:
+- **Doar citire** din proiecții agregate:
+  - pașii făcuți și ratați pe gospodărie / zi;
+  - abaterile din jurnal;
+  - documentele care expiră;
+  - întârzierile de livrare.
+
+  **Fără date personale ale clienților** (nume, telefon, adresă), după aceeași regulă ca la manager
+  (`order.read.personal` refuzat).
+- **Ieșiri:** propuneri care trec printr-un om. De exemplu: „gospodăria X a ratat 3 zile la rând pasul «stare»”, transmis
+  managerului local. Fără comenzi directe în registre.
+- **Măsurare:** același script, pe proiecția AI. Ținta e un rezumat zilnic sub 20 KB pentru 120 de gospodării.
+- **Cost:** niciun cost nou până la decizia fondatorului privind furnizorul și bugetul.
+
+### Ce cere decizia fondatorului
+
+1. A1: opțiunile din selectul de lot din lista de comenzi.
+2. Ordinea merge-urilor: #105 → #106 → #108 → #110; #111 → #112; independente: #113, #109, #107, #104.
+3. AI-1: dacă și când intră în plan.
