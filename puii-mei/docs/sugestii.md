@@ -7,6 +7,10 @@ _Ultima actualizare: 28 noiembrie 2026_
 
 ## De construit (etapele următoare)
 
+- [ ] (29.11.2026) MASTER: cont demo de **investitor** în simulare (azi simularea are manageri, gospodari, clienți; curierul intră cu PIN pe tură, fără cont).
+- [ ] (29.11.2026) MASTER: A01/A07 pe date reale după aprobarea mufelor VAMA (V01–V06) și a surselor pentru curieri, furnizori, heatmap-uri.
+- [ ] (29.11.2026) MASTER/A19: publicarea versionată a configurației VAMA (aprobare, rollback) — cere decizia fondatorului.
+
 - [x] **Modelul „un lot pe rând + țarcuri de 40”** (PR #27) (vezi `plan-platforma.md` §1b): capacitate din numărul de țarcuri,
       subloturi pe țarcuri pornite la 40 de precomenzi, etapele 0–21–60 zile, greutate 4,8 kg (22 nov. 2026).
       Include **alocarea automată** (fără alegerea lotului de către client) și alegerea clientului „împărțire în
