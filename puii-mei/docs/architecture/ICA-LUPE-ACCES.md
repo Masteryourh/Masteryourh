@@ -171,3 +171,41 @@ Decizia fondatorului: **un gospodar poate fi investitor în propria gospodărie 
 - **Implementare:** pasul 3 ICA (apartenențe + context) devine **necesar înainte de lansarea investițiilor**. Azi
   contul are un singur rol. Teste negative: investitor în B → nicio acțiune de gospodar în B; gospodar în A + investitor
   în B → în B doar lupa de investitor.
+
+
+---
+
+## v4 (29.11, 13:47–13:51): răspunsurile fondatorului; zona financiară; documentele
+
+### Contul și avansul (implementat în #120)
+
+- **Avansul îl confirmă compania**, pentru că ea gestionează contul.
+- **Prețurile** puiului și furajului vin de la furnizor și se editează în Admin. La plata finală se recalculează după
+  facturile reale și kg reale livrate, iar avansul estimat se scade (modulul economic, pas separat).
+- **Contul personal al gospodarului nu se ține în platformă:** compania face transferul din banca ei.
+
+### Zona financiară
+
+- Conturile, plățile, confirmările și transferurile țin de **zona financiară**: de acolo se fac plățile și acolo se țin
+  datele de cont.
+- **În lupe:** ramificația „Bani” devine **🔒 doar zona financiară** (+ admin). Celelalte conturi văd doar **cifre din
+  rapoarte**: gospodarul, avansul primit / de primit și decontul lui; investitorul, ROI-ul; managerul, „3/12 avansuri”.
+- `economic-policy` are deja opțiunea `costApprover: "financiar"`: un rol / spațiu **financiar** e consistent cu modelul.
+  Până există, adminul ține locul zonei financiare.
+
+### Documentele: fiecare vede ce a încărcat el
+
+- **Regula fondatorului:** majoritatea conturilor văd doar cifre din rapoarte; **accesul la documente e doar la ce a
+  încărcat fiecare din contul lui**.
+- **Consecința pentru D1:** managerul local **nu** vede documentele gospodarului; vede doar documentele încărcate de el
+  (ex. procesul-verbal al vizitei) și, în rapoarte, starea agregată („autorizație: expiră în 12 zile”).
+- **Matricea „Documente”:**
+  - fiecare cont vede **🔍🔍🔍 documentele încărcate de el**;
+  - zona financiară și adminul văd tot;
+  - restul conturilor văd doar cifre din rapoarte.
+- **De verificat față de as-built:** azi `canViewDocument` lasă gospodarul să vadă toate documentele gospodăriei lui
+  (inclusiv cele încărcate de admin) și investitorul să vadă documentele investiției lui. Regula nouă le restrânge.
+  **Întrebarea pentru fondator:** un document încărcat de companie **pentru** gospodar sau investitor (ex. contractul
+  semnat) rămâne vizibil destinatarului, sau doar celui care l-a încărcat? Propunere: documentele au **proprietar**
+  (cine le-a încărcat) și **destinatari expliciți** (lista celor cărora li s-a trimis), fără vizibilitate implicită pe
+  gospodărie.
