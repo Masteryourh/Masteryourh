@@ -174,7 +174,24 @@ fondatorul le poate bifa când îi construim panoul:
 
 Cost: 0 lei (aceeași bază Neon; schemele noi încap în planul gratuit).
 
-## 7. Ce cer pentru pasul următor
+## 7. Decizia fondatorului (29.11.2026, 17:55)
+
+*„Aprob toate 3, dar în modul că modificăm tot proiectul și refacem tot după ultima actualizare de executat.”*
+Ținta, E0 pe producție (read-only) și repetiția pe copie sunt **aprobate**. Restructurarea cuprinde **tot proiectul**,
+nu doar baza: repository-urile, panourile și accesul se refac pe turn, pe compartimente.
+
+**Făcut în #124:**
+- maparea celor 32 de colecții;
+- generatorul SQL;
+- repetiția E1 + E2;
+- workflow-ul care rulează E0 + E1 + E2 pe o **ramură Neon temporară** (copia producției, ștearsă la final).
+
+**Local:** conservare 100%, 40/40 constrângeri, sursa neatinsă.
+
+**Următorii pași:** E3, dubla scriere în repository-uri pe compartimente, apoi comutarea (E4), cu testele E2E în ambele
+moduri. Migrarea live (E4 pe producție) și ștergerile (E5) se prezintă cu dovezile înainte de execuție.
+
+## 8. Cererea inițială (istoric)
 
 1. **Validarea țintei** (§2–§3): rânduri = tabele tipizate în compartimente; coloane = entități + legături; VAMA =
    Librarian + RLS.
