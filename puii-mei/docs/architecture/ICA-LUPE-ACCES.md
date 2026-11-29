@@ -212,3 +212,9 @@ Decizia fondatorului: **un gospodar poate fi investitor în propria gospodărie 
   (avize, acte DSV), pe fișa publică a gospodăriei și în panoul clientului, pentru gospodăria unde are comandă. Fișa
   publică arată și numărul de comenzi, puii comandați și nota din recenzii. Adminul bifează ce se afișează; 🔒
   facturile, actele contabile, contractele, actele de proprietate și actele investițiilor nu se pot afișa. Tot în #121.
+- **Principiul de construcție (fondator, 29.11, 15:40): „centrala telefonică”.** Accesul nu se proiectează dinainte,
+  tot. Pe măsură ce construim panoul (dashboard-ul) fiecărui utilizator, **adăugăm sau scoatem** conexiunile la date,
+  ca operatoarea care bagă mufe într-un panou mare cu găuri și cabluri. În ICA: fiecare mufă = o conexiune explicită
+  rol × ramificație × lupă în catalogul Librarian, vizibilă și reversibilă în Admin › Setări › Acces; o gaură fără
+  mufă = acces refuzat. Managerii rămân deocamdată fără documentele gospodăriei; mufele lor se pun când le construim
+  panoul.
