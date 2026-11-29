@@ -45,7 +45,7 @@ const LOT = (key = "lotCode") => fk(t(key), "productie.lots");
 
 export const TABLES: TableSpec[] = [
   // identitate
-  { collection: "users", table: "identitate.users", cols: [uq(t("email")), uq(t("username")), FARM(), t("role"), t("status"), t("name"), t("phone"), t("passwordHash"), n("sessionVersion"), ts("createdAt"), ts("lastLoginAt"), b("demo")] },
+  { collection: "users", table: "identitate.users", cols: [uq(t("email")), uq(t("username")), t("setupToken"), FARM(), t("role"), t("status"), t("name"), t("phone"), t("passwordHash"), n("sessionVersion"), ts("createdAt"), ts("lastLoginAt"), b("demo")] },
   { collection: "farm-applications", table: "identitate.farm_applications", cols: [t("status"), ts("createdAt")] },
   { collection: "investor-applications", table: "identitate.investor_applications", cols: [t("status"), ts("createdAt")] },
   // productie
