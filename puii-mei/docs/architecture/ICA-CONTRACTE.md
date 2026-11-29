@@ -28,3 +28,15 @@ Gărzile existente se mută pe rând în `decide`, fiecare cu testul de echivale
 
 Fiecare mutare trebuie să păstreze comportamentul, verificat de testele E2E existente (`idor`, `roluri-noi`,
 `simulare-izolare`, `ingrijire`). Paginile Admin primesc gardă proprie (P2 din #104).
+
+## Stadiu pasul 2 (29.11.2026)
+
+| Regulă | Stare | Unde | Echivalență |
+|---|---|---|---|
+| `canManageFarm` (gospodar → gospodăria lui; admin) | ✅ prin `decide()` | `src/server/delivery.ts` → `canManageFarmVia` | `src/lib/ica/corridor.test.ts`, toate combinațiile rol × gospodărie × comune × lume |
+| `farmsInScope` (comunele managerului + lumea) | ✅ prin `decide()` | `src/server/territory.ts` → `farmsVisibleTo` | același test, comparat cu varianta as-built de după #105 |
+| Gardă proprie în paginile Admin | ✅ | toate paginile; test static `garzi-admin.test.ts` | – |
+| Paginile clientului (`customerUserId`) | de mutat | `cont/client` | – |
+| `canViewDocument` (investitor, manager) | de mutat la pasul 3 (apartenențe) | `documents-access.ts` | – |
+
+`corridorFor` e acum pur (`src/lib/ica/corridor.ts`); `src/server/corridor.ts` doar îl reexportă.
