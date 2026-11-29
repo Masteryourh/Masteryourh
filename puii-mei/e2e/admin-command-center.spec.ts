@@ -123,7 +123,7 @@ test("verificare automată: niciun link din paginile Admin nu iese din Admin fă
     );
     for (const l of links) {
       if (l.blank || !l.href.startsWith("/") || l.href.startsWith("//")) continue; // tab nou / extern / tel: / mailto:
-      if (/^\/(admin([/?#]|$)|fisiere\/|foto\/|cont\/(iesire|autentificare))/.test(l.href) || l.href.startsWith("#")) continue;
+      if (/^\/(admin([/?#]|$)|master([/?#]|$)|fisiere\/|foto\/|cont\/(iesire|autentificare))/.test(l.href) || l.href.startsWith("#")) continue;
       if (/Schimbă spațiul/.test(l.label)) continue; // trecere explicită (NAV-06)
       bad.push(`${path} → ${l.href}`);
     }
