@@ -162,8 +162,9 @@ Decizia fondatorului: **un gospodar poate fi investitor în propria gospodărie 
 
 - **Rolul vine din apartenență, nu din cont:** „X e gospodar în A; investitor în A și B”. Librarian-ul decide pe fiecare
   gospodărie după relația lui X cu ea. Lupele nu se adună de la o gospodărie la alta.
-- **În propria gospodărie:** vede deja tot ca gospodar. În plus primește cota de investitor pe loturile din spațiul
-  modernizat de el, calculată identic.
+- **Fără reguli custom** (precizarea fondatorului, 13:42): își vede gospodăria **ca orice gospodar** și investiția **ca
+  orice investitor**. Sunt două relații obișnuite, evaluate separat; aplicația nu are un caz special
+  „gospodar-investitor”.
 - **În altă gospodărie:** doar lupa de investitor (🔍🔍 financiar pe lot, 🔍 creștere), fără clienți, fără ✏️ și fără drepturi
   de gospodar. **Lacăt nou 🔒 7:** o apartenență nu deschide nimic într-o gospodărie unde omul nu are relația respectivă.
 - **Decontul:** cota de investitor și partea de gospodar apar pe **rânduri separate**, chiar dacă ajung la aceeași persoană.
