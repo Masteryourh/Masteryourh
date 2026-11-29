@@ -6,6 +6,9 @@ import { Container } from "@/components/ui/Container";
 import { inputClasses } from "@/components/forms/Field";
 import { farmRepository } from "@/server/repositories/catalog";
 import { saveFarm, toggleFarmActive } from "../../partner-actions";
+import { saveCompanyAccountAction } from "./cont-actions";
+import { farmPaymentRepository } from "@/server/repositories/farm-payments";
+import { maskIban } from "@/server/iban-core";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Editare gospodărie", robots: { index: false, follow: false } };
@@ -17,6 +20,7 @@ export default async function EditFarmPage({ params, searchParams }: PageProps<"
   const sp = await searchParams;
   const farm = await farmRepository.bySlug(slug, { includeInactive: true });
   if (!farm) notFound();
+  const payment = await farmPaymentRepository.bySlug(slug);
 
   return (
     <Container className="max-w-3xl py-8">
@@ -46,6 +50,47 @@ export default async function EditFarmPage({ params, searchParams }: PageProps<"
       {sp.nou && <Notice tone="ok">Profilul a fost creat din solicitare și e vizibil pe site. Completează descrierea și practicile.</Notice>}
       {sp.salvat && <Notice tone="ok">Modificările au fost salvate.</Notice>}
       {typeof sp.eroare === "string" && <Notice tone="error">{sp.eroare}</Notice>}
+
+      <section id="cont" className="mt-6 scroll-mt-6 rounded-3xl bg-white p-6 ring-1 ring-forest-900/10 sm:p-8">
+        <h2 className="text-xl font-semibold">Contul Producător Local și prețurile de achiziție</h2>
+        <p className="mt-1 text-sm text-muted">
+          Contul entității „Producător Local” e deschis și gestionat de companie: aici clienții plătesc avansul, iar compania
+          confirmă primirea. Gospodarul doar îl vede. Prețurile puiului de o zi și ale furajului vin de la furnizor; avansul se
+          calculează din ele, iar la plata finală se recalculează după facturile reale și kg livrate.
+        </p>
+        {payment?.iban && (
+          <p className="mt-3 text-sm" data-cont-activ>
+            Contul activ: <span className="font-mono">{maskIban(payment.iban)}</span> · {payment.holder}
+            {payment.bank ? ` · ${payment.bank}` : ""} · actualizat de {payment.updatedBy}
+          </p>
+        )}
+        {sp.contSalvat && <Notice tone="ok">Contul și prețurile au fost salvate.</Notice>}
+        {typeof sp.eroareCont === "string" && <Notice tone="error">{sp.eroareCont}</Notice>}
+        <form action={saveCompanyAccountAction} className="mt-4 grid gap-4 sm:grid-cols-2">
+          <input type="hidden" name="farmSlug" value={farm.slug} />
+          <label className="text-sm font-medium sm:col-span-2">
+            Titular (entitatea Producător Local)
+            <input name="holder" required defaultValue={payment?.holder ?? `Producător Local ${farm.name}`} className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2" />
+          </label>
+          <label className="text-sm font-medium">
+            IBAN
+            <input name="iban" required defaultValue={payment?.iban ?? ""} autoComplete="off" className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono" />
+          </label>
+          <label className="text-sm font-medium">
+            Banca
+            <input name="bank" defaultValue={payment?.bank ?? ""} className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2" />
+          </label>
+          <label className="text-sm font-medium">
+            Prețul furajului (lei / kg)
+            <input name="feedPricePerKg" required inputMode="decimal" defaultValue={payment?.feedPricePerKg ?? ""} className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2" />
+          </label>
+          <label className="text-sm font-medium">
+            Prețul puiului de o zi (lei / pui)
+            <input name="chickPricePerBird" required inputMode="decimal" defaultValue={payment?.chickPricePerBird ?? ""} className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2" />
+          </label>
+          <button className="rounded-full bg-forest-700 px-5 py-2.5 font-semibold text-white sm:col-span-2 sm:justify-self-start">Salvează contul și prețurile</button>
+        </form>
+      </section>
 
       <form action={saveFarm} className="mt-6 grid gap-5 rounded-3xl bg-white p-6 ring-1 ring-forest-900/10 sm:grid-cols-2 sm:p-8">
         <input type="hidden" name="slug" value={farm.slug} />

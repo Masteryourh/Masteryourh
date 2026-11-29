@@ -2,7 +2,7 @@ import type { Preorder } from "@/lib/domain";
 import { feedPaymentLabels } from "@/lib/pricing";
 import { formatLei } from "@/lib/format";
 import { cn } from "@/lib/cn";
-import { setFeedReceivedAction } from "@/app/(panou)/cont/gospodar/plati-actions";
+import { setFeedReceivedAction } from "@/app/(panou)/admin/avans-actions";
 
 /** Starea avansului pentru hrană + butonul de confirmare a primirii (gospodar / admin). */
 export function FeedCell({ preorder, amount, canConfirm }: { preorder: Preorder; amount: number; canConfirm: boolean }) {
