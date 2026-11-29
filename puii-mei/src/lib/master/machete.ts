@@ -7,7 +7,7 @@ const BY_MODULE: Record<ModuleId, string> = {
   M13: "15-manager-regional", M14: "16-customer-care", M15: "17-marketing", M16: "18-juridic",
 };
 const BY_PAGE: Record<string, string> = { A07: "02-financiar", A19: "03-vama", Q02: "20-controale", Q03: "20-controale", W01: "19-website" };
-const SPECIAL: Record<string, string> = { builder: "04-interface-builder", audit: "22-master-audit", impact: "21-impact-public", vama: "03-vama" };
+const SPECIAL: Record<string, string> = { builder: "04-interface-builder", audit: "22-master-audit", control: "24-project-control", simulare: "23-simulation-center", impact: "21-impact-public", vama: "03-vama" };
 
 export function mocheta(module: ModuleId | null, pageId?: string | null, special?: string | null): string | null {
   const name = (special && SPECIAL[special]) || (pageId && BY_PAGE[pageId]) || (module && BY_MODULE[module]) || null;

@@ -95,3 +95,19 @@
   - tema întunecată a panourilor folosește paleta MASTER (navy, sticlă, accent cian);
   - panourile pornesc implicit în această temă, iar alegerea salvată a utilizatorului (soare / lună) se respectă;
   - site-ul public nu se schimbă.
+
+## Panourile reale după machete și Project Control (30.11.2026, cerere fondator 01:00)
+
+- **Componente comune „Mobile Remote”** (`src/components/panel/Remote.tsx`): antet de rol („PUII MEI · Administrator de gospodării · rol”), indicatori, ciclul lotului (vară / iarnă, ziua din ciclu, zile rămase, bară verde → roșu), acțiuni rapide (legături reale), etapele comenzii.
+- **Aplicate pe date reale:**
+  - Gospodar (`/cont/gospodar`, macheta 06): antet, ciclul lotului curent, acțiuni rapide spre jurnal / documente / etichete / livrări / legislație;
+  - Manager local / zonal (`/cont/manager`, macheta 05): antet „Astăzi”, 4 indicatori (gospodării, loturi, sarcini, alerte), sarcinile prioritare cu „Deschide”, acțiuni rapide;
+  - Investitor (`/cont/investitor`, macheta 09): portofoliu (capital, principal recuperat, sold, remunerație conform contract), progresul recuperării, „Estimare, nu garanție”;
+  - Client (`/comanda/[token]`, macheta 07): rezumatul comenzii (tipul, pui, ziua din ciclu, 5 etape) — valoarea finală după cântărire;
+  - Curier (`/livrare/[token]`, macheta 08): încărcate / livrate / kg și următoarea oprire;
+  - Admin și „Comenzile mele” (client): antetul de brand; legătura spre consola MASTER.
+- **Project Control** (`/master/control`, T07, macheta 24) e calculat doar din inventarul verificabil (registrul VAMA) și din deciziile aprobate:
+  - porțile L01–L08 rămân „nedefinit” fără dovadă;
+  - T001–T014 sunt neexecutate;
+  - nimic nu e marcat „validat”.
+- **Simulation Center** (`/master/simulare`, T01–T05): doar planul aprobat; implementarea vine într-un PR separat, pe o bază izolată.

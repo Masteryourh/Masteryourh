@@ -8,6 +8,8 @@ export type Space = "admin" | "household" | "investor" | "customer" | "courier" 
 /** Spațiul unei rute (destinația unui link). */
 export function spaceOfRoute(path: string): Space {
   if (path === "/admin" || path.startsWith("/admin/") || path.startsWith("/admin?") || path.startsWith("/admin#")) return "admin";
+  // Consola MASTER (ADR-003) face parte din spațiul administratorului.
+  if (path === "/master" || path.startsWith("/master/") || path.startsWith("/master?")) return "admin";
   if (path.startsWith("/cont/gospodar")) return "household";
   if (path.startsWith("/cont/investitor")) return "investor";
   if (/^\/(comanda|confirmare|evaluare)(\/|$|\?)/.test(path)) return "customer";
@@ -20,7 +22,7 @@ export function spaceOfRoute(path: string): Space {
 /** Spațiul unui fișier sursă (de unde pleacă linkul); `shared` = componentă folosită în mai multe spații. */
 export function spaceOfFile(file: string): Space | "shared" {
   const f = file.replace(/\\/g, "/");
-  if (f.includes("/(panou)/admin/") || f.endsWith("/server/admin-alerts.ts") || f.includes("/components/admin/")) return "admin";
+  if (f.includes("/(panou)/admin/") || f.endsWith("/server/admin-alerts.ts") || f.includes("/components/admin/") || f.includes("/app/master/") || f.includes("/components/master/")) return "admin";
   if (f.includes("/(panou)/cont/gospodar/")) return "household";
   if (f.includes("/(panou)/cont/investitor/")) return "investor";
   if (f.includes("/(client)/") || f.includes("/(site)/comanda/")) return "customer";

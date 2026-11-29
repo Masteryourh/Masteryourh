@@ -28,6 +28,9 @@ import { OrderDashboard } from "@/components/orders/OrderDashboard";
 import { ClientShell } from "@/components/orders/ClientShell";
 import { canViewOrder, orderAccessUntil } from "@/server/order-access";
 import { orderPens } from "@/lib/order-pens";
+import { StepTrack } from "@/components/panel/Remote";
+import { seasonLabels, seasonOf } from "@/lib/economy-v2";
+import { lotDay } from "@/lib/lots";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Comanda mea", robots: { index: false, follow: false } };
@@ -87,9 +90,40 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/co
     { label: "Livrare", done: delivered, note: tour && !delivered ? tourStatusLabels[tour.status] : undefined },
   ];
   const current = steps.findIndex((s) => !s.done);
+  const trackStep = delivered ? 5 : status === "in-procesare" || status === "disponibil" ? 3 : status === "in-crestere" ? 2 : lot ? 1 : order.status !== "noua" ? 1 : 0;
 
   return (
     <ClientShell number={order.number} token={token}>
+      {/* Macheta 07 (Client / Comanda mea): tipul, puii, ziua din ciclu și cele 5 etape, sus. */}
+      <Container className="max-w-3xl pt-6">
+        <section className="dash-glass p-5" aria-label="Rezumatul comenzii" data-order-summary>
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-2xl font-semibold">Comanda mea #{order.number}</h1>
+            {cancelled && <span className="rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-bold text-red-800">anulată</span>}
+          </div>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <div>
+              <p className="text-lg font-semibold">{(lot && seasonOf(lot) ? seasonLabels[seasonOf(lot)!] : "Pui crescuți în gospodărie")}</p>
+              <p className="text-sm">{order.birds} pui</p>
+            </div>
+            {lot && status === "in-crestere" ? (
+              <div>
+                <p className="text-lg font-semibold">Ziua {Math.max(0, Math.min(lot.growthDays, lotDay(lot)))} din {lot.growthDays}</p>
+                <p className="text-sm text-muted">{Math.max(0, lot.growthDays - lotDay(lot))} zile rămase</p>
+              </div>
+            ) : (
+              <p className="text-sm text-muted">{lot ? `Disponibil estimat: ${formatDate(availabilityDate(lot))}` : "Lotul se alocă în curând."}</p>
+            )}
+          </div>
+          {lot && status === "in-crestere" && (
+            <div className="mt-3 h-3 rounded-full bg-black/10"><div className="h-full rounded-full bg-emerald-600" style={{ width: `${growthProgress(lot)}%` }} /></div>
+          )}
+          <div className="mt-4">
+            <StepTrack steps={["Comandă confirmată", "Lot alocat", "În creștere", "Cântărire", "Livrare"]} current={trackStep} />
+          </div>
+          <p className="mt-3 text-xs text-muted">Prețul pe kg e cel din contract; valoarea finală se stabilește după cântărire.</p>
+        </section>
+      </Container>
       <OrderDashboard
         order={order}
         lot={lot}

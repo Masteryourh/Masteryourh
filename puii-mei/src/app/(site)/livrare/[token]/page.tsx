@@ -11,6 +11,7 @@ import {
   WaitForApproval,
 } from "@/components/delivery/CourierForms";
 import { TourTimeline } from "@/components/delivery/TourTimeline";
+import { KpiTiles } from "@/components/panel/Remote";
 import { DELIVERY, tourDeadline, tourStatusLabels } from "@/lib/delivery";
 import { googleMapsRoute } from "@/lib/route";
 import { courierAuthorized, pendingRequestId } from "@/server/courier-session";
@@ -173,6 +174,7 @@ export default async function CourierTourPage({ params }: PageProps<"/livrare/[t
   const minutes = remaining(deadline);
   const undelivered = view.stops.filter((s) => !s.parcel.delivered).length;
   const unloaded = view.stops.filter((s) => !s.parcel.loaded).length;
+  const nextStop = view.stops.find((x) => !x.parcel.loaded) ?? view.stops.find((x) => !x.parcel.delivered) ?? null;
   const pendingExt = tour.extensions.find((e) => e.status === "asteapta");
   const route = googleMapsRoute(
     view.start,
@@ -183,6 +185,21 @@ export default async function CourierTourPage({ params }: PageProps<"/livrare/[t
     <>
       {header}
       <Container className="max-w-2xl space-y-6 py-6">
+        {/* Macheta 08 (Curier / Astăzi): colete, livrări, kg și următoarea oprire, sus. */}
+        <KpiTiles
+          items={[
+            { label: "Încărcate", value: `${view.stops.length - unloaded}/${view.stops.length}` },
+            { label: "Livrate", value: `${view.stops.length - undelivered}/${view.stops.length}`, tone: undelivered === 0 ? "ok" : undefined },
+            { label: "Kg", value: (view.stops.reduce((s, x) => s + (x.parcel.weightGrams ?? 0), 0) / 1000).toLocaleString("ro-RO", { maximumFractionDigits: 1 }) },
+          ]}
+        />
+        {nextStop && tour.status === "in-curs" && (
+          <section className="dash-glass border-2 border-amber-400 p-4" aria-label="Următoarea oprire" data-next-stop-real>
+            <p className="text-xs font-semibold tracking-[0.14em] text-grain-600 uppercase">Următoarea oprire</p>
+            <p className="mt-1 text-xl font-semibold">{nextStop.parcel.loaded ? "Livrare" : "Încărcare"} · comanda {nextStop.preorder?.number ?? ""}</p>
+            <p className="text-sm text-muted">{nextStop.parcel.weightGrams ? `${(nextStop.parcel.weightGrams / 1000).toLocaleString("ro-RO", { maximumFractionDigits: 1 })} kg · ` : ""}{nextStop.preorder?.birds ?? ""} pui</p>
+          </section>
+        )}
         {tour.status === "in-curs" && deadline && (
           <div className={`rounded-2xl p-4 ${minutes! < 0 ? "bg-red-50 text-red-900" : minutes! < 60 ? "bg-grain-300/50 text-forest-900" : "bg-forest-50 text-forest-900"}`}>
             <p className="text-sm">Termen de livrare</p>

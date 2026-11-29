@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Container } from "@/components/ui/Container";
-import { investmentStatusLabels } from "@/lib/documents";
+import { investmentStatusLabels, repaymentSummary } from "@/lib/documents";
+import { KpiTiles, RemoteHeader } from "@/components/panel/Remote";
 import { formatDate, formatLei } from "@/lib/format";
 import { site } from "@/lib/site";
 import { farmRepository } from "@/server/repositories/catalog";
@@ -39,13 +40,34 @@ export default async function InvestorDashboard() {
   const growing = farmLots.find((l) => lotStatus(l) === "in-crestere") ?? farmLots.find((l) => lotStatus(l) === "precomenzi-deschise") ?? farmLots[0];
   const exp = expenseTotals(farmExpenses);
   const costPerBird = growing && exp.byLot.get(growing.code) ? (exp.byLot.get(growing.code) ?? 0) / growing.totalBirds : 0;
+  const capital = counted.reduce((s, i) => s + i.amount, 0);
+  const repaid = counted.reduce((s, i) => s + repaymentSummary(i).repaid, 0);
   const supported = [...new Set(investments.filter((i) => i.farmSlug && i.status !== "anulata").map((i) => i.farmSlug!))];
 
   return (
     <Container className="py-8">
-      <p className="text-xs tracking-[0.25em] text-[var(--pd-muted)] uppercase">Puii mei · investitor</p>
-      <h1 className="mt-1 text-3xl font-light tracking-tight sm:text-4xl">Bun venit, {user.name.split(" ")[0]}!</h1>
-      <p className="mt-1 text-sm text-slate-600">Investițiile tale în rețeaua Puii mei, cu actele și evoluția fiecăreia.</p>
+      {/* Macheta 09 (Investitor / Portofoliu): capital, principal recuperat, sold, remunerație; progresul recuperării. */}
+      <RemoteHeader role="Investitor" title="Portofoliu" code="I01" sub={<>Bun venit, {user.name.split(" ")[0]}! Investițiile tale în rețeaua Puii mei, cu actele și evoluția fiecăreia.</>} />
+      <div className="mt-4">
+        <KpiTiles
+          items={[
+            { label: "Capital utilizat", value: formatLei(capital).replace(",00", ""), hint: `${counted.length} contracte semnate` },
+            { label: "Principal recuperat", value: formatLei(repaid).replace(",00", ""), tone: repaid > 0 ? "ok" : undefined },
+            { label: "Sold principal", value: formatLei(Math.max(0, capital - repaid)).replace(",00", "") },
+            { label: "Remunerație contractuală", value: "conform contract", hint: "regula de calcul se validează juridic" },
+          ]}
+        />
+      </div>
+      {capital > 0 && (
+        <section className="dash-glass mt-4 p-4" aria-label="Recuperarea principalului" data-investor-progress>
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="text-lg font-semibold">Recuperare principal</h2>
+            <span className="text-sm text-[var(--pd-muted)]">{formatLei(repaid)} din {formatLei(capital)}</span>
+          </div>
+          <div className="mt-2 h-3 rounded-full bg-[var(--pd-line,rgba(15,23,42,0.1))]"><div className="h-full rounded-full bg-teal-400" style={{ width: `${Math.min(100, (repaid / capital) * 100)}%` }} /></div>
+          <p className="mt-2 rounded-lg border border-amber-400/60 px-3 py-2 text-sm">Estimare, nu garanție. Rambursarea se face pe kg livrat (3–10 lei/kg, aleasă la contract), întâi din principal.</p>
+        </section>
+      )}
 
       <section className="mt-6 space-y-4">
         <div className="grid gap-4 xl:grid-cols-[1.55fr_1fr]">

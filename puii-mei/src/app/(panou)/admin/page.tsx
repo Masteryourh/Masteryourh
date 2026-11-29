@@ -74,7 +74,13 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
 
   return (
     <Container className="py-8">
-      <h1 className="text-3xl font-semibold">Precomenzi și mesaje</h1>
+      <div className="flex flex-wrap items-end gap-3">
+        <div className="min-w-0 flex-1">
+          <p className="text-[11px] font-semibold tracking-[0.18em] text-[var(--pd-muted,#64748b)] uppercase">PUII MEI · Administrator de gospodării · Administrator</p>
+          <h1 className="text-3xl font-semibold">Precomenzi și mesaje</h1>
+        </div>
+        <Link href="/master" className="dash-glass px-4 py-2 text-sm font-semibold" data-master-link>Consola MASTER →</Link>
+      </div>
       {storageKind === "temporar" && (
         <p role="alert" className="mt-6 rounded-2xl bg-grain-300/40 p-4 text-sm text-forest-900">
           <strong>Stocare temporară.</strong> Precomenzile se păstrează doar în memoria temporară a serverului și se pot
