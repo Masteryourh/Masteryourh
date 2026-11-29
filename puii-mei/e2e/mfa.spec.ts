@@ -26,7 +26,6 @@ function iban(bban: string) {
   return `RO${String(98 - r).padStart(2, "0")}${bban}`;
 }
 const OLD = iban("BTRL0000000000000011");
-const NEW = iban("RNCB0000000000000022");
 
 /** Codul TOTP (6 cifre, 30 s) pentru cheia base32 dată, ca în aplicația de autentificare. */
 function totp(b32: string, offsetSteps = 0) {
@@ -77,19 +76,23 @@ test.beforeAll(async ({ browser }) => {
 });
 test.afterAll(async () => db?.end());
 
-async function changeAccount(code?: string) {
-  await farmer.goto("/cont/gospodar");
-  const form = farmer.locator("form", { has: farmer.locator("input[name=iban]") });
-  await form.locator("input[name=iban]").fill(NEW);
-  if (code !== undefined) await form.locator("input[name=mfaCode]").fill(code);
-  await form.locator("button:has-text('Salvează datele de plată')").click();
-  await farmer.waitForURL(/eroarePlata|ibanVerificare|salvatPlata/, { timeout: 15_000 });
+/**
+ * Codul de confirmare se verifică acum la dezactivarea lui din Securitate. Schimbarea contului bancar de către gospodar
+ * nu mai există: contul Producător Local e setat de companie (decizia fondatorului, 29.11.2026).
+ */
+async function disableWithCode(code: string) {
+  await farmer.goto("/cont/gospodar/securitate");
+  const form = farmer.locator("form", { has: farmer.locator("button:has-text('Dezactivează')") });
+  await form.locator("input[name=code]").fill(code);
+  await form.locator("button:has-text('Dezactivează')").click();
+  await farmer.waitForURL(/eroare|dezactivat/, { timeout: 15_000 });
 }
 
-test("fără cod de confirmare activ, schimbarea contului bancar e refuzată (cu îndrumare)", async () => {
-  await changeAccount("123456");
-  await expect(farmer.getByRole("alert").filter({ hasText: "activează întâi codul de confirmare" })).toBeVisible();
-  expect((await payment()).ibanChange).toBeUndefined();
+test("gospodarul nu mai poate schimba contul bancar: îl vede doar, setat de companie", async () => {
+  await farmer.goto("/cont/gospodar");
+  await expect(farmer.locator("input[name=iban]")).toHaveCount(0);
+  await expect(farmer.locator("[data-cont-companie]")).toContainText("Ungureanu");
+  expect((await payment()).iban).toBe(OLD);
 });
 
 test("activarea: cheia se păstrează criptată, iar MFA devine activ doar după primul cod corect", async () => {
@@ -113,26 +116,17 @@ test("activarea: cheia se păstrează criptată, iar MFA devine activ doar după
   expect((await user()).mfa.enabledAt).toBeTruthy();
 });
 
-test("schimbarea contului: cod greșit → refuz; cod corect → cerere în verificare; același cod nu se refolosește", async () => {
-  await changeAccount("000000");
+test("codul greșit la dezactivare → refuz, codul rămâne activ", async () => {
+  await disableWithCode("000000");
   await expect(farmer.getByRole("alert").filter({ hasText: "Cod greșit" })).toBeVisible();
-  expect((await payment()).ibanChange).toBeUndefined();
-
-  // Codul pasului următor: cel curent a fost folosit la activare și nu se mai acceptă.
-  const code = totp(secret, 1);
-  await changeAccount(code);
-  await expect.poll(async () => (await payment()).ibanChange?.status, { timeout: 15_000 }).toBe("in-verificare");
-  expect((await payment()).iban).toBe(OLD); // contul activ rămâne până la apel + 24 h
-
-  // Același cod, a doua oară (replay) → refuzat.
-  await changeAccount(code);
-  await expect(farmer.getByRole("alert").filter({ hasText: "Cod greșit" })).toBeVisible();
+  expect((await user()).mfa.enabledAt).toBeTruthy();
 });
 
 test("prea multe coduri greșite → blocare temporară", async () => {
-  for (let i = 0; i < 5; i++) await changeAccount(String(100000 + i));
-  await changeAccount(totp(secret, 1));
+  for (let i = 0; i < 5; i++) await disableWithCode(String(100000 + i));
+  await disableWithCode(totp(secret, 1));
   await expect(farmer.getByRole("alert").filter({ hasText: "Prea multe coduri greșite" })).toBeVisible();
+  expect((await user()).mfa.enabledAt).toBeTruthy();
 });
 
 test("telefon pierdut: adminul resetează codul de confirmare și sesiunile gospodarului se închid", async ({ browser }) => {

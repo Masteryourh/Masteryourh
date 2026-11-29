@@ -128,3 +128,34 @@ export async function reportUnrequested(user: User, farmSlug: string, changeId: 
   );
   return r;
 }
+
+/**
+ * Contul entității „Producător Local …” și prețurile de achiziție, setate de COMPANIE (decizia fondatorului, 29.11.2026).
+ * Contul e deschis și gestionat de companie: se salvează direct, activ imediat; nu trece prin cererea gospodarului
+ * (apel + 24 h), care rămânea necesară doar cât timp gospodarul își putea schimba singur contul. O cerere veche încă
+ * deschisă se închide ca „anulat”. Fiecare salvare intră în jurnalul de audit, cu IBAN-ul mascat.
+ */
+export async function setCompanyAccount(admin: User, farmSlug: string, account: BankIdentity, prices: { feedPricePerKg: number; chickPricePerBird: number }) {
+  const now = new Date().toISOString();
+  const by = actorOf(admin);
+  const initial: FarmPaymentDetails = { id: farmSlug, ...account, ...prices, updatedAt: now, updatedBy: by.name };
+  const doc = await store.transact<FarmPaymentDetails, FarmPaymentDetails>(
+    COLLECTION,
+    farmSlug,
+    (cur) => {
+      const open = cur?.ibanChange && (cur.ibanChange.status === "in-verificare" || cur.ibanChange.status === "confirmat");
+      const patch: Partial<FarmPaymentDetails> = {
+        ...account,
+        ...prices,
+        updatedAt: now,
+        updatedBy: by.name,
+        ...(open ? { ibanChange: { ...cur!.ibanChange!, status: "anulat", closedAt: now, closedBy: by.name, reason: "Contul e setat de companie." } } : {}),
+      };
+      return { patch, result: { ...(cur ?? initial), ...patch } as FarmPaymentDetails };
+    },
+    initial,
+  );
+  auditNote({ householdId: farmSlug, resourceId: farmSlug, changes: { contBancar: maskIban(account.iban), titular: account.holder, ...prices } });
+  await auditIban({ farmSlug, changeId: `companie-${now}`, action: "activata", actor: by.name, actorId: admin.id, iban: account.iban, note: "setat de companie" });
+  return doc;
+}

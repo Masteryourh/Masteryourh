@@ -111,23 +111,22 @@ test("AUD-T05: jurnalul e doar-adăugare (UPDATE / DELETE / TRUNCATE refuzate de
   }
 });
 
-test("AUD-T01 / AUD-T06: schimbarea IBAN — cerere (gospodar), verificare (admin, în numele gospodăriei), activare (sistem); fără IBAN în clar", async ({ browser }) => {
-  await farmer.goto("/cont/gospodar");
-  const form = farmer.locator("form", { has: farmer.locator("input[name=iban]") });
+test("AUD-T01 / AUD-T06: contul Producător Local — setat de companie (admin, în numele gospodăriei), activare (sistem); fără IBAN în clar", async ({ browser }) => {
+  // Decizia fondatorului (29.11.2026): contul e setat de companie, nu cerut de gospodar.
+  const a = await admin(browser);
+  await a.goto(`/admin/gospodarii/${FARM}#cont`);
+  const form = a.locator("#cont form");
   await form.locator("input[name=holder]").fill("Titular Audit");
   await form.locator("input[name=iban]").fill(IBAN);
-  await form.locator("button:has-text('Salvează datele de plată')").click();
-  await farmer.waitForURL(/ibanVerificare|eroarePlata/);
-  const a = await admin(browser);
-  await a.goto("/admin");
-  await a.locator(`[data-iban-cerere="${FARM}"] button:has-text('Am sunat')`).click();
-  await a.waitForURL(/ibanConfirmat/);
+  await form.locator("input[name=feedPricePerKg]").fill("2.5");
+  await form.locator("input[name=chickPricePerBird]").fill("6");
+  await form.locator("button:has-text('Salvează contul și prețurile')").click();
+  await a.waitForURL(/contSalvat/);
 
-  const req = (await events(`action = 'household.plati.saveFarmPayment' and data->>'householdId' = $1 and result = 'ok'`, [FARM])).at(-1)!;
-  const ver = (await events(`action = 'admin.comenzi.confirmIban' and data->>'householdId' = $1`, [FARM])).at(-1)!;
-  expect(req.data).toMatchObject({ actorRole: "gospodar", workspace: "household" });
-  expect(ver.data).toMatchObject({ actorRole: "admin", workspace: "admin", onBehalfOfHouseholdId: FARM, resourceId: req.data.resourceId });
-  expect((req.data.changes as { contBancar: string }).contBancar).toMatch(/^RO\d{2} •••• 0077$/);
+  const set = (await events(`action = 'admin.gospodarii.saveCompanyAccount' and data->>'householdId' = $1 and result = 'ok'`, [FARM])).at(-1)!;
+  expect(set.data).toMatchObject({ actorRole: "admin", workspace: "admin" });
+  expect((set.data.changes as { contBancar: string }).contBancar).toMatch(/^RO\d{2} •••• 0077$/);
+  expect(JSON.stringify(set.data)).not.toContain(IBAN);
 
   // Activarea după 24 h (aici: schimbare deja confirmată, cu termenul trecut) e un eveniment al sistemului.
   const changeId = randomUUID();

@@ -17,8 +17,6 @@ import { inputClasses } from "@/components/forms/Field";
 import { FeedCell } from "@/components/orders/FeedCell";
 import { feedAdvance, pricing } from "@/lib/pricing";
 import { farmPaymentRepository } from "@/server/repositories/farm-payments";
-import { reportUnrequestedIbanAction, saveFarmPaymentAction } from "./plati-actions";
-import { maskIban } from "@/server/iban-core";
 import { LotAdminRow, NewLotForm } from "@/components/lots/LotForms";
 import { AerialMap, Bars, FARM_SPOTS, Gauge, Glass, GlassTitle, Metric, Pill, Ring } from "@/components/panel/Dash";
 import { expenseCategoryLabels } from "@/lib/documents";
@@ -34,7 +32,6 @@ import { declareLandAction } from "./teren-actions";
 import { GROWTH, pensForArea } from "@/lib/growth";
 import { expiringDocuments, zile } from "@/lib/document-expiry";
 import { documentRepository } from "@/server/repositories/documents";
-import { mfaEnabled } from "@/server/mfa";
 import { farmerDayItems } from "@/server/farmer-day";
 import { TodayQueue } from "@/components/panel/TodayQueue";
 import { CareToday } from "@/components/panel/CareToday";
@@ -439,7 +436,7 @@ export default async function FarmerDashboard({ searchParams }: PageProps<"/cont
                   )}
                 </td>
                 <td className="px-4 py-3">
-                  <FeedCell preorder={p} amount={feedAdvance(p.birds, payment?.feedPricePerKg, payment?.chickPricePerBird).amount} canConfirm />
+                  <FeedCell preorder={p} amount={feedAdvance(p.birds, payment?.feedPricePerKg, payment?.chickPricePerBird).amount} canConfirm={false} />
                 </td>
                 <td className="px-4 py-3">
                   <LabelCell preorderId={p.id} parcel={parcelById.get(p.id)} delivered={p.status === "livrata"} />
@@ -452,92 +449,37 @@ export default async function FarmerDashboard({ searchParams }: PageProps<"/cont
 
       <h2 id="plata-hrana" className="mt-10 scroll-mt-6 text-2xl font-semibold">Contul pentru avans (pui de o zi + furaj)</h2>
       <p className="mt-1 max-w-2xl text-sm text-muted">
-        Clienții văd aceste date pe pagina comenzii și plătesc avansul prin transfer, direct în contul tău, cu numărul comenzii
-        în detalii. Tu confirmi primirea banilor în tabelul de mai sus.
+        Clienții plătesc avansul în contul entității <strong>Producător Local</strong>, deschis și gestionat de PUII MEI. Compania
+        confirmă primirea banilor, iar după finalizarea lotului și a tuturor plăților îți transferă partea ta în contul personal.
       </p>
-      {typeof sp.eroarePlata === "string" && <p role="alert" className="mt-3 rounded-lg bg-red-50 p-3 text-sm font-medium text-red-800">{sp.eroarePlata}</p>}
-      {sp.salvatPlata && <p className="mt-3 rounded-lg bg-green-50 p-3 text-sm font-medium text-green-900">Datele de plată au fost salvate.</p>}
-      <p className="mt-2 max-w-2xl text-sm text-muted">
-        Pentru siguranța banilor, un cont bancar nou nu se folosește imediat: PUII MEI te sună la numărul tău cunoscut ca să
-        confirmi, iar contul nou devine activ după 24 de ore. Prețurile se schimbă imediat.
-      </p>
-      {sp.ibanVerificare && (
-        <p className="mt-3 rounded-lg bg-amber-50 p-3 text-sm font-medium text-amber-900">
-          Cererea de schimbare a contului a fost înregistrată. Te sună PUII MEI ca să confirmi; până atunci clienții plătesc în contul vechi.
-        </p>
-      )}
-      {sp.ibanAnulat && <p className="mt-3 rounded-lg bg-green-50 p-3 text-sm font-medium text-green-900">Cererea a fost anulată, iar PUII MEI a fost anunțat.</p>}
-      {!payment?.iban && (
-        <p className="mt-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
-          Clienții nu pot plăti avansul până nu există un cont verificat. Completează datele; te sună PUII MEI să le confirmi.
-        </p>
-      )}
-      {payment?.iban && (
-        <p className="mt-3 text-sm">
-          Contul activ (pe care îl văd clienții): <strong>{payment.holder}</strong> · <span className="font-mono">{payment.iban.replace(/(.{4})/g, "$1 ").trim()}</span>
-          {payment.bank ? ` · ${payment.bank}` : ""}
-        </p>
-      )}
-      {(payment?.ibanChange?.status === "in-verificare" || payment?.ibanChange?.status === "confirmat") && (
-        <div id="iban-cerere" role="status" className="mt-3 max-w-3xl rounded-2xl bg-amber-50 p-4 text-sm text-amber-950 ring-1 ring-amber-300">
-          <p>
-            <strong>Schimbare de cont în verificare:</strong> {maskIban(payment.ibanChange.iban)} ({payment.ibanChange.holder}), cerută de{" "}
-            {payment.ibanChange.requestedBy} la {formatDate(payment.ibanChange.requestedAt)}.
+      {payment?.iban ? (
+        <dl className="mt-3 grid max-w-3xl gap-x-6 gap-y-2 rounded-2xl bg-white p-5 text-sm ring-1 ring-forest-900/10 sm:grid-cols-2" data-cont-companie>
+          <div className="sm:col-span-2">
+            <dt className="text-xs text-muted">Titular</dt>
+            <dd className="font-semibold">{payment.holder}</dd>
+          </div>
+          <div className="sm:col-span-2">
+            <dt className="text-xs text-muted">IBAN</dt>
+            <dd className="font-mono">{payment.iban.replace(/(.{4})/g, "$1 ").trim()}{payment.bank ? ` · ${payment.bank}` : ""}</dd>
+          </div>
+          <div>
+            <dt className="text-xs text-muted">Prețul furajului</dt>
+            <dd>{formatLei(payment.feedPricePerKg)} / kg</dd>
+          </div>
+          <div>
+            <dt className="text-xs text-muted">Prețul puiului de o zi</dt>
+            <dd>{payment.chickPricePerBird != null ? `${formatLei(payment.chickPricePerBird)} / pui` : "—"}</dd>
+          </div>
+          <p className="text-xs text-slate-500 sm:col-span-2">
+            Avansul plătit de client = puii de o zi + furajul (~{pricing.feedKgPerBird} kg / pui), la prețurile furnizorului. La plata
+            finală se recalculează după facturile reale și kg livrate, iar avansul se scade.
           </p>
-          <p className="mt-1">
-            {payment.ibanChange.status === "in-verificare"
-              ? "Așteaptă apelul de confirmare de la PUII MEI."
-              : `Confirmată telefonic; devine activă la ${new Date(payment.ibanChange.activatesAfter).toLocaleString("ro-RO", { timeZone: "Europe/Bucharest" })}.`}{" "}
-            Până atunci clienții plătesc în contul activ.
-          </p>
-          <form action={reportUnrequestedIbanAction} className="mt-3">
-            <input type="hidden" name="farmSlug" value={farm.slug} />
-            <input type="hidden" name="changeId" value={payment.ibanChange.id} />
-            <button className="rounded-lg bg-red-700 px-3 py-1.5 font-semibold text-white">Nu am cerut eu – anulează</button>
-          </form>
-        </div>
-      )}
-      <form action={saveFarmPaymentAction} className="mt-4 grid max-w-3xl gap-4 rounded-2xl bg-white p-5 ring-1 ring-forest-900/10 sm:grid-cols-2">
-        <input type="hidden" name="farmSlug" value={farm.slug} />
-        <label className="text-sm font-semibold sm:col-span-2">
-          Titularul contului
-          <input name="holder" defaultValue={payment?.holder ?? farm.owner} required className={`${inputClasses} mt-1`} />
-        </label>
-        <label className="text-sm font-semibold sm:col-span-2">
-          IBAN
-          <input name="iban" defaultValue={payment?.iban ?? ""} required placeholder="RO49 AAAA 1B31 0075 9384 0000" className={`${inputClasses} mt-1 font-mono uppercase`} />
-        </label>
-        <label className="text-sm font-semibold">
-          Banca
-          <input name="bank" defaultValue={payment?.bank ?? ""} placeholder="Ex. Banca Transilvania" className={`${inputClasses} mt-1`} />
-        </label>
-        <label className="text-sm font-semibold">
-          Prețul furajului (lei / kg)
-          <input name="feedPricePerKg" type="number" step="0.01" min="0.1" max="50" defaultValue={payment?.feedPricePerKg ?? pricing.feedPricePerKg} required className={`${inputClasses} mt-1`} />
-        </label>
-        <label className="text-sm font-semibold">
-          Prețul puiului de o zi (lei / pui)
-          <input name="chickPricePerBird" type="number" step="0.01" min="0.1" max="100" defaultValue={payment?.chickPricePerBird ?? pricing.chickPrice} required className={`${inputClasses} mt-1`} />
-        </label>
-        {payment?.iban && (
-          <label className="text-sm font-semibold sm:col-span-2">
-            Cod de confirmare din aplicație (doar dacă schimbi contul bancar)
-            <input name="mfaCode" inputMode="numeric" autoComplete="one-time-code" maxLength={6} className={`${inputClasses} mt-1 w-40 text-center tracking-[0.3em]`} />
-            {user.role === "gospodar" && !mfaEnabled(user) && (
-              <span className="mt-1 block text-xs font-normal text-amber-800">
-                Pentru schimbarea contului activează întâi codul de confirmare: <Link href="/cont/gospodar/securitate" className="underline">Securitate</Link>.
-              </span>
-            )}
-          </label>
-        )}
-        <p className="text-xs text-slate-500 sm:col-span-2">
-          Avansul plătit de client = puii de o zi + furajul (~{pricing.feedKgPerBird} kg / pui). Se scade din prețul total la livrare.
+        </dl>
+      ) : (
+        <p className="mt-3 max-w-2xl rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
+          Contul Producător Local nu e încă trecut în platformă. Îl adaugă PUII MEI; până atunci clienții nu pot plăti avansul.
         </p>
-        <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
-          <button className="rounded-lg bg-forest-700 px-4 py-2 text-sm font-semibold text-white">Salvează datele de plată</button>
-          {payment && <span className="text-xs text-muted">Actualizat {formatDate(payment.updatedAt)} de {payment.updatedBy}</span>}
-        </div>
-      </form>
+      )}
 
       <h2 id="ture" className="mt-10 scroll-mt-6 text-2xl font-semibold">Ture de livrare</h2>
       <div className="mt-4 grid gap-6 lg:grid-cols-[1fr_1.1fr] lg:items-start">
