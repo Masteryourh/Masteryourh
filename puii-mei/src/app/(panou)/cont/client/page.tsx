@@ -30,6 +30,7 @@ export default async function ClientOrdersPage() {
   const shown = orderFarms.length ? (await documentRepository.byFarm(orderFarms)).filter((d) => !d.investmentId && isPublicDocument(d)) : [];
   return (
     <div className="mx-auto max-w-3xl px-4 pt-4 sm:px-6 sm:pt-6">
+      <p className="text-[11px] font-semibold tracking-[0.18em] text-[var(--pd-muted,#64748b)] uppercase">PUII MEI · Administrator de gospodării · Client</p>
       <h1 className="text-3xl font-semibold tracking-tight">Comenzile mele</h1>
       <p className="mt-1 text-sm text-slate-500">{orders.length === 0 ? "Nicio comandă încă." : `${orders.length} ${orders.length === 1 ? "comandă" : "comenzi"} · ${orders.reduce((s, o) => s + o.birds, 0)} pui`}</p>
       <ul className="mt-5 space-y-3">

@@ -36,6 +36,8 @@ import { farmerDayItems } from "@/server/farmer-day";
 import { TodayQueue } from "@/components/panel/TodayQueue";
 import { CareToday } from "@/components/panel/CareToday";
 import { careToday } from "@/server/care";
+import { CycleHero, QuickActions, RemoteHeader } from "@/components/panel/Remote";
+import { seasonDescriptions, seasonLabels, seasonOf } from "@/lib/economy-v2";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Contul gospodarului", robots: { index: false, follow: false } };
@@ -124,6 +126,7 @@ export default async function FarmerDashboard({ searchParams }: PageProps<"/cont
   // Îngrijirea de azi: pașii programului lotului, fiecare cu „Făcut” (observația e opțională).
   const care = (await careToday([farm.slug], { lots })).get(farm.slug) ?? [];
 
+  const q = user.role === "admin" ? `?gospodarie=${farm.slug}` : "";
   const mapLots = activeLots.filter((l) => !l.approval || l.approval.status !== "respins").slice(0, FARM_SPOTS.length);
 
   return (
@@ -149,16 +152,17 @@ export default async function FarmerDashboard({ searchParams }: PageProps<"/cont
         </div>
       )}
       <section className="mt-2 space-y-4">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <p className="text-xs tracking-[0.25em] text-[var(--pd-muted)] uppercase">Puii mei · gospodăria mea</p>
-            <h1 className="mt-1 text-3xl font-light tracking-tight sm:text-4xl">{farm.name}</h1>
-            <p className="text-sm text-[var(--pd-muted)]">{farm.owner} · {farm.village}, jud. {farm.county}</p>
-          </div>
-          <Link href={`/gospodarii/${farm.slug}`} target="_blank" rel="noopener noreferrer" className="rounded-full border border-white/15 px-4 py-2 text-sm text-[var(--pd-text)] hover:bg-white/10">
-            Profilul public ↗
-          </Link>
-        </div>
+        <RemoteHeader
+          role="Gospodar"
+          title={farm.name}
+          code="G01"
+          sub={<>{farm.owner} · {farm.village}, jud. {farm.county}</>}
+          right={
+            <Link href={`/gospodarii/${farm.slug}`} target="_blank" rel="noopener noreferrer" className="rounded-full border border-white/15 px-4 py-2 text-sm text-[var(--pd-text)] hover:bg-white/10">
+              Profilul public ↗
+            </Link>
+          }
+        />
 
         {expiring.length > 0 && (
           <div id="documente-expira" role="alert" className="rounded-2xl bg-amber-50 p-4 text-sm text-amber-950 ring-1 ring-amber-300">
@@ -176,6 +180,31 @@ export default async function FarmerDashboard({ searchParams }: PageProps<"/cont
           </div>
         )}
 
+        {/* Macheta 06 (Gospodar · Mobile Remote): ciclul lotului și acțiunile rapide, sus. */}
+        {currentLot && (() => {
+          const season = seasonOf(currentLot);
+          return (
+            <CycleHero
+              seasonLabel={season ? seasonLabels[season] : null}
+              seasonNote={season ? seasonDescriptions[season] : null}
+              lotCode={currentLot.code}
+              day={day}
+              total={currentLot.growthDays}
+              birds={currentLot.reservedBirds}
+              extra={<p className="mt-1 text-xs text-[var(--pd-muted)]">Disponibil estimat: {formatDate(availabilityDate(currentLot))}</p>}
+            />
+          );
+        })()}
+        <QuickActions
+          items={[
+            { label: "Jurnal", href: `/cont/gospodar/jurnal${q}`, note: "starea lotului, consumul" },
+            { label: "Fotografie", href: `/cont/gospodar/jurnal${q}`, note: "poza săptămânii" },
+            { label: "Documente", href: `/cont/gospodar/documente${q}`, note: "acte și cheltuieli" },
+            { label: "Etichete colete", href: `/cont/gospodar/etichete${q}`, note: "după cântărire" },
+            { label: "Livrări", href: `/cont/gospodar${q}#ture`, note: nextTour ? `tura ${nextTour.code}` : "ture și colete" },
+            { label: "Legislație", href: "/cont/gospodar/legislatie", note: "reguli și noutăți" },
+          ]}
+        />
         <CareToday lots={care} journalHref={`/cont/gospodar/jurnal${user.role === "admin" ? `?gospodarie=${farm.slug}` : ""}`} readOnly={user.role === "admin"} />
         <TodayQueue title="De făcut azi" items={today} empty="Totul e la zi." emptyHint="Nicio alertă, nicio livrare azi, jurnalul e completat." />
 

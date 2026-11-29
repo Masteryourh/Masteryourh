@@ -10,6 +10,7 @@ import { lotRepository } from "@/server/repositories/catalog";
 import { lotStatus } from "@/lib/lots";
 import { cn } from "@/lib/cn";
 import { ManagerFarmCompact, type ManagerFarmRow } from "@/components/panel/ManagerFarm";
+import { KpiTiles, QuickActions, RemoteHeader } from "@/components/panel/Remote";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Astăzi în teritoriu", robots: { index: false, follow: false } };
@@ -17,9 +18,6 @@ export const metadata: Metadata = { title: "Astăzi în teritoriu", robots: { in
 /** Ordinea pe ecranul compact: întâi gospodăriile cu urgențe, apoi cele cu observații, apoi pașii neterminați. */
 const attention = (r: ManagerFarmRow) =>
   r.items.filter((i) => i.severity === "urgent").length * 100 + r.notes.length * 10 + r.care.reduce((s, c) => s + (c.total - c.done), 0);
-const Label = ({ children, className }: { children: React.ReactNode; className?: string }) => (
-  <p className={cn("font-mono text-[10px] font-medium tracking-[0.18em] text-slate-500 uppercase", className)}>{children}</p>
-);
 
 /**
  * Managerul local (o comună) / zonal (mai multe comune): gospodăriile din teritoriu, lotul fiecăreia și ce are de
@@ -52,20 +50,62 @@ export default async function ManagerTodayPage() {
   const populated = rows.filter((r) => r.lot);
   const birds = populated.reduce((s, r) => s + (r.lot?.reservedBirds ?? 0), 0);
   const urgent = rows.reduce((s, r) => s + r.items.filter((i) => i.severity === "urgent").length, 0);
+  const openCare = rows.reduce((s, r) => s + r.care.reduce((t, c) => t + (c.total - c.done), 0), 0);
+  const priority = rows
+    .flatMap((row) => row.items.filter((i) => i.severity !== "info").map((item) => ({ row, item })))
+    .sort((a, b) => (a.item.severity === b.item.severity ? 0 : a.item.severity === "urgent" ? -1 : 1))
+    .slice(0, 6);
   const date = new Date().toLocaleDateString("ro-RO", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Bucharest" });
 
   return (
     <div className="mx-auto max-w-6xl px-4 pt-4 sm:px-6 sm:pt-6 lg:px-8">
-      <Label>{user.role === "manager-zonal" ? "Manager zonal" : "Manager local"} · {communes.join(", ") || "fără comune"}</Label>
-      <h1 className="mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">Astăzi în teritoriu</h1>
-      <p className="mt-1 text-sm text-slate-500"><span className="capitalize">{date}</span> · doar vizualizare</p>
+      {/* Macheta 05 (Manager local · Mobile Remote): antet de rol, 4 indicatori, sarcinile prioritare, acțiuni rapide. */}
+      <RemoteHeader
+        role={user.role === "manager-zonal" ? "Manager zonal" : "Manager local"}
+        title="Astăzi"
+        code={user.role === "manager-zonal" ? "R01" : "ML01"}
+        sub={<><span className="capitalize">{date}</span> · {communes.join(", ") || "fără comune"} · doar vizualizare</>}
+      />
+      <div className="mt-4">
+        <KpiTiles
+          items={[
+            { label: "Gospodării", value: String(rows.length), hint: `${populated.length} cu lot, ${rows.length - populated.length} disponibile` },
+            { label: "Loturi", value: String(populated.length), hint: `${birds} pui rezervați` },
+            { label: "Sarcini", value: String(openCare), hint: "pași de îngrijire nefăcuți azi" },
+            { label: "Alerte", value: String(urgent), hint: "urgente la gospodari", tone: urgent > 0 ? "alert" : undefined },
+          ]}
+        />
+      </div>
 
-      <section aria-label="Cifrele teritoriului" className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Kpi label="Gospodării" value={String(rows.length)} hint={`${populated.length} cu lot, ${rows.length - populated.length} disponibile`} />
-        <Kpi label="Pui în loturi" value={String(birds)} hint="rezervați prin precomenzi" />
-        <Kpi label="Comune" value={String(communes.length)} hint={communes.join(", ")} />
-        <Kpi label="Urgente azi" value={String(urgent)} hint="la gospodari" accent={urgent > 0} />
+      <section aria-labelledby="prioritare" className="mt-6" data-priority-tasks>
+        <h2 id="prioritare" className="text-lg font-semibold">Sarcini prioritare pentru astăzi</h2>
+        {priority.length === 0 ? (
+          <p className="mt-2 text-sm text-slate-500">Nicio urgență în teritoriu.</p>
+        ) : (
+          <ul className="mt-2 grid gap-2 lg:grid-cols-2">
+            {priority.map(({ row, item }) => (
+              <li key={`${row.farm.slug}-${item.id}`} className={cn("dash-glass flex items-center gap-3 border-l-4 p-3", item.severity === "urgent" ? "border-l-rose-500" : "border-l-amber-400")}>
+                <div className="min-w-0 flex-1">
+                  <p className="font-semibold">{row.farm.name}</p>
+                  <p className="truncate text-sm">{item.title}</p>
+                  <p className="text-xs text-slate-500">{row.farm.village} · prioritate {item.severity === "urgent" ? "ridicată" : "medie"}</p>
+                </div>
+                <Link href={`/cont/manager/gospodarii/${row.farm.slug}`} className="shrink-0 rounded-lg bg-forest-700 px-3 py-1.5 text-sm font-semibold text-white">Deschide</Link>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
+
+      <div className="mt-6">
+        <QuickActions
+          items={[
+            { label: "Comenzi", href: "/cont/manager/comenzi", note: "pe loturile din teritoriu" },
+            { label: "Gospodării", href: "#comune", note: `${rows.length} în teritoriu` },
+            { label: "Semnale", href: signals.length ? "#semnale" : "#comune", note: `${signals.length} propuneri` },
+          ]}
+        />
+      </div>
 
       {signals.length > 0 && (
         <section aria-labelledby="semnale" data-signals={signals.length} className="mt-6 rounded-2xl bg-amber-50 p-4 ring-1 ring-amber-200">
@@ -85,6 +125,7 @@ export default async function ManagerTodayPage() {
         </section>
       )}
 
+      <div id="comune" className="scroll-mt-6" />
       {communes.map((c) => (
         <section key={c} aria-label={`Comuna ${c}`} data-comuna={c} className="mt-8">
           <h2 className="text-lg font-semibold">Comuna {c}</h2>
@@ -98,16 +139,6 @@ export default async function ManagerTodayPage() {
           </ul>
         </section>
       ))}
-    </div>
-  );
-}
-
-function Kpi({ label, value, hint, accent }: { label: string; value: string; hint: string; accent?: boolean }) {
-  return (
-    <div className={cn("rounded-2xl p-4 ring-1", accent ? "bg-lime-200 ring-lime-300" : "bg-white ring-slate-200")}>
-      <Label className={accent ? "text-slate-700" : undefined}>{label}</Label>
-      <p className="mt-2 text-3xl font-semibold tracking-tight tabular-nums text-slate-900">{value}</p>
-      <p className={cn("mt-1 truncate text-xs", accent ? "text-slate-700" : "text-slate-500")}>{hint}</p>
     </div>
   );
 }
