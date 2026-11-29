@@ -78,3 +78,43 @@ doar gospodăria lui, managerul doar comunele lui, clientul doar comenzile lui, 
    - o ramificație nouă e „—” până primește lupă.
 
 Fără migrări de schemă: setările sunt un document versionat în aceeași bază. Fără costuri noi.
+
+
+---
+
+## v2 (29.11, după propunerea ChatGPT 7255082435): diferențe și sinteză
+
+ChatGPT propune o **rețea de canale** cu autorizare pe server la fiecare traversare: actor, rol / context activ,
+apartenență, teritoriu, resursă, acțiune, câmpuri, revocare. Accesul e **refuzat implicit**, încrederea nu se transmite
+mai departe, nu există un gateway fizic unic și datele nu se duplică. Principiile coincid cu ale mele.
+
+Diferențele de conținut sunt mai jos, cu propunerea de sinteză.
+
+| # | Subiect | ChatGPT | Claude (v1) | Sinteză propusă |
+|---|---|---|---|---|
+| D1 | Documentele la **managerul local** | vede documentele | doar „expiră în X zile” 🔒 | **🔍🔍 pe documentele de conformitate** (autorizație sanitar-veterinară, înregistrări): titlu, stare, expirare, fișier. **Nu** contracte, acte de identitate sau IBAN. Lacătul 2 se restrânge la „bani + documente personale / financiare”. |
+| D2 | Cheltuielile la **managerul local** | „cheltuieli autorizate” | — 🔒 | Depinde de decizia economică încă deschisă: **cine aprobă cheltuielile** (`economic-policy`, câmp `null`). Dacă aprobă managerul: 🔍🔍 + ✅ pe cheltuielile lotului, fără IBAN. Dacă aprobă adminul: — . **Decizia fondatorului.** |
+| D3 | Ramificații lipsă | stoc, capacitate, vizite, escaladări | lipseau | Se adaugă: **Stoc furaje** (gospodar ✏️, manager 🔍🔍), **Capacitate** (gospodar ✏️, manager 🔍🔍, zonal 🔍), **Vizite** (manager ✏️ consemnează, gospodar 🔍🔍, zonal 🔍), **Escaladări** (local ✏️ ridică, zonal ✅ rezolvă, admin 🔍🔍🔍). |
+| D4 | Zonalul | comune + **manageri atribuiți**, agregate și escaladări | 🔍 + alerte (Q4) | Aliniat: 🔍 agregat + escaladări + **managerii locali din comunele lui** (🔍🔍 activitatea lor), 🔍🔍 la cerere pe gospodărie. |
+| D5 | Curierul | „contacte minime” | 🔍🔍🔍 pe tură | **Pe câmpuri:** prenume + telefon + adresă de livrare + nr. colete, doar pentru opririle turei, doar în ziua ei. Fără nume de familie complet, fără istoricul comenzilor, fără sume. |
+| D6 | Investitorul | lipsește din listă | 🔍🔍🔍 investițiile lui, 🔍 transparența | Rămâne în matrice (rolul există în aplicație, #62 / investiții). |
+| D7 | Vizibilitate vs scriere / **aprobare** | separate | ✏️ le amesteca | Trei simboluri: 🔍 (vede), ✏️ (modifică), **✅ (aprobă)**. Ex.: IBAN-ul: gospodarul ✏️ propune, adminul ✅. |
+| D8 | Dimensiunea **câmp** | matrice canal × rol × scope × **câmp** × acțiune | pe ramificații | Lupele 🔍🔍 / 🔍🔍🔍 se definesc pe **câmpuri** în catalog (ex. comanda: `name`, `phone`, `address` = personale; `birds`, `status`, `pen` = operaționale). Matricea de sus rămâne vederea de ansamblu. |
+| D9 | **Multi-rol** / context activ | cerut | lipsea | Azi un cont are **un singur rol** (as-built). Multi-rolul (ex. gospodar + manager local) și contextul activ pe sesiune vin la **pasul 3** (apartenențe). Până atunci, conturi separate. |
+| D10 | **AI** | cont tehnic cu scope explicit, fără admin implicit; delegare | 🔍 fără identități | Aliniat. În plus: AI-ul nu primește niciodată ✏️ / ✅ directe; ce propune trece printr-un om (semnalele AI-1). Delegarea = AI-ul acționează **în numele** unui om doar în scope-ul acelui om, auditat cu ambele identități. |
+
+### Plan de teste (cerut de ChatGPT), înainte de orice permisiune nouă
+
+- **Negative cross-tenant:** gospodar A → resursele lui B (există: `e2e/idor`, `ingrijire`); manager comuna X → gospodăria
+  din Y (există: 404 din #110); demo ↔ real (există: `simulare-izolare`); client A → comanda lui B; curier tura 1 → tura 2.
+- **Multi-rol:** după pasul 3. Contul cu două roluri vede, în fiecare context, doar culoarul contextului activ.
+- **Revocare:** cont dezactivat / `sessionVersion` schimbat → refuz la cererea următoare (pe fiecare canal), inclusiv
+  curierul (resetarea accesului).
+- **Delegare AI:** AI-ul în numele managerului X nu vede în afara comunelor lui X; nicio scriere directă.
+- **Lacăte:** nicio setare din Admin › Setări › Acces nu poate deschide un 🔒 (test pe toate combinațiile).
+
+### Decizii cerute fondatorului
+
+1. **D1:** managerul local vede documentele de conformitate (nu pe cele personale / financiare)?
+2. **D2:** cine aprobă cheltuielile lotului: managerul local sau adminul?
+3. **Q1–Q6** de mai sus (pozițiile Claude sunt în comentariul de pe #62).
