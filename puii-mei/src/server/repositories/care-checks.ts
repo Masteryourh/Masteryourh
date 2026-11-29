@@ -20,7 +20,7 @@ export const careCheckRepository = {
     }
   },
   /** Confirmările din ziua `date` pentru gospodăriile date (o singură citire, prin indexul pe zi). */
-  async forDay(farmSlugs: string | string[], date: string): Promise<CareCheck[]> {
+  async forDay(farmSlugs: string | string[], date: string | string[]): Promise<CareCheck[]> {
     const farms = new Set(Array.isArray(farmSlugs) ? farmSlugs : [farmSlugs]);
     return (await store.findBy<CareCheck>(COLLECTION, "date", date)).filter((c) => farms.has(c.farmSlug));
   },

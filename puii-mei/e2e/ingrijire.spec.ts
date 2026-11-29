@@ -86,6 +86,8 @@ test("managerul local vede progresul și observația", async ({ browser }) => {
   await expect(row.locator(`[data-care-farm="${farmA}"]`)).toContainText("2/4 făcute");
   await expect(row.locator("[data-care-notes]")).toHaveAttribute("data-care-notes", "1");
   await expect(row).not.toContainText(`Doi pui mai slabi ${S}`);
+  // AI-1: ieri nu s-a confirmat niciun pas pe lot → semnal urgent, cu legătură spre gospodărie.
+  await expect(page.locator('[data-signal="urgent"]', { hasText: lotA })).toBeVisible();
   // Detaliul, la cerere: observația.
   await row.getByRole("link").click();
   await page.waitForURL(`**/cont/manager/gospodarii/${farmA}`);

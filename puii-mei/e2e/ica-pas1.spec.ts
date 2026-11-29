@@ -38,6 +38,15 @@ test("Admin › Loturi: paginare și lotul deschis pe pagina lui", async ({ page
   await expect(nav.locator("[data-pagina]")).toHaveAttribute("data-pagina", "1");
   // Cel mai vechi lot de test nu e pe prima pagină.
   await expect(page.locator(`#lot-${codes[0]}`)).toHaveCount(0);
+  // A2: loturile închise vin doar cu rezumatul (fără formulare); deschiderea încarcă lotul.
+  const lazy = page.locator("[data-lazy-lot]").first();
+  const lazyId = (await lazy.getAttribute("id"))!;
+  const lazyCode = lazyId.replace(/^lot-/, "");
+  await expect(lazy.locator("form")).toHaveCount(0);
+  await lazy.locator("summary").click();
+  await page.waitForURL((u) => u.searchParams.get("deschis") === lazyCode);
+  await expect(page.locator(`#${lazyId}`)).toHaveAttribute("open", "");
+  await expect(page.locator(`#${lazyId} form`).first()).toBeAttached();
 
   // Întoarcerea la cel mai vechi lot îl deschide pe pagina lui.
   await page.goto(`/admin/loturi?deschis=${codes[0]}`);

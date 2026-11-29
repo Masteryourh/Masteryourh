@@ -28,8 +28,10 @@ export default async function AdminLotsPage({ searchParams }: PageProps<"/admin/
   const asked = Number(typeof sp.pagina === "string" ? sp.pagina : 1);
   const current = openIndex >= 0 ? Math.floor(openIndex / PAGE) + 1 : Math.min(pages, Math.max(1, Number.isFinite(asked) ? Math.floor(asked) : 1));
   const visible = rest.slice((current - 1) * PAGE, current * PAGE);
-  // Doar comenzile loturilor afișate (înainte: toate precomenzile, la fiecare cerere).
-  const orders = await preorderRepository.byLots([...pending, ...visible].map((l) => l.code));
+  // Doar comenzile lotului deschis (A2: detaliul la cerere). Loturile închise vin doar cu rezumatul; țarcurile,
+  // comenzile și formularele unui lot se încarcă atunci când adminul îl deschide (`?deschis=`).
+  const opened = visible.find((l) => l.code === openLot);
+  const orders = opened ? await preorderRepository.byLots([opened.code]) : [];
   const farm = typeof sp.gospodarie === "string" && farmName.has(sp.gospodarie) ? sp.gospodarie : farms[0]?.slug;
   const lim = farm ? effectiveLimits(await governanceRepository.bySlug(farm), await landRepository.bySlug(farm)) : null;
 
@@ -58,7 +60,7 @@ export default async function AdminLotsPage({ searchParams }: PageProps<"/admin/
       )}
       <div id="loturi" className="mt-6 space-y-2">
         {visible.map((l) => (
-          <LotAdminRow key={l.code} lot={l} farmName={farmName.get(l.farmSlug)} returnTo={current > 1 ? `/admin/loturi?pagina=${current}` : "/admin/loturi"} canApprove orders={orders} adminOrders open={l.code === openLot} />
+          <LotAdminRow key={l.code} lot={l} farmName={farmName.get(l.farmSlug)} returnTo={current > 1 ? `/admin/loturi?pagina=${current}` : "/admin/loturi"} canApprove orders={orders} adminOrders open={l.code === openLot} lazy />
         ))}
       </div>
       {pages > 1 && (

@@ -1,3 +1,4 @@
+import { LazyLotDetails } from "./LazyLotDetails";
 import { todayRo } from "@/lib/today-ro";
 import type { Lot, Preorder } from "@/lib/domain";
 import { penOrders } from "@/lib/order-pens";
@@ -88,7 +89,7 @@ export function NewLotForm({ farmSlug, returnTo, needsApproval = false, maxPens 
 }
 
 /** Rândul unui lot, cu editare și închidere / redeschidere pentru precomenzi. */
-export function LotAdminRow({ lot, farmName, returnTo, canApprove = false, maxPens, orders = [], ordersHref = returnTo, adminOrders = false, open = false }: {
+export function LotAdminRow({ lot, farmName, returnTo, canApprove = false, maxPens, orders = [], ordersHref = returnTo, adminOrders = false, open = false, lazy = false }: {
   lot: Lot;
   farmName?: string;
   returnTo: string;
@@ -101,10 +102,11 @@ export function LotAdminRow({ lot, farmName, returnTo, canApprove = false, maxPe
   adminOrders?: boolean;
   /** Deschis la încărcare (ex. întoarcerea de la o comandă: lotul și țarcul ei). */
   open?: boolean;
+  /** Detaliul la cerere: un lot închis vine doar cu rezumatul; conținutul se încarcă la deschidere (Admin › Loturi). */
+  lazy?: boolean;
 }) {
   const status = lotStatus(lot);
-  return (
-    <details id={`lot-${lot.code}`} open={open} className="scroll-mt-24 rounded-xl bg-white ring-1 ring-slate-200">
+  const summary = (
       <summary className="flex cursor-pointer flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm">
         <span>
           <span className="font-mono font-semibold">{lot.code}</span>
@@ -120,6 +122,14 @@ export function LotAdminRow({ lot, farmName, returnTo, canApprove = false, maxPe
           {lot.approval?.status === "respins" && <span className="rounded bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-900">respins</span>}
         </span>
       </summary>
+  );
+  if (lazy && !open) {
+    const sep = returnTo.includes("?") ? "&" : "?";
+    return <LazyLotDetails id={`lot-${lot.code}`} href={`${returnTo}${sep}deschis=${encodeURIComponent(lot.code)}#lot-${lot.code}`} summary={summary} />;
+  }
+  return (
+    <details id={`lot-${lot.code}`} open={open} className="scroll-mt-24 rounded-xl bg-white ring-1 ring-slate-200">
+      {summary}
       <PensPanel lot={lot} returnTo={returnTo} orders={orders} ordersHref={ordersHref} adminOrders={adminOrders} />
       {lot.approval?.status === "respins" && lot.approval.reason && (
         <p className="border-t border-slate-200 bg-red-50 px-4 py-2 text-sm text-red-900">

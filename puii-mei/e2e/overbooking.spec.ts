@@ -120,7 +120,14 @@ test("10 precomenzi simultane pe ultimele locuri → lotul nu e supra-rezervat; 
   const waiting = numbers.find((n) => n && !after.some((r) => r.number === n) && n !== victim.number)!;
   await page.goto("/admin");
   const wrow = page.locator("tr", { hasText: waiting });
-  await wrow.locator("select[name=lotCode]").selectOption(code);
+  // A1: lotul plin nu mai e oferit în select; serverul refuză oricum o cerere trimisă manual cu el.
+  await expect(wrow.locator(`select[name=lotCode] option[value="${code}"]`)).toHaveCount(0);
+  await wrow.locator("select[name=lotCode]").evaluate((s: HTMLSelectElement, c: string) => {
+    const o = document.createElement("option");
+    o.value = c;
+    s.appendChild(o);
+    s.value = c;
+  }, code);
   await wrow.locator("button:has-text('Alocă lotul')").click();
   await page.waitForLoadState("networkidle");
   await page.goto("/admin");
