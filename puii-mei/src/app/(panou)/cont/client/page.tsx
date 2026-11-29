@@ -3,6 +3,9 @@ import Link from "next/link";
 import { requireUser } from "@/server/session";
 import { preorderRepository } from "@/server/repositories/preorders";
 import { farmRepository, lotRepository } from "@/server/repositories/catalog";
+import { documentRepository } from "@/server/repositories/documents";
+import { PublicDocuments } from "@/components/documents/PublicDocuments";
+import { isPublicDocument } from "@/lib/documents";
 import { availabilityDate, lotStatus, statusLabels } from "@/lib/lots";
 import { formatDate, formatLei } from "@/lib/format";
 
@@ -22,6 +25,9 @@ export default async function ClientOrdersPage() {
   const lotByCode = new Map(allLots.filter((l) => codes.has(l.code)).map((l) => [l.code, l]));
   const lots = orders.map((o) => (o.lotCode ? (lotByCode.get(o.lotCode) ?? null) : null));
   const farmName = new Map(farms.map((f) => [f.slug, f.name]));
+  // Documentele afișate (aviz, DSV…) ale gospodăriilor unde clientul are comenzi: aceleași ca pe fișa publică.
+  const orderFarms = [...new Set(lots.flatMap((l) => (l ? [l.farmSlug] : [])))];
+  const shown = orderFarms.length ? (await documentRepository.byFarm(orderFarms)).filter((d) => !d.investmentId && isPublicDocument(d)) : [];
   return (
     <div className="mx-auto max-w-3xl px-4 pt-4 sm:px-6 sm:pt-6">
       <h1 className="text-3xl font-semibold tracking-tight">Comenzile mele</h1>
@@ -53,6 +59,13 @@ export default async function ClientOrdersPage() {
           );
         })}
       </ul>
+      {orderFarms.map((slug) => (
+        <section key={slug} className="mt-8" data-documente-gospodarie={slug}>
+          <h2 className="text-lg font-semibold">Documentele afișate · {farmName.get(slug) ?? slug}</h2>
+          <div className="mt-3"><PublicDocuments docs={shown.filter((d) => d.farmSlug === slug)} compact /></div>
+          <Link href={`/gospodarii/${slug}`} className="mt-2 inline-block text-sm underline">Fișa gospodăriei</Link>
+        </section>
+      ))}
       <Link href="/precomanda" className="mt-6 inline-block text-sm font-semibold underline">Fă o precomandă nouă</Link>
     </div>
   );

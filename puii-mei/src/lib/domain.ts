@@ -543,6 +543,11 @@ export interface FarmDocument {
   verifiedBy?: string;
   /** Data până la care documentul e valabil (YYYY-MM-DD), dacă expiră: de aici pleacă alertele de expirare. */
   expiresOn?: string;
+  /**
+   * Afișat public, ca la orice comerciant (aviz, înregistrare DSV…): pe fișa gospodăriei din site și în panoul
+   * clienților. Îl pune doar adminul, după ce verifică documentul; doar pentru categoriile `PUBLIC_DISPLAY_CATEGORIES`.
+   */
+  publicDisplay?: { at: string; by: string } | null;
 }
 
 export type ExpenseCategory =

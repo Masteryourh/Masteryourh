@@ -1,4 +1,4 @@
-import type { DocumentCategory, ExpenseCategory, InvestmentStatus } from "./domain";
+import type { DocumentCategory, ExpenseCategory, InvestmentStatus } from "./domain.ts";
 
 export const documentCategoryLabels: Record<DocumentCategory, string> = {
   factura: "Factură",
@@ -25,6 +25,15 @@ export const expenseCategoryLabels: Record<ExpenseCategory, string> = {
   "avans-hrana": "Avans încasat (pui + furaj)",
   "alte-venituri": "Alte venituri",
 };
+
+/**
+ * Categoriile care se pot afișa public (obligațiile de afișare ale unui comerciant). 🔒 Facturile, actele contabile,
+ * contractele și actele de proprietate nu se afișează niciodată, orice s-ar bifa.
+ */
+export const PUBLIC_DISPLAY_CATEGORIES: readonly DocumentCategory[] = ["dsv", "aviz", "altele"];
+export const canDisplayPublicly = (category: DocumentCategory) => PUBLIC_DISPLAY_CATEGORIES.includes(category);
+/** Documentul e afișat public acum (bifat de admin și dintr-o categorie permisă). */
+export const isPublicDocument = (d: { category: DocumentCategory; publicDisplay?: { at: string } | null }) => Boolean(d.publicDisplay) && canDisplayPublicly(d.category);
 
 /** Categoriile de venit; restul sunt cheltuieli. */
 export const INCOME_CATEGORIES: ExpenseCategory[] = ["vanzare-carne", "avans-hrana", "alte-venituri"];
