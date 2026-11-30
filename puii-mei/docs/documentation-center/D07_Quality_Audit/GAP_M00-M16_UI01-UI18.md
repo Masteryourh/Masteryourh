@@ -44,7 +44,7 @@ confirmată UI01–UI18. Reconciliată cu #135 (B01–B12, Audit General, Simula
 | UI12 | Digital Identity | un rol pe cont (`users.role`), MFA | `users`, `entity_links` | V01.002 | `roluri-noi`, `mfa` | parțial | roluri multiple + permisiuni pe context (pasul 3 ICA) |
 | UI13 | Document System | `documente.files` / `documents`, verificare, afișare publică, proveniență | `files`, `documents`, `doc_reminders` | V13.001–V13.006 | `files`, `documente-publice`, `expiry` | parțial | versiuni explicite; download doar prin VAMA peste tot |
 | UI14 | Report Builder | exporturi izolate | LIPSĂ | V15.003 ⚠️ | — | lipsă | rapoarte configurabile, estimat vs realizat |
-| UI15 | Public Project Dashboard | `/cifre` (cifre publice) | `read_models` | V15.001 | `cifre` | parțial | pagina „Impactul nostru” (macheta 21), demo distinct |
+| UI15 | Public Project Dashboard | `/impact` (`src/lib/impact.ts`, `src/server/impact.ts`), `/cifre` | `settlements`, `investments`, `farm_governance`, `farm_profiles` | V15.001 | `impact.test`, `e2e/impact`, `cifre` | **as-built** (#151) | — |
 | UI16 | User Preferences | tema și PC / Telefon în browser (`localStorage`) | LIPSĂ (`preferences`) | — | — | parțial | persistență per identitate, în bază |
 | UI17 | Language & Accessibility | RO; etichete, `aria-*`, alerte | — | — | parțial în E2E | parțial | EN (i18n); audit de contrast / tastatură |
 | UI18 | Demo Environment | flag `mediu-demo` pe aceeași bază, reset, golire, e-mail / SMS oprite (`demo-env.ts`) | `settings` | — | `conturi-demo`, `simulare-izolare` | parțial | separare fizică, bani virtuali, checkpointuri (vezi §5) |

@@ -69,6 +69,11 @@ export function Footer() {
               </Link>
             </li>
             <li>
+              <Link href="/impact" className="hover:text-white">
+                Impactul nostru
+              </Link>
+            </li>
+            <li>
               <Link href="/legislatie" className="hover:text-white">
                 Legislație și reguli
               </Link>
