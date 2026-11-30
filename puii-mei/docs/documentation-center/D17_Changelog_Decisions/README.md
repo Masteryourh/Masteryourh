@@ -62,3 +62,8 @@ Admin › Comenzi; estimările viitoare marcate. Teste: `passport.test` (unit), 
 ## UI15 „Impactul nostru” — 30.11.2026 (#151)
 Pagina publică `/impact`, distinctă de `/cifre`: indicatori agregați reali (decontări, investiții semnate, modernizări),
 prag de publicare 3 gospodării, simularea exclusă, banner DEMO. Teste: `impact.test`, `e2e/impact`.
+
+## UI06 Notification Center — 30.11.2026 (#152)
+Cutia din aplicație per utilizator (un document în `read-models`, plafonat la 200, actualizat atomic; fără tabel nou),
+alimentată de aceleași notificări ca e-mailul; clopoțel în antet; excepțiile Triple QR notifică adminii. Teste:
+`inbox.test`, `e2e/notificari`.

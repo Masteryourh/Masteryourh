@@ -1,6 +1,7 @@
 import "server-only";
 import { sendEmail } from "./email";
 import { site } from "@/lib/site";
+import { adminIds, deliverInApp, farmIds } from "./inbox";
 import type { ContactMessage, FarmApplication, InvestorApplication, Preorder } from "@/lib/domain";
 
 /**
@@ -69,6 +70,7 @@ const orderMessages: Record<OrderEvent, (p: Preorder, extra?: string) => { subje
 export async function notifyOrderEvent(p: Preorder, event: OrderEvent, extra?: string) {
   console.info(`[puii-mei] Comanda ${p.number}: ${event}`);
   const { subject, body } = orderMessages[event](p, extra);
+  if (p.customerUserId) await deliverInApp([p.customerUserId], { title: subject, body, href: p.trackingToken ? `/comanda/${p.trackingToken}` : undefined });
   const link = p.trackingToken ? `${site.url}/comanda/${p.trackingToken}` : site.url;
   await sendEmail({
     to: p.customer.email,
@@ -83,11 +85,15 @@ export async function notifyFarm(farmSlug: string, subject: string, text: string
   const { userRepository } = await import("./repositories/users");
   const users = (await userRepository.byFarm(farmSlug)).filter((u) => u.role === "gospodar" && u.status === "activ");
   console.info(`[puii-mei] Gospodăria ${farmSlug}: ${subject}`);
-  await Promise.all(users.map((u) => sendEmail({ to: u.email, subject, text, html: `<p>${escapeHtml(text).replace(/\n/g, "<br>")}</p>` })));
+  await Promise.all([
+    deliverInApp(await farmIds(farmSlug), { title: subject, body: text }),
+    ...users.map((u) => sendEmail({ to: u.email, subject, text, html: `<p>${escapeHtml(text).replace(/\n/g, "<br>")}</p>` })),
+  ]);
 }
 
 /** Email către administratori (ADMIN_NOTIFY_EMAIL sau ADMIN_USER). */
 export async function notifyAdmins(subject: string, text: string) {
+  await deliverInApp(await adminIds(), { title: subject, body: text });
   const to = process.env.ADMIN_NOTIFY_EMAIL || process.env.ADMIN_USER || "";
   if (!to.includes("@")) return;
   await sendEmail({ to, subject: `[Puii mei] ${subject}`, text, html: `<p>${escapeHtml(text).replace(/\n/g, "<br>")}</p>` });
