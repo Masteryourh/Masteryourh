@@ -54,3 +54,7 @@ PR-uri etapizate P1–P10 și planul DEMO reversibil (ramură Neon, fără cutov
 Al treilea cod pe etichetă (gospodar) pentru predarea din gospodărie, cu fotografie; corelare cu ridicarea curierului
 și primirea clientului; ridicarea fără predare = excepție auditată (nu blochează); stare comună în Admin › Livrări.
 Mandat fondator 16:35: Claude completează, revizuiește și gestionează singur implementarea, cu teste pe faze.
+
+## Digital Order Passport — 30.11.2026 (#150)
+Proiecție pură din precomandă, lot, colet și decont (fără copii, fără date personale în intrări), afișată clientului și în
+Admin › Comenzi; estimările viitoare marcate. Teste: `passport.test` (unit), `e2e/passport`.

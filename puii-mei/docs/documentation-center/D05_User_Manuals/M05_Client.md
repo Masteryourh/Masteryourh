@@ -29,3 +29,7 @@ Date contact proprii, adrese, preferințe produse, setări notificări, acces ș
 ### Încheiere și suport
 Verifică starea salvării, raportează diferențele cu ID și dată (fără secrete), deconectează la terminare pe dispozitive comune. Capturi as-built, rute și procedură de recuperare: restante.
 
+
+### Pașaportul comenzii (as-built, 30.11.2026)
+Pe pagina comenzii vezi tot drumul ei: precomanda, alocarea, avansul, lotul, cântărirea, predarea din gospodărie,
+ridicarea, predarea, confirmarea ta și decontul, cu numărul de fotografii-dovadă la fiecare pas. Estimările sunt marcate.

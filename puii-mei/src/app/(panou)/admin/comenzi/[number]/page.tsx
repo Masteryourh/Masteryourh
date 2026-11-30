@@ -10,6 +10,8 @@ import { store } from "@/server/db/store";
 import { orderFarm } from "@/server/orders";
 import { parcelRepository, tourRepository } from "@/server/repositories/delivery";
 import { preorderRepository } from "@/server/repositories/preorders";
+import { passportFrom } from "@/server/passport";
+import { OrderPassport } from "@/components/orders/OrderPassport";
 import { zoneRepository } from "@/server/repositories/catalog";
 import { requireUser } from "@/server/session";
 
@@ -42,7 +44,7 @@ export default async function AdminOrderPage({ params }: PageProps<"/admin/comen
   const pens = lot ? orderPens(order, lot, lotOrders) : [];
   const advance = order.feedPayment?.amount ?? feedAdvance(order.birds, payment?.feedPricePerKg, payment?.chickPricePerBird).amount;
   const parts = family.filter((p) => p.id !== order.id);
-  const audit = await store.auditList({ resourceId: order.id, limit: 50 });
+  const [audit, passport] = await Promise.all([store.auditList({ resourceId: order.id, limit: 50 }), passportFrom(order, lot, parcel)]);
   const self = `/admin/comenzi/${encodeURIComponent(order.number)}`;
   const back = (to: string) => `${to}${to.includes("?") ? "&" : "?"}inapoi=${encodeURIComponent(self)}`;
   const row = "flex flex-wrap justify-between gap-x-4 gap-y-0.5 py-1.5";
@@ -110,6 +112,10 @@ export default async function AdminOrderPage({ params }: PageProps<"/admin/comen
             <div className={row}><dt className="text-slate-500">Contractul de creștere</dt><dd><Link className="underline" href={back(`${self}/contract`)}>Vezi contractul</Link></dd></div>
           </dl>
         </section>
+      </div>
+
+      <div className="mt-4">
+        <OrderPassport passport={passport} />
       </div>
 
       {parts.length > 0 && (
