@@ -28,6 +28,8 @@ export async function sendSms(to: string, text: string, { immediate = false } = 
 }
 
 export async function deliverSms({ to, text }: { to: string; text: string }): Promise<{ ok: boolean; error?: string }> {
+  // Mediul DEMO activ (variabilă sau comutatorul din MASTER): niciun SMS real nu pleacă.
+  if (await (await import("./demo-env")).demoMode()) return { ok: false, error: "DEMO activ: SMS-ul nu s-a trimis" };
   const sid = process.env.TWILIO_ACCOUNT_SID!;
   try {
     const res = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${sid}/Messages.json`, {

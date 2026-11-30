@@ -3,20 +3,20 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { auditNote, auditedAction } from "@/server/audit";
-import { demoDbCheck, demoMode, homeOf, newActivation, resetDemo, seedDemo } from "@/server/demo-env";
+import { demoDbCheck, demoMode, homeOf, newActivation, resetDemo, seedDemo, setDemoFlag } from "@/server/demo-env";
 import { getCurrentUser, startSession, ENV_ADMIN_ID, envAdmin } from "@/server/session";
 import { decodeSession, encodeSession } from "@/server/session-token";
 import { userRepository } from "@/server/repositories/users";
 
 /**
- * Acțiunile mediului DEMO. Toate cer `demoMode()` (niciodată în producție) și un administrator real autentificat;
+ * Acțiunile mediului DEMO. Toate cer `demoMode()` (variabila sau comutatorul din MASTER) și un administrator autentificat;
  * comutarea de perspectivă pornește o sesiune REALĂ pe contul DEMO țintă (permisiunile se verifică pe server, ca
  * pentru orice utilizator), iar sesiunea administratorului se păstrează semnată, ca să se poată reveni. Totul se auditează.
  */
 const ACTOR_COOKIE = "puii_demo_actor";
 
 async function requireDemoAdmin() {
-  if (!demoMode()) throw new Error("Neautorizat: mediul DEMO nu e activ aici.");
+  if (!(await demoMode())) throw new Error("Neautorizat: mediul DEMO e oprit.");
   const u = await getCurrentUser();
   if (!u || u.role !== "admin") throw new Error("Neautorizat: doar administratorul DEMO.");
   return u;
@@ -53,7 +53,7 @@ async function switchPerspective__impl(formData: FormData) {
 }
 
 async function backToMaster__impl() {
-  if (!demoMode()) throw new Error("Neautorizat: mediul DEMO nu e activ aici.");
+  if (!(await demoMode())) throw new Error("Neautorizat: mediul DEMO e oprit.");
   const jar = await cookies();
   const p = decodeSession(jar.get(ACTOR_COOKIE)?.value);
   if (!p || p.role !== "admin") throw new Error("Neautorizat: nu există o sesiune de administrator de restaurat.");
@@ -76,9 +76,31 @@ async function activationLink__impl(_prev: ActivationState, formData: FormData):
   return { status: "done", token, user: String(formData.get("username") ?? "") };
 }
 
+/** Pornește DEMO pe baza actuală (decizia fondatorului: datele de azi sunt fictive). Doar admin, cu confirmare scrisă. */
+async function enableDemo__impl(formData: FormData) {
+  const u = await getCurrentUser();
+  if (!u || u.role !== "admin") throw new Error("Neautorizat: doar administratorul.");
+  if (formData.get("confirm") !== "ACTIVEZ DEMO") redirect("/master/demo?eroare=activare");
+  await setDemoFlag(true, u.id);
+  auditNote({ changes: { demo: "activat pe baza actuală", atestare: "datele actuale sunt fictive" } });
+  redirect("/master/demo?activat=1");
+}
+
+/** Oprește DEMO (de ex. la lansare, după ștergerea datelor). Conturile DEMO nu mai pot fi folosite. */
+async function disableDemo__impl(formData: FormData) {
+  const u = await getCurrentUser();
+  if (!u || u.role !== "admin") throw new Error("Neautorizat: doar administratorul.");
+  if (formData.get("confirm") !== "OPRESC DEMO") redirect("/master/demo?eroare=oprire");
+  await setDemoFlag(false, u.id);
+  auditNote({ changes: { demo: "oprit" } });
+  redirect("/master/demo?oprit=1");
+}
+
 const meta = (action: string) => ({ action: `master.demo.${action}`, workspace: "admin" as const, resourceType: "demo", fields: ["userId"] });
 export const initDemo = auditedAction(meta("init"), initDemo__impl);
 export const resetDemoAction = auditedAction(meta("reset"), resetDemo__impl);
 export const switchPerspective = auditedAction(meta("perspectiva"), switchPerspective__impl);
 export const backToMaster = auditedAction(meta("revenire"), backToMaster__impl);
 export const activationLink = auditedAction(meta("activare"), activationLink__impl);
+export const enableDemo = auditedAction(meta("pornire"), enableDemo__impl);
+export const disableDemo = auditedAction(meta("oprire"), disableDemo__impl);
