@@ -10,3 +10,6 @@ Definește RPO/RTO după nevoile businessului, inventariază DB și documente, b
 
 ## Incident
 Înregistrează impact și responsabil, limitează fluxul afectat prin măsuri aprobate, escaladează, restaurează controlat după validare, comunică și documentează cauza. Procedurile și frecvențele reale trebuie confirmate; nu sunt dovadă de backup efectuat.
+
+## Checkpoint R/C — 30.11.2026
+- Specificație transversală: [D18](../D18_Risk_Management_Continuity/README.md). Integrare conceptuală; implementarea și validarea rămân distincte.

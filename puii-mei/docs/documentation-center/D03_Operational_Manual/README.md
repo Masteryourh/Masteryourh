@@ -99,3 +99,6 @@ Desktop centru achiziții, mobil pentru recepții și sarcini; VAMA pe zonă, fu
 - AP09 Sarcini și setări: inbox, alerte, responsabilități, notificări, preferințe și acces propriu; aprobări conform mandatului, fără plăți neautorizate.
 
 
+
+## Checkpoint R/C — 30.11.2026
+- Specificație transversală: [D18](../D18_Risk_Management_Continuity/README.md). Integrare conceptuală; implementarea și validarea rămân distincte.

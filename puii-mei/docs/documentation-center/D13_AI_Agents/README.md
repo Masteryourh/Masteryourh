@@ -16,3 +16,6 @@ Interfață tehnică pentru administrator/responsabili și identități distinct
 
 ## Operare
 Fiecare agent are scop, responsabil uman, versiune, buget și acces minim. Recomandările sunt distincte de decizii și efecte. Acțiuni sensibile necesită aprobare; oprire și jurnal. Nicio integrare externă reală în DEMO.
+
+## Checkpoint R/C — 30.11.2026
+- Specificație transversală: [D18](../D18_Risk_Management_Continuity/README.md). Integrare conceptuală; implementarea și validarea rămân distincte.

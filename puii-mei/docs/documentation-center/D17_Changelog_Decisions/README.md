@@ -21,3 +21,7 @@ Validări juridice/fiscale/veterinare; rute și conturi DEMO; schema completă a
 - #139 Economie E01–E10: scenarii lei/kg configurabile, Balance Engine, piața de finanțare fără suprafinanțare, regula de 80 km; Simulation Center funcțional (circuit T001–T014, excepții). D02 / D14.
 - Mediul DEMO (mandat 7265032314): gardă, conturi pe roluri reale, comutare de perspectivă auditată, link de activare unic, reset, mesaje oprite. D10 `MEDIU_DEMO.md`.
 - Documentation Center în MASTER (`/master/docs`) și **Ajutor** pe fiecare cont (manualul profilului din D05). Documente AS-BUILT generate din cod (D05 roluri, D08 rute, D09 dicționar DB) + test de actualitate: **nicio modificare funcțională fără documentația aferentă**.
+
+## Checkpoint R/C — 30.11.2026
+- Specificație transversală: [D18](../D18_Risk_Management_Continuity/README.md). Integrare conceptuală; implementarea și validarea rămân distincte.
+- Specificație transversală: [D19](../D19_Commercial_Architecture/README.md). Integrare conceptuală; implementarea și validarea rămân distincte.
