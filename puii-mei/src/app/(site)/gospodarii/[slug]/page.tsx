@@ -1,3 +1,4 @@
+import { LocalityPreview } from "@/components/maps/LocalityPreview";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
@@ -100,6 +101,9 @@ export default async function FarmPage({ params }: PageProps<"/gospodarii/[slug]
               <Info label="Pui comandați" value={formatNumber(birds)} />
               <Info label="Recenzii" value={rating === null ? "încă nu are" : `${rating.toLocaleString("ro-RO", { maximumFractionDigits: 1 })} / 5 (${farmRatings.length})`} />
             </dl>
+            <div className="mt-6">
+              <LocalityPreview village={farm.village} commune={farm.commune} county={farm.county} coordinates={farm.coordinates} label={farm.name} layer="satelit" />
+            </div>
           </aside>
         </div>
 

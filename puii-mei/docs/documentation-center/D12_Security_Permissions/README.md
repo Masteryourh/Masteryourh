@@ -34,3 +34,8 @@ httpOnly cu **amprenta** parolei (nu parola), valabil 30 de zile pe `puiimei.ro`
 invalidează toate accesele. Acțiunile publice verifică și ele accesul pe server (`src/server/site-guard.ts`), ca protecția
 să nu fie ocolită prin apeluri directe. `/admin`, conturile, livrarea și confirmările rămân accesibile cu autentificare /
 link. Banda „Under construction” e oprită implicit (repornire doar cu `UNDER_CONSTRUCTION=1`). Teste: `site-mode.test.ts`.
+
+## Hărți și geocodare (30.11.2026)
+Plăcile hărții vin din `tile.openstreetmap.org` și `server.arcgisonline.com` (deja în CSP `img-src`). Căutarea
+localităților se face doar pe server (Nominatim, identificare PuiiMei, 4 s, o dată per localitate), cu numele satului și
+județul — fără date personale. Pe hartă apar doar nume publice de gospodării și localități.

@@ -33,6 +33,7 @@ import { seasonLabels, seasonOf } from "@/lib/economy-v2";
 import { lotDay } from "@/lib/lots";
 import { passportFrom } from "@/server/passport";
 import { OrderPassport } from "@/components/orders/OrderPassport";
+import { LocalityPreview } from "@/components/maps/LocalityPreview";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Comanda mea", robots: { index: false, follow: false } };
@@ -145,6 +146,11 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/co
           <div><dt className="text-muted">Livrare</dt><dd className="font-semibold">{zone?.name ?? order.zoneId}</dd></div>
           <div><dt className="text-muted">Gospodăria</dt><dd className="font-semibold">{farm ? `${farm.name}, ${farm.village}` : "Se alocă în curând"}</dd></div>
         </dl>
+        {farm && (
+          <div className="mt-4" data-order-farm-map>
+            <LocalityPreview village={farm.village} commune={farm.commune} county={farm.county} coordinates={farm.coordinates} label={`${farm.name}: aici cresc puii tăi`} height="h-48" layer="satelit" />
+          </div>
+        )}
         <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
           <span className="text-muted">
             {accessUntil ? `Acces cu PIN valabil până la ${time.format(accessUntil)}. ` : ""}Data viitoare intri cu numărul precomenzii și un PIN nou.

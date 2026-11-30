@@ -416,3 +416,8 @@ html:has(.panou) body {
 /* Accente ale temei MASTER în panouri: cardurile cu colțuri și umbra „glass”, focus vizibil cian. */
 [data-theme="dark"] .panou .rounded-xl.bg-white, [data-theme="dark"] .panou .rounded-2xl.bg-white { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 8px 30px rgba(0, 0, 0, 0.3); backdrop-filter: blur(10px); }
 [data-theme="dark"] .panou :focus-visible { outline: 2px solid #22d3ee; outline-offset: 2px; }
+
+/* Hărți reale: varianta întunecată a OpenStreetMap pentru MASTER (doar filtru CSS pe plăcile hărții). */
+.m-dark-tiles { filter: brightness(0.62) invert(1) contrast(2.6) hue-rotate(200deg) saturate(0.35) brightness(0.72); }
+.leaflet-container { font: inherit; }
+.leaflet-container a { color: inherit; }

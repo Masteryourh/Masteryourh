@@ -1,3 +1,4 @@
+import { LocalityPreview } from "@/components/maps/LocalityPreview";
 import type { Metadata } from "next";
 import { requireUser } from "@/server/session";
 import { communesFor } from "@/server/territory";
@@ -40,6 +41,7 @@ export default async function ManagerApplicationsPage({ searchParams }: { search
             <p className="text-sm text-slate-600">
               {a.name} · {a.phone} · ~{a.capacity} pui / lot · {a.experienceYears} ani experiență · primită {formatDate(a.createdAt)}
             </p>
+            <div className="mt-3"><LocalityPreview village={a.village} county={a.county} label={a.farmName || a.name} height="h-44" /></div>
             {a.managerReview && (
               <p className="mt-2 text-sm text-slate-700">
                 Evaluarea ta: <strong>{a.managerReview.recommend ? "recomand" : "nu recomand"}</strong> — {a.managerReview.note}

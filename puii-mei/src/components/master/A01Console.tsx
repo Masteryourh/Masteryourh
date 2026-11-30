@@ -5,6 +5,7 @@ import {
   COUNTY_LABELS, LAYERS, LAYERS_WITHOUT_SOURCE, PROGRESS_STEPS, ROMANIA_OUTLINE, indicators, progressColor, project,
   type A01Data, type A01Filters, type LayerId, type Season,
 } from "@/lib/master/a01";
+import { A01RealMap } from "./A01RealMap";
 
 /**
  * MASTER/A01 — Harta operațională a României (date demo). Straturi comutabile, filtre sezon/județ, panou lateral la
@@ -26,6 +27,7 @@ export function A01Console({ data }: { data: A01Data }) {
   const [on, setOn] = useState<Set<LayerId>>(new Set(DEFAULT_ON));
   const [f, setF] = useState<A01Filters>({ season: "toate", county: "toate" });
   const [sel, setSel] = useState<Sel>(null);
+  const [view, setView] = useState<"reala" | "satelit" | "schema">("reala");
   const k = useMemo(() => indicators(data, f), [data, f]);
 
   const farmById = useMemo(() => new Map(data.farms.map((x) => [x.id, x])), [data]);
@@ -80,7 +82,13 @@ export function A01Console({ data }: { data: A01Data }) {
 
       <div className="grid grid-cols-1 gap-3 [&>*]:min-w-0 xl:grid-cols-[1fr_320px]">
         <section className="m-panel relative overflow-hidden p-2" aria-label="Harta">
-          <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label="Harta României cu gospodării, loturi, destinații și arce" data-master-map>
+          <div className="mb-2 flex flex-wrap gap-1.5" role="group" aria-label="Vedere hartă">
+            {([["reala", "Hartă reală"], ["satelit", "Satelit"], ["schema", "Schemă"]] as const).map(([v, label]) => (
+              <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)} className="m-chip" data-map-view={v}>{label}</button>
+            ))}
+          </div>
+          {view !== "schema" && <A01RealMap data={data} farms={farms} lots={lots} arcs={arcs} on={on} onSelect={setSel} satellite={view === "satelit"} />}
+          {view === "schema" && <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label="Harta României cu gospodării, loturi, destinații și arce" data-master-map>
             <defs>
               <radialGradient id="m-glow"><stop offset="0" stopColor="#22d3ee" stopOpacity="0.18" /><stop offset="1" stopColor="#22d3ee" stopOpacity="0" /></radialGradient>
             </defs>
@@ -110,9 +118,9 @@ export function A01Console({ data }: { data: A01Data }) {
             {data.managers.filter((m) => on.has(m.kind === "local" ? "manageri-locali" : "manageri-regionali")).map((m) => { const p = project(m.at, W, H); return (
               <circle key={m.id} data-layer={m.kind === "local" ? "manageri-locali" : "manageri-regionali"} cx={p.x - 9} cy={p.y + 9} r={m.kind === "local" ? 4.5 : 7} fill="none" stroke="var(--m-manager)" strokeWidth="2" className="cursor-pointer" onClick={() => setSel({ kind: m.kind === "local" ? "Manager local" : "Manager regional", title: m.name, lines: [`Gospodării: ${m.farms}`] })}><title>{m.name}</title></circle>); })}
             {on.has("alerte") && data.alerts.filter((a) => a.at).map((a) => { const p = project(a.at!, W, H); return <circle key={a.id} data-layer="alerte" cx={p.x} cy={p.y} r="10" fill="none" stroke="var(--m-alert)" strokeWidth="2" className="m-pulse"><title>{a.text}</title></circle>; })}
-          </svg>
+          </svg>}
 
-          <div className="m-panel mt-2 px-3 py-2 text-[11px] sm:absolute sm:bottom-2 sm:left-2 sm:mt-0" aria-label="Legendă progres">
+          <div className="m-panel relative z-[500] mt-2 px-3 py-2 text-[11px] sm:absolute sm:bottom-2 sm:left-2 sm:mt-0" aria-label="Legendă progres">
             <div className="m-muted mb-1">Progres ciclu (arc)</div>
             <div className="flex gap-2">{PROGRESS_STEPS.map((s) => <span key={s.max} className="flex items-center gap-1"><i className="inline-block h-1.5 w-4 rounded" style={{ background: s.color }} />≤{s.max}%</span>)}</div>
           </div>

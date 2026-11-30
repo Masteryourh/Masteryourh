@@ -24,7 +24,8 @@ test("admin: shell MASTER, 16 module, DATE DEMO, harta cu arce", async ({ browse
   await expect(a.locator("[data-demo-badge]")).toHaveText("DATE DEMO");
   await expect(a.getByText("PUII MEI").first()).toBeVisible();
   await expect(a.getByText("Administrator de gospodării").first()).toBeVisible();
-  expect(await a.locator("[data-master-map] [data-layer=arcuri]").count()).toBeGreaterThan(5);
+  await expect.poll(() => a.locator("[data-master-map] [data-layer=arcuri]").count()).toBeGreaterThan(5);
+  await expect(a.locator("[data-master-map] .leaflet-tile-pane")).toHaveCount(1);
   await a.screenshot({ path: "test-results/master-a01-desktop.png", fullPage: true });
 });
 
@@ -32,14 +33,20 @@ test("stratul se ascunde; straturile fără sursă sunt dezactivate; filtrul de 
   const a = await admin(browser);
   await a.goto("/master");
   const farms = a.locator("[data-master-map] [data-layer=gospodarii]");
-  expect(await farms.count()).toBeGreaterThan(0);
+  await expect.poll(() => farms.count()).toBeGreaterThan(0);
   await a.locator("[data-layer-toggle=gospodarii]").click();
   await expect(farms).toHaveCount(0);
   await expect(a.locator("[data-layer-toggle=curieri]")).toBeDisabled();
   const lots = a.locator("[data-master-map] [data-layer=loturi]");
+  await expect.poll(() => lots.count()).toBeGreaterThan(0);
   const all = await lots.count();
   await a.getByLabel("Sezon").selectOption("vara");
-  expect(await lots.count()).toBeLessThan(all);
+  await expect.poll(() => lots.count()).toBeLessThan(all);
+  await a.locator("[data-master-map] [data-layer=arcuri] text").first().click({ force: true });
+  await expect(a.locator("[data-master-side]")).toContainText("Zile rămase");
+  // Schema operațională rămâne disponibilă.
+  await a.locator("[data-map-view=schema]").click();
+  await expect.poll(() => a.locator("svg[data-master-map] [data-layer=arcuri]").count()).toBeGreaterThan(5);
   await a.locator("[data-master-map] [data-layer=arcuri] text").first().click({ force: true });
   await expect(a.locator("[data-master-side]")).toContainText("Zile rămase");
 });

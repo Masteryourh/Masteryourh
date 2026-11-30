@@ -78,3 +78,12 @@ indicatori cu pictograme și marcaj DEMO, clarificarea, 3 panouri: evoluția gos
 contribuții pe luni, schema pe regiuni de dezvoltare, banda de metodologie); contribuțiile achitate statului (taxe cu
 document fiscal) și profitul „în validare” adăugate. Pașaportul comenzii cu etapele clientului (macheta 07); Triple QR ca
 etape cu pictograme; predarea coletului, cererile și secțiunile managerului, notificările în stilul panourilor (06/05).
+
+## Hartă reală peste tot — 30.11.2026, 21:31 (#155)
+Cererea fondatorului: „integrează o hartă reală peste tot și preview pe zona localităților”. Leaflet + OpenStreetMap /
+satelit Esri (fără chei; atribuirea obligatorie afișată). MASTER A01 pe hartă reală (întunecată / satelit / schemă),
+widgetul MapRO din toate modulele MASTER, `/gospodarii` (toate gospodăriile), `/gospodarii/[slug]`, `/impact`, manager
+(teritoriu, gospodărie, cereri), admin (gospodărie, cereri), gospodar și investitor (în locul imaginii ilustrative),
+pagina comenzii clientului. Coordonatele localităților: fișa gospodăriei → căutare OpenStreetMap Nominatim (o dată per
+localitate, cache în `settings`) → reședința județului (marcată „aproximativ”). Gospodăriile noi primesc coordonatele la
+creare. Fără date personale pe hartă.

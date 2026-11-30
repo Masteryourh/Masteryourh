@@ -1,3 +1,4 @@
+import { LocalityPreview } from "@/components/maps/LocalityPreview";
 import { requireUser } from "@/server/session";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -102,6 +103,9 @@ export default async function PartnerApplicationsPage({ searchParams }: PageProp
               />
             </dl>
             {a.message && <p className="mt-4 whitespace-pre-line rounded-2xl bg-cream-100 p-4 text-sm">{a.message}</p>}
+            {a.village && (
+              <div className="mt-4 max-w-md"><LocalityPreview village={a.village} county={a.county} label={a.farmName || a.name} height="h-40" /></div>
+            )}
             {a.managerReview && (
               <p data-manager-review className={`mt-4 rounded-2xl p-4 text-sm ${a.managerReview.recommend ? "bg-green-50 text-green-900" : "bg-amber-50 text-amber-900"}`}>
                 Vizita managerului local ({a.managerReview.by}, {formatDate(a.managerReview.at)}): <strong>{a.managerReview.recommend ? "recomandă aprobarea" : "nu recomandă"}</strong> — {a.managerReview.note}

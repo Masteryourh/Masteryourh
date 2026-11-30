@@ -29,3 +29,7 @@ Conectare prin ruta confirmată și credențiale furnizate securizat; conturi DE
 `/admin/notificari`): cele mai noi 100, „ATENȚIE” pentru excepții, legătura spre locul potrivit, „Marchează toate citite”
 sau „Marchează citită” pe fiecare. Adminii primesc ce primeau pe e-mail;
 gospodarii și managerii comunei, mesajele gospodăriei; clientul cu cont, evenimentele comenzii. Nu pleacă mesaje reale în DEMO.
+
+## Hărți (as-built, 30.11.2026)
+Peste tot unde apare o gospodărie sau un teritoriu, harta e reală (OpenStreetMap), cu comutator Hartă / Satelit și
+previzualizarea zonei localității. Când localitatea nu e găsită, harta arată zona județului și scrie „aproximativ”.
