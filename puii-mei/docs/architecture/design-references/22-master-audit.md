@@ -1,0 +1,2 @@
+# MASTER Audit General — referință vizuală
+Machetă orientativă, date fictive. Păstrați meniul MASTER aprobat cu toate 16 modulele, iar Audit General ca acces transversal distinct, nu modul 16. Registru doar citire, filtre, detalii înainte/după redactate, referințe sursă, cronologie corelată, export autorizat și audit al accesului. Categorii complete conform MASTER-AUDIT-GENERAL.md. Evenimentele și orele din machetă sunt exemple, nu un ciclu real. Implementare cu jurnal unic, fără duplicare, conform mandatului și testelor; fără migrare/deploy neaprobată.
