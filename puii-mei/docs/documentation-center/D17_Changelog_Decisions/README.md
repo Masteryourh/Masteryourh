@@ -46,3 +46,7 @@ specificația exactă. Nu s-a pornit circuitul live, nu s-au șters date, nu s-a
 Cererea fondatorului: bara cu paginile modulului (A01 … A20) rămâne fixă sus, fără derulare orizontală (se așază pe mai
 multe rânduri), iar paginile modulului activ apar și în panoul din stânga, sub ramura lui. Cod: `MasterShell.tsx`;
 test: `e2e/master-a01.spec.ts`. Manual: D05 `MASTER.md`.
+
+## Reconciliere UI01–UI18 / R01–R12 / C01–C10 — 30.11.2026, 16:30
+Lista UI01–UI18 confirmată (checkpoint GPT pe #62). D07 v2: matrice ID → cod → ICA → VAMA → test → status, dependențe,
+PR-uri etapizate P1–P10 și planul DEMO reversibil (ramură Neon, fără cutover). Fără implementare, migrare sau merge.
