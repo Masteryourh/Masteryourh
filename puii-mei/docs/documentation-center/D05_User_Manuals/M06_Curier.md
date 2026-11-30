@@ -27,3 +27,7 @@ Date proprii, vehicul și capacitate/documente, disponibilitate, preferințe not
 ### Încheiere și suport
 Verifică starea salvării, raportează diferențele cu ID și dată (fără secrete), deconectează la terminare pe dispozitive comune. Capturi as-built, rute și procedură de recuperare: restante.
 
+
+### Triple QR (as-built, 30.11.2026)
+La ridicare scanezi QR-ul „Curier” și faci fotografiile. Dacă gospodarul nu a confirmat predarea (QR „Gospodar”),
+ridicarea merge mai departe, dar rămâne o excepție în jurnalul turei, verificată de admin.
