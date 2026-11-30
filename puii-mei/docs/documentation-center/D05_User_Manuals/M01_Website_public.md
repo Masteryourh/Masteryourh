@@ -24,3 +24,8 @@ Website comercial original, responsive; separat de admin și aplicațiile de rol
 ### Încheiere și suport
 Verifică starea salvării, raportează diferențele cu ID și dată (fără secrete), deconectează la terminare pe dispozitive comune. Capturi as-built, rute și procedură de recuperare: restante.
 
+
+### Impactul nostru (as-built, 30.11.2026)
+`/impact` (link în subsol): gospodării integrate și active, comune, modernizări finanțate / activate, kg livrate și
+decontate, încasări efective, disponibil net pentru gospodării, capital investit. Doar fapte înregistrate; o sumă care ar
+descrie mai puțin de 3 gospodării nu se publică; cu DEMO pornit, pagina spune că cifrele nu sunt rezultate.

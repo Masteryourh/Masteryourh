@@ -58,3 +58,7 @@ Mandat fondator 16:35: Claude completează, revizuiește și gestionează singur
 ## Digital Order Passport — 30.11.2026 (#150)
 Proiecție pură din precomandă, lot, colet și decont (fără copii, fără date personale în intrări), afișată clientului și în
 Admin › Comenzi; estimările viitoare marcate. Teste: `passport.test` (unit), `e2e/passport`.
+
+## UI15 „Impactul nostru” — 30.11.2026 (#151)
+Pagina publică `/impact`, distinctă de `/cifre`: indicatori agregați reali (decontări, investiții semnate, modernizări),
+prag de publicare 3 gospodării, simularea exclusă, banner DEMO. Teste: `impact.test`, `e2e/impact`.
