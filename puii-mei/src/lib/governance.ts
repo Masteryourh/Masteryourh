@@ -1,5 +1,6 @@
 import type { Lot } from "./domain";
 import { GROWTH, overlapError, pensForArea } from "./growth";
+import type { Funding } from "./funding";
 
 /** Limitele implicite (vânzare directă, sacrificare în gospodărie). Adminul le poate schimba pe gospodărie. */
 export const DEFAULT_LIMITS = {
@@ -44,6 +45,11 @@ export interface FarmGovernance {
   standingReason?: string;
   /** Doar dacă legea permite: mai multe loturi simultane în aceeași gospodărie. */
   allowConcurrentLots?: boolean;
+  /**
+   * Finanțarea modernizării (deviz → contribuții → implementare → verificare → activat), după `src/lib/funding.ts`.
+   * Lipsă = gospodărie fără program de modernizare (lucrează cu ce are). Cu program, loturile se creează doar după „activat”.
+   */
+  funding?: Funding;
   events: GovernanceEvent[];
 }
 
@@ -58,6 +64,11 @@ export interface FarmLand {
   verifiedAt?: string;
   verifiedBy?: string;
   note?: string;
+  /** Măsurătoarea din teren a managerului local (propunere; confirmarea rămâne la admin). */
+  fieldM2?: number;
+  fieldAt?: string;
+  fieldBy?: string;
+  fieldNote?: string;
 }
 
 /** Limitele efective: țarcurile permise de suprafața confirmată, plafoanele admin și cel legal. */

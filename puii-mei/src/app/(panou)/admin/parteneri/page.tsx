@@ -102,6 +102,11 @@ export default async function PartnerApplicationsPage({ searchParams }: PageProp
               />
             </dl>
             {a.message && <p className="mt-4 whitespace-pre-line rounded-2xl bg-cream-100 p-4 text-sm">{a.message}</p>}
+            {a.managerReview && (
+              <p data-manager-review className={`mt-4 rounded-2xl p-4 text-sm ${a.managerReview.recommend ? "bg-green-50 text-green-900" : "bg-amber-50 text-amber-900"}`}>
+                Vizita managerului local ({a.managerReview.by}, {formatDate(a.managerReview.at)}): <strong>{a.managerReview.recommend ? "recomandă aprobarea" : "nu recomandă"}</strong> — {a.managerReview.note}
+              </p>
+            )}
 
             <form action={updateApplication} className="mt-5 grid gap-3 border-t border-forest-900/10 pt-5 sm:grid-cols-[200px_1fr_auto] sm:items-start">
               <input type="hidden" name="id" value={a.id} />

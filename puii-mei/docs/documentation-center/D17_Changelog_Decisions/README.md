@@ -25,3 +25,19 @@ Validări juridice/fiscale/veterinare; rute și conturi DEMO; schema completă a
 ## Checkpoint R/C — 30.11.2026
 - Specificație transversală: [D18](../D18_Risk_Management_Continuity/README.md). Integrare conceptuală; implementarea și validarea rămân distincte.
 - Specificație transversală: [D19](../D19_Commercial_Architecture/README.md). Integrare conceptuală; implementarea și validarea rămân distincte.
+
+## Decizie fondator — 30.11.2026, 11:25
+DEMO rulează pe baza actuală (toate datele de azi sunt fictive), fără bază separată; pornit / oprit din MASTER → Conturi DEMO, auditat. La lansare: se șterg datele și DEMO se oprește (D10 `MEDIU_DEMO.md`).
+
+## Decizie fondator — 30.11.2026, 12:05–12:09 · circuitul-pilot
+Golirea bazei din MASTER (`GOLESC BAZA`), apoi circuitul refăcut prin canalele reale, fiecare pas din contul responsabil
+(managerul local evaluează cererile, măsoară terenul, pornește și predă implementarea). As-built: manager local cu acțiuni
+proprii, finanțarea modernizării persistată pe gospodărie (deviz, contribuții, activare), loturi doar după activare,
+conturi de manager / client din Admin › Utilizatori, legarea comenzilor de contul de client, MASTER → Proveniență,
+scenariul `e2e/scenarii/circuit-pilot.spec.ts` + workflow manual „Circuit-pilot (live)”. D03 `CIRCUIT_PILOT.md`, D05 M03, D10.
+
+## Checkpoint fondator — 30.11.2026, 14:46 · protecție temporară și matrice de gap
+Protecția server-side pe ambele domenii (parolă din secret Vercel, cookie cu amprentă, acțiunile publice verificate pe
+server), banda „Under construction” scoasă. Matricea de gap M00–M16 / UI01–UI18 și propunerea de izolare DEMO (ramură Neon,
+fără ștergeri): D07 `GAP_M00-M16_UI01-UI18.md`. UI01–UI18 și noile module (Page Assistant, MASTER AI etc.) așteaptă
+specificația exactă. Nu s-a pornit circuitul live, nu s-au șters date, nu s-au schimbat permisiuni reale.

@@ -1,5 +1,6 @@
 "use server";
 
+import { publicFormsOpen } from "@/server/site-guard";
 import { grantOrderAccess } from "@/server/order-access";
 import { revalidatePath } from "next/cache";
 import { estimatePrice, feedAdvance } from "@/lib/pricing";
@@ -13,7 +14,7 @@ import { farmRepository, zoneRepository } from "@/server/repositories/catalog";
 import { preorderRepository } from "@/server/repositories/preorders";
 import { notifyNewPreorder } from "@/server/notifications";
 import type { PreorderFormState } from "./form-state";
-import { auditedAction } from "@/server/audit";
+import { auditNote, auditedAction } from "@/server/audit";
 import { getCurrentUser } from "@/server/session";
 import { tempMarkFor } from "@/lib/sandbox";
 
@@ -21,6 +22,8 @@ async function submitPreorder__impl(
   _prev: PreorderFormState,
   formData: FormData,
 ): Promise<PreorderFormState> {
+  // Protecția temporară: acțiunea nu poate fi apelată direct, ocolind pagina.
+  if (!(await publicFormsOpen())) return { status: "error", errors: { form: "Site-ul este temporar restricționat." }, values: {} };
   const raw = Object.fromEntries(
     [...formData.entries()].filter(([k]) => !k.startsWith("$ACTION")),
   ) as Record<string, string>;
@@ -60,6 +63,7 @@ async function submitPreorder__impl(
       estimate: estimatePrice(data.birds, zone, params.pricePerKg, params.freeDeliveryFrom),
       marketingConsent: data.marketingConsent,
     });
+    auditNote({ resourceId: preorder.id, changes: { canal: "formular public /precomanda", numar: preorder.number, pui: preorder.birds } });
     await notifyNewPreorder(preorder);
     // Cel care a trimis precomanda are acces 24 de ore la „Comanda mea”, fără PIN.
     // Fără SESSION_SECRET nu se poate semna accesul; comanda rămâne salvată, clientul intră apoi cu PIN.

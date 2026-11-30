@@ -35,6 +35,12 @@ Mobil: documente pe gospodărie/lot, expirări, checklisturi, inspecții și nec
 Mobil: rapoarte rapide la cerere, filtre perioadă/gospodărie/lot/tip, preferințe notificări, profil și status sincronizare. Desktop: raportare comparativă producție, comercial, operațional, calitate, remunerații; export autorizat. Acțiuni: interoghează ICA cu autorizare automată server-side, salvează preseturi, exportă, solicită suport, configurează notificări, consultă jurnal propriu. Fără acces la setări globale, secrete sau date în afara teritoriului; nu descarcă întreg dashboardul mobil. 
 
 
+### As-built — 30.11.2026
+Ce poate face azi managerul local (doar în comuna lui, verificat pe server):
+- **Cereri în teritoriu** (`/cont/manager/cereri`): vizita de evaluare pentru cererile noi de gospodărie, recomand / nu recomand, cu constatarea. Adminul aprobă.
+- **Fișa gospodăriei** (`/cont/manager/gospodarii/<slug>`): măsurătoarea suprafeței în teren (adminul o confirmă) și pașii modernizării: „Pornește implementarea” (după 100% finanțat) și „Lucrări gata: cer activarea” (adminul activează).
+- Toate acțiunile sunt auditate și apar în MASTER → Proveniență. Circuitul complet: D03 `CIRCUIT_PILOT.md`.
+
 ### Încheiere și suport
 Verifică starea salvării, raportează diferențele cu ID și dată (fără secrete), deconectează la terminare pe dispozitive comune. Capturi as-built, rute și procedură de recuperare: restante.
 

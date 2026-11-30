@@ -27,3 +27,8 @@ Cerere transmisă PR62; identități sintetice separate, login pe rol, fluxuri c
 ## Checkpoint R/C — 30.11.2026
 - Specificație transversală: [D18](../D18_Risk_Management_Continuity/README.md). Integrare conceptuală; implementarea și validarea rămân distincte.
 - Specificație transversală: [D19](../D19_Commercial_Architecture/README.md). Integrare conceptuală; implementarea și validarea rămân distincte.
+
+## Circuitul-pilot (30.11.2026)
+`e2e/scenarii/circuit-pilot.spec.ts` — circuitul complet prin canalele reale, din conturile responsabile (D03
+`CIRCUIT_PILOT.md`). Rulează separat (`SCENARII=1`), la finalul CI, și manual pe site-ul live (workflow „Circuit-pilot
+(live)”). Local: 1 test, ~2,5 min, trecut (cu și fără golirea bazei).

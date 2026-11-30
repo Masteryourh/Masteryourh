@@ -2,24 +2,22 @@
 
 Mandat fondator (#62, 7265032314): conturi sintetice individuale pe fiecare rol real, sesiuni și permisiuni reale, date fictive interconectate, comutare de perspectivă doar în DEMO, reset confirmat, fără mesaje sau plăți reale.
 
-## Garda (cod: `src/lib/demo-guard.ts`, `src/server/demo-env.ts`)
-- DEMO e activ numai cu `DEMO_MODE=1` și **niciodată** când `VERCEL_ENV=production` (oricare ar fi variabilele).
-- Baza trebuie să fie a DEMO-ului: dacă vede conturi reale (ne-demo) sau comenzi reale, funcțiile DEMO se opresc (protejează și contra unei copii a producției).
-- În DEMO nu pleacă e-mailuri și SMS-uri (`email.ts`, `sms.ts`); aplicația nu are plăți reale.
+## Decizia fondatorului (30.11.2026, 11:25)
+**Nu se face o bază separată.** Azi toate datele și documentele din platformă sunt fictive, pentru demo. DEMO rulează pe baza actuală (inclusiv pe www.puiimei.ro); **la trecerea în producție se șterg toate datele și DEMO se oprește.**
 
-## Instalare (o singură dată, de către fondator)
-1. **Neon** → proiectul puiimei → *Databases* → *New database* `puii_demo` (bază **goală**, nu o ramură a producției). Copiază connection string-ul.
-2. **Vercel** → proiectul → *Settings → Environment Variables* → mediul **Preview**, ramura Git `demo`:
-   - `DATABASE_URL` = connection string-ul bazei `puii_demo`;
-   - `DEMO_MODE` = `1`;
-   - `SESSION_SECRET` = o valoare nouă, lungă (generată de Vercel / manager de parole), diferită de producție;
-   - `ADMIN_USER` / `ADMIN_PASSWORD` = contul tău de administrator DEMO (doar tu îl știi; nu-l scrie în chat sau în GitHub).
-   - **Nu** seta `RESEND_API_KEY`, `TWILIO_*`, `FILES_S3_*` de producție.
-3. Spune-i lui Claude „pornește DEMO”: Claude creează ramura `demo` din `main`; Vercel o publică la o adresă de tip `https://puiimei-sfmm-git-demo-<echipa>.vercel.app`.
-4. Dacă integrarea Neon–Vercel creează automat o ramură de bază pentru previzualizări, verifică în Vercel că `DATABASE_URL` pentru ramura `demo` e cea setată la pasul 2. Dacă baza conține date reale, pagina **Conturi DEMO** afișează „oprit” și nu face nimic.
+## Pornire și gardă (cod: `src/server/demo-env.ts`, `src/lib/demo-guard.ts`)
+- **Pornire din MASTER → Conturi DEMO**: administratorul scrie „ACTIVEZ DEMO” (atestă că datele actuale sunt fictive). Comutatorul se salvează în `settings` (`mediu-demo`) și se auditează.
+- **Oprire**: „OPRESC DEMO”. După oprire nu se mai poate intra în conturile DEMO prin comutator.
+- Alternativ, pentru un mediu separat: `DEMO_MODE=1` (niciodată în producția Vercel); acolo baza trebuie să nu aibă conturi sau comenzi reale.
+- **Cât DEMO e pornit, e-mailurile și SMS-urile nu pleacă** (`deliverEmail` / `deliverSms` le opresc), iar aplicația nu are plăți reale.
+
+## Lansare (de făcut atunci, cu aprobarea fondatorului)
+1. Export / copie a ce trebuie păstrat (configurări, documente legale reale, dacă există).
+2. Ștergerea datelor DEMO și a simulării (`node scripts/demo/simulare.mjs --purge`, resetul DEMO, apoi verificarea că nu rămân conturi `demo` sau înregistrări `_temp`).
+3. „OPRESC DEMO”; rotirea parolelor și a cheilor; verificarea Admin › Diagnostic.
 
 ## Acces
-- Intră pe adresa DEMO → `/cont/autentificare` cu contul de administrator DEMO → **MASTER → Conturi DEMO** (`/master/demo`).
+- Intră pe www.puiimei.ro cu contul de administrator → **MASTER → Conturi DEMO** (`/master/demo`) → „ACTIVEZ DEMO” → **Pornește DEMO**.
 - **Inițializează / completează mediul DEMO**: 9 conturi (administrator, manager zonal, manager local, 3 gospodari, 2 clienți, investitor), 3 gospodării fictive, 2 loturi (3 × 40 pui), 3 precomenzi cu locuri rezervate prin registrul real, o investiție.
 - **Intră ca**: sesiune reală pe contul DEMO; permisiunile se verifică pe server ca la orice utilizator. Bara galbenă „Perspectivă DEMO” → **Înapoi la MASTER**.
 - **Link de activare**: pentru testare pe alt dispozitiv. Linkul apare **o singură dată**, doar pe ecranul tău, și e valabil 7 zile. Contul își alege parola; nicio parolă nu e scrisă în repo, PR, loguri sau chat.
@@ -31,5 +29,11 @@ Scrie „RESET DEMO” și apasă **Resetează datele DEMO**: se șterg comenzil
 ## Audit
 Fiecare inițializare, comutare, revenire, link de activare și reset scrie un eveniment `master.demo.*` în `public.audit_events` (actor, rezultat, corelare).
 
-## Teste (CI, `DEMO_MODE=1`)
-`e2e/conturi-demo.spec.ts`: inițializare, login pe fiecare rol prin comutator, acces în propriul domeniu și refuz în afara lui, flux între conturi (client → gospodar → manager → investitor), link afișat o singură dată, reset cu confirmare, audit, telefon 390 px. Unit: `src/lib/demo-guard.test.ts`.
+## Teste (CI, pornit din comutator ca în producție)
+`e2e/conturi-demo.spec.ts`: pornire cu confirmare scrisă (refuz la text greșit), inițializare, login pe fiecare rol prin comutator, acces în propriul domeniu și refuz în afara lui, flux între conturi (client → gospodar → manager → investitor), link afișat o singură dată, reset cu confirmare, audit, telefon 390 px, oprire („OPRESC DEMO”) după care comutarea nu mai e disponibilă. Unit: `src/lib/demo-guard.test.ts`.
+
+## Golirea bazei (30.11.2026)
+MASTER → Conturi DEMO → „Golește baza”: doar cu DEMO activ, doar admin, confirmare `GOLESC BAZA`, auditat
+(`master.demo.golire`). Ordinea de ștergere respectă cheile străine (`src/lib/ica/turn/wipe-order.ts`, testat). Rămân:
+`settings`, `livrare`, `preturi`, `zones`, `legal`, `rate-limits`, conturile de administrator și `audit_events`.
+Fișierele încărcate rămân în stocare (fără rânduri care să trimită spre ele). Detalii: D03 `CIRCUIT_PILOT.md`.

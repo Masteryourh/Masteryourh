@@ -49,7 +49,7 @@ Starea fiecărei pagini: **as-built** = ecran real în aplicație; **parțial** 
 | Pagină | Titlu | Stare | Rute reale | Mufe VAMA |
 |---|---|---|---|---|
 | ML01 | Astăzi | as-built | `/cont/manager` | V04.008, V04.011 |
-| ML02 | Gospodării și integrare | parțial | `/cont/manager/gospodarii/[slug]` | V03.001, V03.009, V03.003, V13.001 |
+| ML02 | Gospodării și integrare | parțial | `/cont/manager/gospodarii/[slug]`, `/cont/manager/cereri` | V03.001, V03.009, V03.003, V13.001 |
 | ML03 | Loturi | parțial | `/cont/manager/gospodarii/[slug]` | V04.001, V04.014, V04.007 |
 | ML04 | Comenzi | as-built | `/cont/manager/comenzi` | V05.001 |
 | ML05 | Aprovizionare | lipsă | — | V08.001, V08.005 |

@@ -1,10 +1,11 @@
 "use server";
 
+import { publicFormsOpen } from "@/server/site-guard";
 import { flattenErrors } from "@/lib/validation/common";
 import { investorApplicationSchema, partnerApplicationSchema } from "@/lib/validation/partner";
 import { applicationRepository, investorRepository } from "@/server/repositories/applications";
 import { notifyNewFarmApplication, notifyNewInvestorApplication } from "@/server/notifications";
-import { auditedAction } from "@/server/audit";
+import { auditNote, auditedAction } from "@/server/audit";
 
 export type PartnerFormState =
   | { status: "idle" }
@@ -15,6 +16,8 @@ async function submitPartnerApplication__impl(
   _prev: PartnerFormState,
   formData: FormData,
 ): Promise<PartnerFormState> {
+  // Protecția temporară: acțiunea nu poate fi apelată direct, ocolind pagina.
+  if (!(await publicFormsOpen())) return { status: "error", errors: { form: "Site-ul este temporar restricționat." }, values: {} };
   const raw = Object.fromEntries(
     [...formData.entries()].filter(([k]) => !k.startsWith("$ACTION")),
   ) as Record<string, string>;
@@ -29,6 +32,7 @@ async function submitPartnerApplication__impl(
   }
   try {
     const app = await applicationRepository.create(data);
+    auditNote({ resourceId: app.id, changes: { canal: "formular public /devino-partener (gospodărie)" } });
     await notifyNewFarmApplication(app);
     return { status: "success", name: data.name.split(" ")[0] };
   } catch (err) {
@@ -45,6 +49,8 @@ async function submitInvestorApplication__impl(
   _prev: PartnerFormState,
   formData: FormData,
 ): Promise<PartnerFormState> {
+  // Protecția temporară: acțiunea nu poate fi apelată direct, ocolind pagina.
+  if (!(await publicFormsOpen())) return { status: "error", errors: { form: "Site-ul este temporar restricționat." }, values: {} };
   const raw = Object.fromEntries(
     [...formData.entries()].filter(([k]) => !k.startsWith("$ACTION")),
   ) as Record<string, string>;
@@ -62,6 +68,7 @@ async function submitInvestorApplication__impl(
       ...data,
       company: data.investorType === "companie" ? data.company : "",
     });
+    auditNote({ resourceId: app.id, changes: { canal: "formular public /devino-partener (investitor)" } });
     await notifyNewInvestorApplication(app);
     return { status: "success", name: data.name.split(" ")[0] };
   } catch (err) {

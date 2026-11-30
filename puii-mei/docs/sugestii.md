@@ -105,6 +105,10 @@ _Ultima actualizare: 28 noiembrie 2026_
 - [ ] **Comentariile din recenzii pe fișa publică** (29 nov. 2026): amânat de fondator („nu necesită discuție acum”);
       azi se publică doar nota medie.
 
+- [ ] (30.11.2026) Comuna gospodăriei editabilă din fișa gospodăriei (acum se ia din localitatea cererii; contează pentru teritoriul managerului).
+- [ ] (30.11.2026) Investitorul își rezervă singur contribuția din panou (acum adminul confirmă banii primiți în Regim › Finanțare).
+- [ ] (30.11.2026) Canal propriu de cont pentru client la precomandă („vreau cont”), pe lângă invitația din Admin.
+
 ## De configurat (Vercel / servicii)
 
 - [ ] **SMS pentru PIN-ul clientului** (Twilio): `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM` în Vercel. Până atunci

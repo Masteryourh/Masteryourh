@@ -50,7 +50,7 @@ export const userRepository = {
   async byFarm(slug: string | string[]) {
     return store.findBy<User>(COLLECTION, "farmSlug", slug);
   },
-  async create(data: { email: string; name: string; phone: string; role: UserRole; farmSlug?: string }) {
+  async create(data: { email: string; name: string; phone: string; role: UserRole; farmSlug?: string; communes?: string[] }) {
     const user: User = {
       id: randomUUID(),
       email: normEmail(data.email),
@@ -58,6 +58,7 @@ export const userRepository = {
       phone: data.phone.trim(),
       role: data.role,
       ...(data.role === "gospodar" && data.farmSlug ? { farmSlug: data.farmSlug } : {}),
+      ...(data.communes?.length ? { communes: data.communes } : {}),
       status: "invitat",
       sessionVersion: 1,
       createdAt: new Date().toISOString(),

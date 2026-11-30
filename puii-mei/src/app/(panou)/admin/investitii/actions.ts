@@ -10,7 +10,7 @@ import { requireAdmin } from "@/server/auth";
 import { sendEmail } from "@/server/email";
 import { documentRepository, investmentRepository, saveUpload } from "@/server/repositories/documents";
 import { userRepository } from "@/server/repositories/users";
-import { auditedAction } from "@/server/audit";
+import { auditNote, auditedAction } from "@/server/audit";
 
 const t = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const refresh = () => {
@@ -49,6 +49,7 @@ async function createInvestmentAction__impl(formData: FormData) {
     events: [{ at: new Date().toISOString(), date, title: "Investiție înregistrată", text: title, by: `${admin.name} (admin)` }],
     createdBy: `${admin.name} (admin)`,
   });
+  auditNote({ resourceId: inv.id, householdId: inv.farmSlug ?? null, changes: { canal: "Admin › Investiții", suma: inv.amount, stare: inv.status, investitor: inv.investorId } });
   await notifyInvestor(investorId, "Investiție nouă în contul Puii mei", `A fost înregistrată investiția „${title}”.`);
   refresh();
   redirect(`/admin/investitii/${inv.id}?salvat=1`);

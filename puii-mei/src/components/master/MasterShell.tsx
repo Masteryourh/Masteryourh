@@ -40,7 +40,7 @@ export function MasterShell({ children }: { children: ReactNode }) {
   const path = usePathname();
   const seg = path.split("/").filter(Boolean); // ["master", "m02", "a05"]
   const mod = (seg[1]?.toUpperCase() as ModuleId | undefined) ?? (path === "/master" ? "M02" : undefined);
-  const special = seg[1] === "vama" ? "VAMA" : seg[1] === "builder" ? "Interface Builder" : seg[1] === "audit" ? "Audit General" : seg[1] === "control" ? "Project Control" : seg[1] === "simulare" ? "Simulation Center" : seg[1] === "demo" ? "Conturi DEMO" : seg[1] === "docs" ? "Documentation Center" : null;
+  const special = seg[1] === "vama" ? "VAMA" : seg[1] === "builder" ? "Interface Builder" : seg[1] === "audit" ? "Audit General" : seg[1] === "control" ? "Project Control" : seg[1] === "simulare" ? "Simulation Center" : seg[1] === "demo" ? "Conturi DEMO" : seg[1] === "docs" ? "Documentation Center" : seg[1] === "trasabilitate" ? "Proveniență" : null;
   const activeModule = special ? null : mod && MODULES[mod] ? mod : null;
   const pageId = path === "/master" ? "A01" : seg[2]?.toUpperCase();
   const page = PAGES.find((p) => p.id === pageId);
@@ -85,6 +85,9 @@ export function MasterShell({ children }: { children: ReactNode }) {
           </Link>
           <Link href="/master/audit" aria-current={special === "Audit General" ? "page" : undefined} className="flex items-center gap-2.5 rounded-lg px-3 py-1.5 text-[var(--m-muted)] hover:bg-white/5 hover:text-white">
             <Icon d="M12 3l8 3v6c0 5-8 9-8 9s-8-4-8-9V6zM9 12l2 2 4-4" /> Audit General
+          </Link>
+          <Link href="/master/trasabilitate" aria-current={special === "Proveniență" ? "page" : undefined} className="flex items-center gap-2.5 rounded-lg px-3 py-1.5 text-[var(--m-muted)] hover:bg-white/5 hover:text-white">
+            <Icon d="M5 4v16M5 6h10l-2 3 2 3H5" /> Proveniență
           </Link>
           <Link href="/master/control" aria-current={special === "Project Control" ? "page" : undefined} className="flex items-center gap-2.5 rounded-lg px-3 py-1.5 text-[var(--m-muted)] hover:bg-white/5 hover:text-white">
             <Icon d="M4 20V10M10 20V4M16 20v-7M22 20H2" /> Project Control

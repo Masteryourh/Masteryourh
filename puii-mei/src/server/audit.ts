@@ -16,7 +16,7 @@ import { keyedHash, sessionSecretReady } from "./session-token";
  *   (doar dezvoltare) nu există anulare.
  * - Refuzurile și erorile se scriu separat, după anularea tranzacției (evenimente de securitate).
  */
-export type Workspace = "admin" | "household" | "customer" | "courier" | "public" | "system";
+export type Workspace = "admin" | "manager" | "household" | "customer" | "courier" | "public" | "system";
 export type AuditMeta = {
   action: string;
   workspace: Workspace;

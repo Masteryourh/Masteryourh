@@ -369,7 +369,7 @@ Mufele de mai jos sunt **șabloane pe rol**: punctul de pornire pentru Interface
 |---|---|---|---|---|---|---|
 | **ML01** Astăzi | as-built | `/cont/manager` | ziua gospodarilor | V04.008 | V | teritoriu |
 |  |  |  | semnale | V04.011 | V | teritoriu |
-| **ML02** Gospodării și integrare | parțial | `/cont/manager/gospodarii/[slug]` | gospodăriile mele | V03.001 | V | teritoriu |
+| **ML02** Gospodării și integrare | parțial | `/cont/manager/gospodarii/[slug]` `/cont/manager/cereri` | gospodăriile mele | V03.001 | V | teritoriu |
 |  |  |  | înregistrare în teren | V03.009 ⚠️ | X | teritoriu |
 |  |  |  | stadiu | V03.003 | VM | teritoriu |
 |  |  |  | documente onboarding | V13.001 | I | teritoriu |
@@ -624,7 +624,7 @@ Mufele de mai jos sunt **șabloane pe rol**: punctul de pornire pentru Interface
 - **A17** Simulator: motorul există (economy-v2), pagina nu
 - **A19** VAMA: publicarea configurației (versiuni, aprobare) lipsește; azi doar citire + prototip
 - **A20** Setări și diagnostic: auditul nu are încă pagină de consultare; backup / integrări nu sunt în aplicație
-- **ML02** Gospodării și integrare: înregistrarea în teren lipsește
+- **ML02** Gospodării și integrare: as-built 30.11 (#145): evaluarea cererilor, măsurarea terenului, pașii modernizării; lipsește înregistrarea gospodăriei direct de manager (cererea vine din formularul public)
 - **ML03** Loturi: A04: managerul planifică și deschide lotul (as-built: gospodarul / adminul)
 - **ML10** Documente și calitate: centrala: managerii nu văd actele gospodăriei (mufă de pus la decizia fondatorului)
 - **G07** Sacrificare și cântărire: cântărirea lotului o face azi doar adminul
