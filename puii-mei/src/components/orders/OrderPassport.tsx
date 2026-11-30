@@ -38,8 +38,9 @@ export function OrderPassport({ passport, number }: { passport: Passport; number
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-grain-300/60 text-wood-700">
             <svg aria-hidden viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M6 3h9l3 3v15H6zM9 9h6M9 13h6M9 17h4" /></svg>
           </span>
-          Pașaportul comenzii{number ? ` ${number}` : ""}
+          Pașaportul comenzii
         </h2>
+        {number && <span className="font-mono text-sm text-muted">{number}</span>}
         {passport.settled && <span className="rounded-full bg-forest-100 px-3 py-1 text-xs font-semibold text-forest-900">Decontată</span>}
       </div>
 
