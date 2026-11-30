@@ -6,8 +6,9 @@ import type { UserRole } from "@/lib/domain";
 import { emailSchema, nameSchema } from "@/lib/validation/common";
 import { requireAdmin } from "@/server/auth";
 import { farmRepository } from "@/server/repositories/catalog";
+import { preorderRepository } from "@/server/repositories/preorders";
 import { newSetupLink, userRepository } from "@/server/repositories/users";
-import { auditedAction } from "@/server/audit";
+import { auditNote, auditedAction } from "@/server/audit";
 
 export type UserFormState =
   | { status: "idle" }
@@ -19,13 +20,17 @@ const createSchema = z
     name: nameSchema,
     email: emailSchema,
     phone: z.string().trim().max(20).default(""),
-    role: z.enum(["admin", "gospodar", "investitor"], { message: "Alege rolul." }),
+    role: z.enum(["admin", "gospodar", "investitor", "manager-local", "manager-zonal", "client"], { message: "Alege rolul." }),
     farmSlug: z.string().trim().default(""),
+    communes: z.string().trim().max(400).default(""),
   })
   .superRefine((d, ctx) => {
     if (d.role === "gospodar" && !d.farmSlug) {
       ctx.addIssue({ code: "custom", path: ["farmSlug"], message: "Alege gospodăria administrată." });
     }
+    const n = d.communes.split(",").map((c) => c.trim()).filter(Boolean).length;
+    if (d.role === "manager-local" && n !== 1) ctx.addIssue({ code: "custom", path: ["communes"], message: "Managerul local are exact o comună." });
+    if (d.role === "manager-zonal" && n < 1) ctx.addIssue({ code: "custom", path: ["communes"], message: "Scrie comunele zonei, separate prin virgulă." });
   });
 
 async function createUser__impl(_prev: UserFormState, formData: FormData): Promise<UserFormState> {
@@ -46,7 +51,11 @@ async function createUser__impl(_prev: UserFormState, formData: FormData): Promi
   if (d.role === "gospodar" && !(await farmRepository.bySlug(d.farmSlug, { includeInactive: true }))) {
     return { status: "error", errors: { farmSlug: "Gospodăria nu există." }, values: raw };
   }
-  await userRepository.create({ ...d, role: d.role as UserRole });
+  const communes = d.role.startsWith("manager-") ? d.communes.split(",").map((c) => c.trim()).filter(Boolean) : undefined;
+  const created = await userRepository.create({ ...d, role: d.role as UserRole, communes });
+  // Clientul: comenzile făcute deja cu același email (canalul public /precomanda) se leagă de cont.
+  const linked = d.role === "client" ? await preorderRepository.linkToCustomer(created.id, d.email) : 0;
+  auditNote({ resourceId: created.id, changes: { canal: "Admin › Utilizatori (invitație)", rol: d.role, gospodarie: d.farmSlug || null, comune: communes?.join(", ") ?? null, comenziLegate: d.role === "client" ? linked : null } });
   revalidatePath("/admin/utilizatori");
   return { status: "success", name: d.name };
 }

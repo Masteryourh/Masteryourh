@@ -47,6 +47,14 @@ export function UserForm({ farms }: { farms: { slug: string; name: string }[] })
           </select>
         </Field>
       )}
+      {role.startsWith("manager-") && (
+        <Field id="communes" label={role === "manager-local" ? "Comuna (teritoriul)" : "Comunele zonei"} required error={errors.communes} className="sm:col-span-2" hint={role === "manager-local" ? "O singură comună, scrisă ca în fișa gospodăriei." : "Separate prin virgulă."}>
+          <input {...fieldA11y("communes", errors.communes)} defaultValue={v.communes} className={inputClasses} />
+        </Field>
+      )}
+      {role === "client" && (
+        <p className="text-sm text-muted sm:col-span-2">Comenzile făcute deja pe site cu același e-mail se leagă automat de cont.</p>
+      )}
       <div className="sm:col-span-2">
         <SubmitButton pendingText="Se creează…">Creează contul</SubmitButton>
       </div>

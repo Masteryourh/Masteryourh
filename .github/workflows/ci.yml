@@ -96,6 +96,8 @@ jobs:
           echo "Serverul nu a pornit"; cat server.log; exit 1
       - name: Teste E2E
         run: npx playwright test
+      - name: Circuitul-pilot (scenariu complet, la final)
+        run: SCENARII=1 npx playwright test e2e/scenarii
       - name: Logurile serverului
         if: failure()
         run: cat server.log

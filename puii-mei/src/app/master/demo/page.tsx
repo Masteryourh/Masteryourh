@@ -1,6 +1,6 @@
 import { headers } from "next/headers";
 import { DEMO_ACCOUNTS, demoDbCheck, demoFlag, demoMode, demoUsers } from "@/server/demo-env";
-import { disableDemo, enableDemo, initDemo, resetDemoAction, switchPerspective } from "./actions";
+import { disableDemo, enableDemo, initDemo, resetDemoAction, switchPerspective, wipeAction } from "./actions";
 import { ActivationButton } from "./ActivationButton";
 
 export const metadata = { title: "Conturi DEMO" };
@@ -40,7 +40,9 @@ export default async function DemoPage({ searchParams }: { searchParams: Promise
       )}
       {sp.init && <p role="status" className="m-panel p-2 text-sm text-emerald-300">Mediul DEMO a fost inițializat.</p>}
       {sp.reset && <p role="status" className="m-panel p-2 text-sm text-emerald-300">Datele DEMO au fost resetate; sesiunile conturilor DEMO au fost închise.</p>}
-      {sp.eroare && <p role="alert" className="m-panel p-2 text-sm text-rose-300">Scrie exact „RESET DEMO” pentru confirmare.</p>}
+      {sp.eroare === "confirmare" && <p role="alert" className="m-panel p-2 text-sm text-rose-300">Scrie exact „RESET DEMO” pentru confirmare.</p>}
+      {sp.eroare === "golire" && <p role="alert" className="m-panel p-2 text-sm text-rose-300">Scrie exact „GOLESC BAZA” pentru confirmare.</p>}
+      {typeof sp.golit === "string" && <p className="m-panel p-2 text-sm text-emerald-300" data-demo-golit>Baza a fost golită ({sp.golit} înregistrări șterse). Au rămas prețurile, setările, zonele, administratorii și jurnalul de audit.</p>}
       {check.ok && (
         <>
           <section className="m-panel overflow-x-auto p-3" aria-label="Perspective DEMO">
@@ -80,6 +82,10 @@ export default async function DemoPage({ searchParams }: { searchParams: Promise
             <form action={resetDemoAction} className="flex flex-wrap items-center gap-2">
               <label className="text-xs"><span className="sr-only">Confirmare reset</span><input name="confirm" placeholder="scrie RESET DEMO" className="rounded-md border border-[var(--m-border)] bg-[var(--m-panel-strong)] px-2 py-1" /></label>
               <button className="m-chip border-rose-400/60 text-rose-300">Resetează datele DEMO</button>
+            </form>
+            <form action={wipeAction} className="flex flex-wrap items-center gap-2" data-demo-wipe>
+              <label className="text-xs"><span className="sr-only">Confirmare golire</span><input name="confirm" placeholder="scrie GOLESC BAZA" className="rounded-md border border-[var(--m-border)] bg-[var(--m-panel-strong)] px-2 py-1" /></label>
+              <button className="m-chip border-rose-500 text-rose-200">Golește baza (toate conturile și înregistrările)</button>
             </form>
           </div>
         </>

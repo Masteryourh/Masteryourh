@@ -1,5 +1,6 @@
 "use server";
 
+import { fundingBlocksLots } from "@/lib/funding";
 import { todayRo } from "@/lib/today-ro";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -16,7 +17,7 @@ import { processWaitingPreorders } from "@/server/allocation";
 import { notifyAdmins, notifyFarm } from "@/server/notifications";
 import { site } from "@/lib/site";
 import { setLotCapacity } from "@/server/seats";
-import { auditedAction } from "@/server/audit";
+import { auditNote, auditedAction } from "@/server/audit";
 
 const SPECIES: Species[] = ["pui", "curcani", "rate", "fazani"];
 
@@ -71,10 +72,11 @@ async function createLotAction__impl(formData: FormData) {
     landRepository.bySlug(farmSlug),
   ]);
   const blocked = gov?.standing === "suspendata" || gov?.standing === "exclusa" ? `Gospodăria e ${gov.standing === "exclusa" ? "exclusă" : "suspendată"}: nu se pot crea loturi noi.` : "";
-  const error = blocked || validate(data) || checkLotLimits(farmLots, gov, data, land);
+  const error = blocked || fundingBlocksLots(gov?.funding) || validate(data) || checkLotLimits(farmLots, gov, data, land);
   if (error) redirect(back(formData, `eroareLot=${encodeURIComponent(error)}`));
   const needsApproval = user.role !== "admin";
   const lot = await lotRepository.create({ ...data, season: data.season!, farmSlug }, `${user.name} (${user.role})`, needsApproval);
+  auditNote({ resourceId: lot.code, householdId: farmSlug, changes: { canal: user.role === "admin" ? "Admin › Loturi" : "panoul gospodarului (propunere)", aprobare: needsApproval ? "în așteptarea adminului" : "creat aprobat de admin", capacitate: lot.totalBirds } });
   if (needsApproval) {
     await notifyAdmins(
       `Lot nou de aprobat: ${lot.code}`,

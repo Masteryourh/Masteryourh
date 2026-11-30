@@ -78,7 +78,7 @@ function UserRow({ u, origin, farm, isMe }: { u: User; origin: string; farm?: st
       ? whatsapp(u.phone, `Bună, ${u.name.split(" ")[0]}! Contul tău Puii mei e gata. Setează-ți parola aici: ${link}`)
       : null;
   return (
-    <li className="rounded-3xl bg-white p-5 ring-1 ring-forest-900/10">
+    <li data-user-email={u.email} className="rounded-3xl bg-white p-5 ring-1 ring-forest-900/10">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <p className="font-semibold text-forest-900">{u.name}</p>

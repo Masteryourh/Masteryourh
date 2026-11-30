@@ -28,3 +28,10 @@ Validări juridice/fiscale/veterinare; rute și conturi DEMO; schema completă a
 
 ## Decizie fondator — 30.11.2026, 11:25
 DEMO rulează pe baza actuală (toate datele de azi sunt fictive), fără bază separată; pornit / oprit din MASTER → Conturi DEMO, auditat. La lansare: se șterg datele și DEMO se oprește (D10 `MEDIU_DEMO.md`).
+
+## Decizie fondator — 30.11.2026, 12:05–12:09 · circuitul-pilot
+Golirea bazei din MASTER (`GOLESC BAZA`), apoi circuitul refăcut prin canalele reale, fiecare pas din contul responsabil
+(managerul local evaluează cererile, măsoară terenul, pornește și predă implementarea). As-built: manager local cu acțiuni
+proprii, finanțarea modernizării persistată pe gospodărie (deviz, contribuții, activare), loturi doar după activare,
+conturi de manager / client din Admin › Utilizatori, legarea comenzilor de contul de client, MASTER → Proveniență,
+scenariul `e2e/scenarii/circuit-pilot.spec.ts` + workflow manual „Circuit-pilot (live)”. D03 `CIRCUIT_PILOT.md`, D05 M03, D10.

@@ -12,7 +12,10 @@ import { userRepository } from "@/server/repositories/users";
 import { landRepository } from "@/server/repositories/land";
 import { pensForArea, GROWTH } from "@/lib/growth";
 import { processWaitingPreorders } from "@/server/allocation";
-import { auditedAction } from "@/server/audit";
+import { auditNote, auditedAction } from "@/server/audit";
+import { advance, confirm, fundingLabels, newFunding, reserve } from "@/lib/funding";
+import { applyFunding } from "@/server/funding-state";
+import { investmentRepository } from "@/server/repositories/documents";
 
 const t = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const page = (slug: string, q: string) => `/admin/gospodarii/${encodeURIComponent(slug)}/regim?${q}`;
@@ -112,6 +115,7 @@ async function verifyLandAction__impl(formData: FormData) {
   if (!(m2 >= 0 && m2 <= 1_000_000)) redirect(page(slug, `eroare=${encodeURIComponent("Suprafața nu e validă.")}`));
   const land = (await landRepository.bySlug(slug)) ?? { id: slug };
   await landRepository.save({ ...land, id: slug, verifiedM2: m2 || undefined, verifiedAt: new Date().toISOString(), verifiedBy: `${admin.name} (admin)`, note: t(formData, "note") || undefined });
+  auditNote({ resourceId: slug, householdId: slug, changes: { confirmatM2: m2, masuratManagerM2: land.fieldM2 ?? null, declaratM2: land.declaredM2 ?? null } });
   const g = await current(slug);
   const concurrent = formData.get("allowConcurrentLots") === "on";
   const pens = pensForArea(m2);
@@ -133,7 +137,64 @@ async function verifyLandAction__impl(formData: FormData) {
   redirect(page(slug, "salvat=1"));
 }
 
+/** Finanțare · pasul 1 (admin): devizul de modernizare și contribuția proprie ⇒ suma de finanțat. */
+async function setDevizAction__impl(formData: FormData) {
+  const admin = await requireAdmin();
+  const slug = t(formData, "slug");
+  const deviz = Number(t(formData, "devizLei").replace(",", "."));
+  const own = Number(t(formData, "ownLei").replace(",", ".") || "0");
+  if (!(deviz > 0 && own >= 0 && own <= deviz)) redirect(page(slug, `eroare=${encodeURIComponent("Devizul trebuie să fie pozitiv, iar contribuția proprie între 0 și deviz.")}#finantare`));
+  const error = await applyFunding(slug, `${admin.name} (admin)`, `Deviz modernizare: ${deviz} lei (contribuție proprie ${own} lei)`, (f) => {
+    if (f && f.confirmed > 0) return { ok: false, f, error: "Devizul are deja contribuții confirmate; nu se mai schimbă." };
+    return newFunding(slug, deviz, own, (f?.devizVersion ?? 0) + 1);
+  }, t(formData, "note"));
+  if (error) redirect(page(slug, `eroare=${encodeURIComponent(error)}#finantare`));
+  auditNote({ resourceId: slug, householdId: slug, changes: { finantare: "deviz", devizLei: deviz, proprieLei: own } });
+  refresh();
+  redirect(page(slug, "salvat=1#finantare"));
+}
+
+/** Finanțare · pasul 2 (admin): contribuția unui investitor, primită și reconciliată (rezervare + confirmare). */
+async function confirmContributionAction__impl(formData: FormData) {
+  const admin = await requireAdmin();
+  const slug = t(formData, "slug");
+  const inv = await investmentRepository.get(t(formData, "investmentId"));
+  const lei = Number(t(formData, "amountLei").replace(",", "."));
+  if (!inv || inv.farmSlug !== slug || !["semnata", "activa"].includes(inv.status)) redirect(page(slug, `eroare=${encodeURIComponent("Alege o investiție semnată sau activă a acestei gospodării.")}#finantare`));
+  const bani = Math.round(lei * 100);
+  const now = Date.now();
+  const id = `${inv.id}:${bani}`;
+  const error = await applyFunding(slug, `${admin.name} (admin)`, `Contribuție confirmată: ${lei} lei (${inv.title})`, (f) => {
+    if (!f) return { ok: false, f: newFunding(slug, 0, 0), error: "Întâi devizul." };
+    const r = reserve(f, { id, investorId: inv.investorId, amount: bani, now });
+    return r.ok ? confirm(r.f, id, now) : r;
+  });
+  if (error) redirect(page(slug, `eroare=${encodeURIComponent(error)}#finantare`));
+  auditNote({ resourceId: slug, householdId: slug, changes: { finantare: "contributie", investitie: inv.id, lei } });
+  refresh();
+  redirect(page(slug, "salvat=1#finantare"));
+}
+
+/** Finanțare · pasul final (admin): activarea, doar după verificarea din teren a managerului local. */
+async function activateFundingAction__impl(formData: FormData) {
+  const admin = await requireAdmin();
+  const slug = t(formData, "slug");
+  const error = await applyFunding(slug, `${admin.name} (admin)`, `Modernizare: ${fundingLabels.activat}`, (f) => {
+    if (!f) return { ok: false, f: newFunding(slug, 0, 0), error: "Gospodăria nu are program de modernizare." };
+    if (f.status !== "verificare") return { ok: false, f, error: "Activarea cere întâi verificarea finală a managerului local." };
+    return advance(f);
+  }, t(formData, "note"));
+  if (error) redirect(page(slug, `eroare=${encodeURIComponent(error)}#finantare`));
+  auditNote({ resourceId: slug, householdId: slug, changes: { finantare: "activat" } });
+  await processWaitingPreorders();
+  refresh();
+  redirect(page(slug, "salvat=1#finantare"));
+}
+
 /* AUD-001: fiecare acțiune lasă un eveniment de audit, în aceeași tranzacție cu modificarea. */
 export const saveLimitsAction = auditedAction({ action: "admin.regim.saveLimits", workspace: "admin", resourceType: "regim", fields: ["status", "lotCode", "reason", "decision", "category", "title", "amount", "date", "mode", "received", "choice", "declaredM2", "totalBirds", "startDate", "role", "standing", "kind", "pen", "type", "hours", "how"] }, saveLimitsAction__impl);
 export const setStandingAction = auditedAction({ action: "admin.regim.setStanding", workspace: "admin", resourceType: "regim", fields: ["status", "lotCode", "reason", "decision", "category", "title", "amount", "date", "mode", "received", "choice", "declaredM2", "totalBirds", "startDate", "role", "standing", "kind", "pen", "type", "hours", "how"] }, setStandingAction__impl);
 export const verifyLandAction = auditedAction({ action: "admin.regim.verifyLand", workspace: "admin", resourceType: "regim", fields: ["status", "lotCode", "reason", "decision", "category", "title", "amount", "date", "mode", "received", "choice", "declaredM2", "totalBirds", "startDate", "role", "standing", "kind", "pen", "type", "hours", "how"] }, verifyLandAction__impl);
+export const setDevizAction = auditedAction({ action: "admin.regim.setDeviz", workspace: "admin", resourceType: "finantare", fields: ["devizLei", "ownLei"] }, setDevizAction__impl);
+export const confirmContributionAction = auditedAction({ action: "admin.regim.confirmContribution", workspace: "admin", resourceType: "finantare", fields: ["investmentId", "amountLei"] }, confirmContributionAction__impl);
+export const activateFundingAction = auditedAction({ action: "admin.regim.activateFunding", workspace: "admin", resourceType: "finantare", fields: [] }, activateFundingAction__impl);

@@ -7,7 +7,7 @@ import { farmEditSchema } from "@/lib/validation/partner";
 import { requireAdmin } from "@/server/auth";
 import { applicationRepository, investorRepository } from "@/server/repositories/applications";
 import { farmRepository } from "@/server/repositories/catalog";
-import { auditedAction } from "@/server/audit";
+import { auditNote, auditedAction } from "@/server/audit";
 
 const statuses: FarmApplicationStatus[] = ["noua", "in-evaluare", "vizita-programata", "aprobata", "respinsa"];
 
@@ -32,6 +32,8 @@ async function createFarmFromApplication__impl(formData: FormData) {
     name,
     owner: app.name,
     village: app.village,
+    // Teritoriul managerului local: comuna = localitatea din cerere (adminul o poate corecta în fișa gospodăriei).
+    commune: app.village,
     county: app.county,
     capacityPerLot: app.capacity,
     shortDescription: `Gospodărie parteneră din ${app.village}, județul ${app.county}.`,
@@ -46,6 +48,7 @@ async function createFarmFromApplication__impl(formData: FormData) {
     applicationId: app.id,
   });
   await applicationRepository.update(app.id, { status: "aprobata", farmSlug: farm.slug });
+  auditNote({ resourceId: farm.slug, changes: { cerere: app.id, aprobare: "gospodărie creată din cererea aprobată" } });
   revalidatePath("/", "layout");
   redirect(`/admin/gospodarii/${farm.slug}?nou=1`);
 }

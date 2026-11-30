@@ -25,7 +25,7 @@ export const applicationRepository = {
   async byId(id: string) {
     return store.get<FarmApplication>(COLLECTION, id);
   },
-  async update(id: string, patch: Partial<Pick<FarmApplication, "status" | "internalNote" | "farmSlug">>) {
+  async update(id: string, patch: Partial<Pick<FarmApplication, "status" | "internalNote" | "farmSlug" | "managerReview">>) {
     return store.update<FarmApplication>(COLLECTION, id, patch);
   },
 };

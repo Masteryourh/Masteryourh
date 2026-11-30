@@ -1,0 +1,54 @@
+# Circuitul-pilot pe site-ul live (www.puiimei.ro), pornit manual de fondator.
+# Rulează scenariul e2e/scenarii/circuit-pilot.spec.ts prin canalele reale, din conturile responsabile.
+# Secrete (le adaugă fondatorul în GitHub, niciodată în chat): PROD_ADMIN_USER, PROD_ADMIN_PASSWORD.
+# Golirea bazei („wipe”) cere DEMO activ în MASTER și confirmarea scrisă de mai jos.
+name: Circuit-pilot (live)
+
+on:
+  workflow_dispatch:
+    inputs:
+      golire:
+        description: "Scrie GOLESC BAZA ca să golești baza înainte (toate conturile și înregistrările, în afară de admin, prețuri, setări, zone)"
+        required: false
+        default: ""
+      url:
+        description: "Adresa site-ului"
+        required: false
+        default: "https://www.puiimei.ro"
+
+concurrency:
+  group: circuit-pilot
+  cancel-in-progress: false
+
+jobs:
+  circuit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: puii-mei
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: puii-mei/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Scenariul
+        env:
+          BASE_URL: ${{ inputs.url }}
+          ADMIN_USER: ${{ secrets.PROD_ADMIN_USER }}
+          ADMIN_PASSWORD: ${{ secrets.PROD_ADMIN_PASSWORD }}
+          SCENARII: "1"
+          CIRCUIT_WIPE: ${{ inputs.golire == 'GOLESC BAZA' && '1' || '0' }}
+        run: |
+          if [ -z "$ADMIN_USER" ] || [ -z "$ADMIN_PASSWORD" ]; then echo "Lipsesc secretele PROD_ADMIN_USER / PROD_ADMIN_PASSWORD"; exit 1; fi
+          npx playwright test e2e/scenarii/circuit-pilot.spec.ts --reporter=list
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: circuit-pilot-report
+          path: puii-mei/test-results
+          retention-days: 7
