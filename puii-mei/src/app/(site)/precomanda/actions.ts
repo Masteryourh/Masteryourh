@@ -1,5 +1,6 @@
 "use server";
 
+import { publicFormsOpen } from "@/server/site-guard";
 import { grantOrderAccess } from "@/server/order-access";
 import { revalidatePath } from "next/cache";
 import { estimatePrice, feedAdvance } from "@/lib/pricing";
@@ -21,6 +22,8 @@ async function submitPreorder__impl(
   _prev: PreorderFormState,
   formData: FormData,
 ): Promise<PreorderFormState> {
+  // Protecția temporară: acțiunea nu poate fi apelată direct, ocolind pagina.
+  if (!(await publicFormsOpen())) return { status: "error", errors: { form: "Site-ul este temporar restricționat." }, values: {} };
   const raw = Object.fromEntries(
     [...formData.entries()].filter(([k]) => !k.startsWith("$ACTION")),
   ) as Record<string, string>;

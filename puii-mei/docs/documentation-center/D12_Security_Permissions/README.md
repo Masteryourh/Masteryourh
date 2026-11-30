@@ -25,3 +25,12 @@ Teste sintetice: corelarea evenimentelor de la onboarding până la livrare/deco
 
 ## Checkpoint R/C — 30.11.2026
 - Specificație transversală: [D18](../D18_Risk_Management_Continuity/README.md). Integrare conceptuală; implementarea și validarea rămân distincte.
+
+## Protecția temporară a site-ului (30.11.2026)
+Server-side, în `src/proxy.ts` + `src/server/site-mode.ts`: cu `MAINTENANCE_MODE=1`, tot site-ul public (inclusiv
+`/precomanda` și `/devino-partener`) arată doar pagina cu parolă (`/in-constructie`). Parola = `PREVIEW_KEY`, pusă doar în
+Vercel › Environment Variables (niciodată în GitHub sau chat). La parola corectă (POST `/acces`) se setează un cookie
+httpOnly cu **amprenta** parolei (nu parola), valabil 30 de zile pe `puiimei.ro` și `www.puiimei.ro`. Schimbarea parolei
+invalidează toate accesele. Acțiunile publice verifică și ele accesul pe server (`src/server/site-guard.ts`), ca protecția
+să nu fie ocolită prin apeluri directe. `/admin`, conturile, livrarea și confirmările rămân accesibile cu autentificare /
+link. Banda „Under construction” e oprită implicit (repornire doar cu `UNDER_CONSTRUCTION=1`). Teste: `site-mode.test.ts`.

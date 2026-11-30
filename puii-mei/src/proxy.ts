@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import type { UserRole } from "@/lib/domain";
 import { SESSION_COOKIE, decodeSession } from "@/server/session-token";
-import { PREVIEW_COOKIE, isValidPreviewKey, maintenanceEnabled } from "@/server/site-mode";
+import { PREVIEW_COOKIE, isValidPreviewCookie, maintenanceEnabled } from "@/server/site-mode";
 
 const OPEN_PATHS = new Set(["/in-constructie", "/acces", "/robots.txt", "/sitemap.xml"]);
 
@@ -16,7 +16,7 @@ const PROTECTED: { prefix: string; roles: UserRole[] }[] = [
 
 const matches = (pathname: string, prefix: string) => pathname === prefix || pathname.startsWith(`${prefix}/`);
 
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
 
   // Zone cu cont: cer o sesiune validă cu rolul potrivit, indiferent de modul site-ului.
@@ -39,9 +39,9 @@ export function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // Modul „în construcție”.
+  // Protecția temporară (MAINTENANCE_MODE + parola PREVIEW_KEY): tot restul site-ului, inclusiv /precomanda.
   if (!maintenanceEnabled() || OPEN_PATHS.has(pathname)) return NextResponse.next();
-  if (isValidPreviewKey(request.cookies.get(PREVIEW_COOKIE)?.value)) return NextResponse.next();
+  if (await isValidPreviewCookie(request.cookies.get(PREVIEW_COOKIE)?.value)) return NextResponse.next();
 
   const res = NextResponse.rewrite(new URL("/in-constructie", request.url));
   res.headers.set("X-Robots-Tag", "noindex, nofollow");
