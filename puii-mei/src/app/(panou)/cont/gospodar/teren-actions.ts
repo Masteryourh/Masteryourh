@@ -9,7 +9,7 @@ import { notifyAdmins } from "@/server/notifications";
 import { documentRepository, saveUpload } from "@/server/repositories/documents";
 import { landRepository } from "@/server/repositories/land";
 import { site } from "@/lib/site";
-import { auditedAction } from "@/server/audit";
+import { auditNote, auditedAction } from "@/server/audit";
 
 /**
  * Gospodarul declară suprafața verde pentru creștere și încarcă actul de proprietate / folosință.
@@ -53,6 +53,7 @@ async function declareLandAction__impl(formData: FormData) {
       declaredAt: new Date().toISOString(),
       declaredBy: `${user.name} (${user.role})`,
     });
+    auditNote({ resourceId: farmSlug, householdId: farmSlug, changes: { canal: "panoul gospodarului", declaratM2: m2, act: proofDocumentId ? "încărcat" : "existent" } });
     await notifyAdmins(`Suprafață de confirmat: ${farmSlug}`, `${user.name} a declarat ${m2} m² pentru creștere.\n${site.url}/admin/gospodarii/${farmSlug}/regim`);
   } catch (err) {
     error = err instanceof Error ? err.message : "Nu s-a putut salva.";

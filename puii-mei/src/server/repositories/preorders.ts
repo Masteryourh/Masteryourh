@@ -26,6 +26,8 @@ export interface PreorderRepository {
   /** Totaluri pentru comenzile neanulate, calculate în baza de date. */
   activeTotals(): Promise<{ count: number; birds: number; value: number }>;
   family(rootNumber: string): Promise<Preorder[]>;
+  /** Leagă de contul de client comenzile fără cont făcute cu același e-mail; întoarce câte. */
+  linkToCustomer(userId: string, email: string): Promise<number>;
 }
 
 function generateNumber(now: Date) {
@@ -57,6 +59,13 @@ export const preorderRepository: PreorderRepository = {
   },
   async update(id, patch) {
     return store.update<Preorder>(COLLECTION, id, patch);
+  },
+  async linkToCustomer(userId, email) {
+    const e = email.trim().toLowerCase();
+    if (!e) return 0;
+    const mine = (await store.search<Preorder>(COLLECTION, ["customer.email"], e, 50)).filter((p) => !p.customerUserId && p.customer.email?.trim().toLowerCase() === e);
+    for (const p of mine) await store.update<Preorder>(COLLECTION, p.id, { customerUserId: userId });
+    return mine.length;
   },
   async byId(id) {
     return store.get<Preorder>(COLLECTION, id);

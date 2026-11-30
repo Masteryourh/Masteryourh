@@ -7,7 +7,9 @@ import { DEFAULT_LIMITS, birdsInYear, effectiveLimits, standingEffects, standing
 import { formatDate } from "@/lib/format";
 import { farmRepository, lotRepository } from "@/server/repositories/catalog";
 import { governanceRepository } from "@/server/repositories/governance";
-import { saveLimitsAction, setStandingAction, verifyLandAction } from "../../regim-actions";
+import { activateFundingAction, confirmContributionAction, saveLimitsAction, setDevizAction, setStandingAction, verifyLandAction } from "../../regim-actions";
+import { fundingLabels } from "@/lib/funding";
+import { investmentRepository } from "@/server/repositories/documents";
 import { landRepository } from "@/server/repositories/land";
 import { GROWTH, pensForArea } from "@/lib/growth";
 
@@ -29,7 +31,10 @@ export default async function FarmRegimePage({ params, searchParams }: PageProps
   const sp = await searchParams;
   const farm = await farmRepository.bySlug(slug, { includeInactive: true });
   if (!farm) notFound();
-  const [gov, lots, land] = await Promise.all([governanceRepository.bySlug(slug), lotRepository.byFarm(slug, { all: true }), landRepository.bySlug(slug)]);
+  const [gov, lots, land, investments] = await Promise.all([governanceRepository.bySlug(slug), lotRepository.byFarm(slug, { all: true }), landRepository.bySlug(slug), investmentRepository.byFarm(slug)]);
+  const funding = gov?.funding;
+  const lei = (b: number) => `${(b / 100).toLocaleString("ro-RO")} lei`;
+  const signed = investments.filter((i) => i.status === "semnata" || i.status === "activa");
   const lim = effectiveLimits(gov, land);
   const standing = gov?.standing ?? "activa";
   const year = new Date().getFullYear();
@@ -72,17 +77,62 @@ export default async function FarmRegimePage({ params, searchParams }: PageProps
         <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-3">
           <div><dt className="text-slate-500">Declarată de gospodar</dt><dd className="font-semibold">{land?.declaredM2 ? `${land.declaredM2.toLocaleString("ro-RO")} m²` : "—"}</dd></div>
           <div><dt className="text-slate-500">Actul de proprietate</dt><dd>{land?.proofDocumentId ? <a href={`/fisiere/${land.proofDocumentId}?vezi=1`} target="_blank" rel="noopener noreferrer" className="font-semibold underline">Deschide ↗</a> : "—"}</dd></div>
+          <div className="sm:col-span-3"><dt className="text-slate-500">Măsurată în teren de managerul local</dt><dd className="font-semibold">{land?.fieldM2 ? `${land.fieldM2.toLocaleString("ro-RO")} m² · ${land.fieldBy}${land.fieldNote ? ` · ${land.fieldNote}` : ""}` : "nu încă"}</dd></div>
           <div><dt className="text-slate-500">Confirmată (măsurată)</dt><dd className="font-semibold">{land?.verifiedM2 ? `${land.verifiedM2.toLocaleString("ro-RO")} m² ⇒ ${pensForArea(land.verifiedM2)} țarcuri × ${GROWTH.birdsPerPen} = ${pensForArea(land.verifiedM2) * GROWTH.birdsPerPen} pui / lot` : "neconfirmată"}</dd></div>
         </dl>
         <form action={verifyLandAction} className="mt-4 grid gap-4 sm:grid-cols-3">
           <input type="hidden" name="slug" value={slug} />
-          <label className="text-sm font-semibold">Suprafața măsurată (m²)<input name="verifiedM2" type="number" min={0} defaultValue={land?.verifiedM2 ?? land?.declaredM2} className={input} /></label>
+          <label className="text-sm font-semibold">Suprafața măsurată (m²)<input name="verifiedM2" type="number" min={0} defaultValue={land?.verifiedM2 ?? land?.fieldM2 ?? land?.declaredM2} className={input} /></label>
           <label className="text-sm font-semibold sm:col-span-2">Observații (măsurătoare, data vizitei)<input name="note" defaultValue={land?.note} className={input} /></label>
           <label className="flex items-center gap-2 text-sm font-semibold sm:col-span-3">
             <input type="checkbox" name="allowConcurrentLots" defaultChecked={gov?.allowConcurrentLots} className="h-4 w-4" /> Permite loturi simultane (doar dacă legea permite)
           </label>
           <div className="sm:col-span-3"><button className="rounded-lg bg-slate-800 px-4 py-2 text-sm font-semibold text-white">Confirmă suprafața</button></div>
         </form>
+      </section>
+
+      <section id="finantare" data-admin-finantare className="mt-6 rounded-xl bg-white p-5 ring-1 ring-slate-200">
+        <h2 className="text-lg">Finanțarea modernizării</h2>
+        <p className="mt-1 text-sm text-slate-600">
+          Deviz → contribuții confirmate → implementare și verificare în teren (managerul local) → activare (admin). Cu program de
+          modernizare, gospodăria primește loturi doar după activare.
+        </p>
+        {funding ? (
+          <p className="mt-3 text-sm">
+            Stare: <strong data-funding-status={funding.status}>{fundingLabels[funding.status]}</strong> · de finanțat {lei(funding.target)} ·
+            confirmat {lei(funding.confirmed)} ({funding.target ? Math.round((funding.confirmed / funding.target) * 100) : 100}%) · deviz v{funding.devizVersion}
+          </p>
+        ) : (
+          <p className="mt-3 text-sm text-slate-500">Fără program de modernizare.</p>
+        )}
+        {(!funding || funding.confirmed === 0) && (
+          <form action={setDevizAction} className="mt-4 grid gap-4 sm:grid-cols-3">
+            <input type="hidden" name="slug" value={slug} />
+            <label className="text-sm font-semibold">Deviz (lei)<input name="devizLei" type="number" min={1} required className={input} /></label>
+            <label className="text-sm font-semibold">Contribuție proprie (lei)<input name="ownLei" type="number" min={0} defaultValue={0} className={input} /></label>
+            <label className="text-sm font-semibold">Notă<input name="note" placeholder="Ex. adăpost mobil + 6 țarcuri" className={input} /></label>
+            <div className="sm:col-span-3"><button className="rounded-lg bg-slate-800 px-4 py-2 text-sm font-semibold text-white">Salvează devizul</button></div>
+          </form>
+        )}
+        {funding && (funding.status === "disponibil" || funding.status === "partial") && (
+          <form action={confirmContributionAction} className="mt-4 grid gap-4 sm:grid-cols-3">
+            <input type="hidden" name="slug" value={slug} />
+            <label className="text-sm font-semibold sm:col-span-2">Investiția (semnată / activă)
+              <select name="investmentId" required className={input}>
+                {signed.map((i) => <option key={i.id} value={i.id}>{i.title} · {i.amount.toLocaleString("ro-RO")} lei</option>)}
+              </select>
+            </label>
+            <label className="text-sm font-semibold">Suma primită (lei)<input name="amountLei" type="number" min={1} required className={input} /></label>
+            <div className="sm:col-span-3"><button disabled={!signed.length} className="rounded-lg bg-slate-800 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">Confirmă contribuția</button>{!signed.length && <span className="ml-3 text-sm text-slate-500">Nicio investiție semnată pentru gospodărie.</span>}</div>
+          </form>
+        )}
+        {funding?.status === "verificare" && (
+          <form action={activateFundingAction} className="mt-4 flex flex-wrap items-end gap-3">
+            <input type="hidden" name="slug" value={slug} />
+            <label className="text-sm font-semibold">Notă<input name="note" placeholder="Ex. verificare finală OK" className={input} /></label>
+            <button className="rounded-lg bg-green-700 px-4 py-2 text-sm font-semibold text-white">Activează gospodăria</button>
+          </form>
+        )}
       </section>
 
       <section className="mt-6 rounded-xl bg-white p-5 ring-1 ring-slate-200">

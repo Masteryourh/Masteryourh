@@ -31,3 +31,9 @@ Fiecare inițializare, comutare, revenire, link de activare și reset scrie un e
 
 ## Teste (CI, pornit din comutator ca în producție)
 `e2e/conturi-demo.spec.ts`: pornire cu confirmare scrisă (refuz la text greșit), inițializare, login pe fiecare rol prin comutator, acces în propriul domeniu și refuz în afara lui, flux între conturi (client → gospodar → manager → investitor), link afișat o singură dată, reset cu confirmare, audit, telefon 390 px, oprire („OPRESC DEMO”) după care comutarea nu mai e disponibilă. Unit: `src/lib/demo-guard.test.ts`.
+
+## Golirea bazei (30.11.2026)
+MASTER → Conturi DEMO → „Golește baza”: doar cu DEMO activ, doar admin, confirmare `GOLESC BAZA`, auditat
+(`master.demo.golire`). Ordinea de ștergere respectă cheile străine (`src/lib/ica/turn/wipe-order.ts`, testat). Rămân:
+`settings`, `livrare`, `preturi`, `zones`, `legal`, `rate-limits`, conturile de administrator și `audit_events`.
+Fișierele încărcate rămân în stocare (fără rânduri care să trimită spre ele). Detalii: D03 `CIRCUIT_PILOT.md`.

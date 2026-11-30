@@ -4,7 +4,7 @@ import { flattenErrors } from "@/lib/validation/common";
 import { investorApplicationSchema, partnerApplicationSchema } from "@/lib/validation/partner";
 import { applicationRepository, investorRepository } from "@/server/repositories/applications";
 import { notifyNewFarmApplication, notifyNewInvestorApplication } from "@/server/notifications";
-import { auditedAction } from "@/server/audit";
+import { auditNote, auditedAction } from "@/server/audit";
 
 export type PartnerFormState =
   | { status: "idle" }
@@ -29,6 +29,7 @@ async function submitPartnerApplication__impl(
   }
   try {
     const app = await applicationRepository.create(data);
+    auditNote({ resourceId: app.id, changes: { canal: "formular public /devino-partener (gospodărie)" } });
     await notifyNewFarmApplication(app);
     return { status: "success", name: data.name.split(" ")[0] };
   } catch (err) {
@@ -62,6 +63,7 @@ async function submitInvestorApplication__impl(
       ...data,
       company: data.investorType === "companie" ? data.company : "",
     });
+    auditNote({ resourceId: app.id, changes: { canal: "formular public /devino-partener (investitor)" } });
     await notifyNewInvestorApplication(app);
     return { status: "success", name: data.name.split(" ")[0] };
   } catch (err) {

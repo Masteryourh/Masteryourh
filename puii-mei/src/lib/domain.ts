@@ -479,6 +479,8 @@ export interface FarmApplication {
   internalNote: string;
   /** Slug-ul gospodăriei create din această solicitare. */
   farmSlug?: string;
+  /** Evaluarea managerului local, după vizita în teren (recomandare; aprobarea rămâne la admin). */
+  managerReview?: { recommend: boolean; note: string; by: string; at: string };
 }
 
 export type InvestmentRange = "sub-10k" | "10k-50k" | "50k-200k" | "peste-200k" | "nestabilit";

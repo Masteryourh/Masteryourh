@@ -7,6 +7,7 @@ export function CopyLink({ url, label = "Copiază linkul" }: { url: string; labe
   return (
     <button
       type="button"
+      data-copy-link={url}
       onClick={async () => {
         try {
           await navigator.clipboard.writeText(url);

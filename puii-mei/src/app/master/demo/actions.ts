@@ -7,6 +7,7 @@ import { demoDbCheck, demoMode, homeOf, newActivation, resetDemo, seedDemo, setD
 import { getCurrentUser, startSession, ENV_ADMIN_ID, envAdmin } from "@/server/session";
 import { decodeSession, encodeSession } from "@/server/session-token";
 import { userRepository } from "@/server/repositories/users";
+import { wipeDatabase } from "@/server/wipe";
 
 /**
  * Acțiunile mediului DEMO. Toate cer `demoMode()` (variabila sau comutatorul din MASTER) și un administrator autentificat;
@@ -96,6 +97,19 @@ async function disableDemo__impl(formData: FormData) {
   redirect("/master/demo?oprit=1");
 }
 
+/**
+ * Golește baza (decizia fondatorului, 30.11.2026: toate datele sunt fictive), înaintea circuitului-pilot.
+ * Doar cu DEMO activ, doar admin, cu confirmare scrisă. Rămân configurația, administratorii și jurnalul de audit.
+ */
+async function wipe__impl(formData: FormData) {
+  await requireDemoAdmin();
+  if (formData.get("confirm") !== "GOLESC BAZA") redirect("/master/demo?eroare=golire");
+  const removed = await wipeDatabase();
+  const total = Object.values(removed).reduce((s, n) => s + n, 0);
+  auditNote({ changes: { golire: `${total} înregistrări`, ...removed } });
+  redirect(`/master/demo?golit=${total}`);
+}
+
 const meta = (action: string) => ({ action: `master.demo.${action}`, workspace: "admin" as const, resourceType: "demo", fields: ["userId"] });
 export const initDemo = auditedAction(meta("init"), initDemo__impl);
 export const resetDemoAction = auditedAction(meta("reset"), resetDemo__impl);
@@ -104,3 +118,4 @@ export const backToMaster = auditedAction(meta("revenire"), backToMaster__impl);
 export const activationLink = auditedAction(meta("activare"), activationLink__impl);
 export const enableDemo = auditedAction(meta("pornire"), enableDemo__impl);
 export const disableDemo = auditedAction(meta("oprire"), disableDemo__impl);
+export const wipeAction = auditedAction(meta("golire"), wipe__impl);

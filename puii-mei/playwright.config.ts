@@ -6,6 +6,8 @@ import { defineConfig, devices } from "@playwright/test";
  */
 export default defineConfig({
   testDir: "./e2e",
+  // Scenariile lungi (circuitul-pilot) rulează separat, la final: creează date pe care alte teste nu le așteaptă.
+  testIgnore: process.env.SCENARII ? [] : ["scenarii/**"],
   timeout: 60_000,
   retries: process.env.CI ? 1 : 0,
   workers: 1,

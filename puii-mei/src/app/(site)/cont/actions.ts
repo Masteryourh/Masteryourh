@@ -8,7 +8,7 @@ import { setupLinkValid, userRepository } from "@/server/repositories/users";
 import { envAdmin, startSession } from "@/server/session";
 import { safeEqual, sessionSecretReady } from "@/server/session-token";
 import { safeInternalPath } from "@/lib/safe-return";
-import { auditedAction } from "@/server/audit";
+import { auditNote, auditedAction } from "@/server/audit";
 
 export type AuthFormState = { status: "idle" } | { status: "error"; message: string; email?: string };
 
@@ -93,6 +93,7 @@ async function activateAccount__impl(token: string, _prev: AuthFormState, formDa
     setupExpiresAt: "",
     lastLoginAt: new Date().toISOString(),
   });
+  auditNote({ resourceId: user.id, householdId: user.farmSlug ?? null, changes: { canal: "link de activare (o singură dată)", rol: user.role, activat: "parolă aleasă de titular" } });
   await startSession(updated ?? user);
   redirect(roleHome[user.role]);
 }

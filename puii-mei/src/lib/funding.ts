@@ -71,3 +71,23 @@ export function distributePrincipal(allocations: Allocation[], outstanding: Reco
   }
   return out;
 }
+
+/** Etichetele stărilor, pentru ecrane (admin, manager, MASTER). */
+export const fundingLabels: Record<FundingStatus, string> = {
+  evaluare: "În evaluare",
+  eligibil: "Eligibilă",
+  disponibil: "Disponibilă pentru finanțare",
+  partial: "Finanțată parțial",
+  finantat: "Finanțată 100%",
+  implementare: "Implementare în curs",
+  verificare: "În verificare finală",
+  activat: "Activată",
+  suspendat: "Suspendată",
+  anulat: "Anulată",
+};
+
+/** Cu program de modernizare, gospodăria primește loturi (și comenzi) doar după activare. */
+export function fundingBlocksLots(f: Funding | undefined): string | null {
+  if (!f || f.status === "activat") return null;
+  return `Modernizarea nu e activată încă (${fundingLabels[f.status]}). Loturile se pot crea după verificarea finală.`;
+}
