@@ -1,0 +1,25 @@
+# PUII MEI — D05 User Manuals
+
+Versiune 0.1 | 30.11.2026 | Specificație de lucru. Funcțiile live, rutele și controalele trebuie confirmate prin dovezi as-built. Nu constituie autorizare de lansare.
+
+## Manuale individuale
+Conectare prin ruta confirmată și credențiale furnizate securizat; conturi DEMO izolate în curs de implementare. Nu utiliza date reale în DEMO. Pentru fiecare profil: atribuții, ecrane, câmpuri, acțiuni și limite din specificația aferentă. Capturile reale și URL-urile se completează după verificare.
+
+- [Website_public](M01_Website_public.md)
+- [Administrator](M02_Administrator.md)
+- [Manager_local](M03_Manager_local.md)
+- [Gospodar](M04_Gospodar.md)
+- [Client](M05_Client.md)
+- [Curier](M06_Curier.md)
+- [Investitor](M07_Investitor.md)
+- [Asistent](M08_Asistent.md)
+- [Aprovizionare](M09_Aprovizionare.md)
+- [Financiar](M10_Financiar.md)
+- [Inspector](M11_Inspector.md)
+- [Medic_veterinar](M11_Medic_veterinar.md)
+- [Operator_AI](M12_Operator_AI.md)
+- [Manager_regional](M13_Manager_regional.md)
+- [Customer_Care](M14_Customer_Care.md)
+- [Marketing](M15_Marketing.md)
+- [Juridic](M16_Juridic.md)
+- [MASTER](MASTER.md)
