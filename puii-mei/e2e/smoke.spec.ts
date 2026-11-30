@@ -83,7 +83,10 @@ test.describe("comanda clientului", () => {
     await expect(other.getByText("Puii mei · Comanda mea").first()).toBeVisible();
 
     const hrefs = await other.$$eval("a[href]", (as) => as.map((a) => a.getAttribute("href") ?? ""));
-    const toSite = hrefs.filter((h) => !(h.startsWith("/comanda/") || h.startsWith("/foto/") || h.startsWith("#") || h.startsWith("/confirmare/")));
+    // Linkurile externe permise: doar atribuirea hărții (cerută de licența OpenStreetMap / Esri).
+    const external = hrefs.filter((h) => /^https?:/.test(h));
+    expect(external.filter((h) => !/openstreetmap\.org|esri\.com|arcgis|leafletjs\.com/.test(h))).toEqual([]);
+    const toSite = hrefs.filter((h) => !/^https?:/.test(h) && !(h.startsWith("/comanda/") || h.startsWith("/foto/") || h.startsWith("#") || h.startsWith("/confirmare/")));
     expect(toSite).toEqual(["/"]);
   });
 

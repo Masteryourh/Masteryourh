@@ -1,3 +1,4 @@
+import { FarmsMap } from "@/components/maps/FarmsMap";
 import type { Metadata } from "next";
 import { requireUser } from "@/server/session";
 import { communesFor, farmsInScope } from "@/server/territory";
@@ -64,7 +65,7 @@ export default async function ManagerTodayPage() {
         role={user.role === "manager-zonal" ? "Manager zonal" : "Manager local"}
         title="Astăzi"
         code={user.role === "manager-zonal" ? "R01" : "ML01"}
-        sub={<><span className="capitalize">{date}</span> · {communes.join(", ") || "fără comune"} · doar vizualizare</>}
+        sub={<><span className="capitalize">{date}</span> · {communes.join(", ") || "fără comune"} · validări în teren</>}
       />
       <div className="mt-4">
         <KpiTiles
@@ -76,6 +77,10 @@ export default async function ManagerTodayPage() {
           ]}
         />
       </div>
+
+      <section aria-label="Harta teritoriului" className="mt-6" data-manager-map>
+        <FarmsMap farms={farms} height="h-72" label="Gospodăriile din teritoriul tău" hrefOf={(slug) => `/cont/manager/gospodarii/${slug}`} />
+      </section>
 
       <section aria-labelledby="prioritare" className="mt-6" data-priority-tasks>
         <h2 id="prioritare" className="text-lg font-semibold">Sarcini prioritare pentru astăzi</h2>

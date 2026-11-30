@@ -1,8 +1,9 @@
 "use client";
 
 import { Fragment, useState, type ReactNode } from "react";
-import { ROMANIA_OUTLINE, project, type GeoPoint } from "@/lib/master/a01";
+import { type GeoPoint } from "@/lib/master/a01";
 import { useDevice } from "./device";
+import { RealMap } from "@/components/maps/RealMap";
 
 /**
  * Biblioteca de widgeturi MASTER (ADR-003). Aceleași componente servesc paginile de modul și Interface Builder.
@@ -237,17 +238,16 @@ export function Gantt({ title, scale, rows }: { title: string; scale: string[]; 
   );
 }
 
-/** Harta României cu puncte colorate și legendă. */
+/** Harta reală a României (OpenStreetMap / satelit) cu puncte colorate și legendă care filtrează. */
 export function MapRO({ title, points, legend }: { title: string; points: { at: GeoPoint; tone: Tone; label: string }[]; legend: { tone: Tone; label: string; count?: number }[] }) {
-  const W = 1000, H = 640;
-  const outline = ROMANIA_OUTLINE.map(([lng, lat]) => { const p = project({ lat, lng }, W, H); return `${p.x.toFixed(1)},${p.y.toFixed(1)}`; }).join(" ");
   const [hide, setHide] = useState<Set<Tone>>(new Set());
+  const shown = points.filter((p) => !hide.has(p.tone));
   return (
     <Panel title={title}>
-      <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label={title} data-widget="map">
-        <polygon points={outline} fill="rgb(34 120 80 / 0.35)" stroke="var(--m-border-strong)" strokeWidth="1.5" />
-        {points.filter((p) => !hide.has(p.tone)).map((p, i) => { const q = project(p.at, W, H); return <circle key={i} cx={q.x} cy={q.y} r="11" fill={BAR[p.tone]} stroke="#0b1b2b" strokeWidth="2" data-map-point={p.tone}><title>{p.label}</title></circle>; })}
-      </svg>
+      <div data-widget="map">
+        <RealMap markers={shown.map((p) => ({ lat: p.at.lat, lng: p.at.lng, label: p.label, color: BAR[p.tone] }))} height="h-80" label={title} />
+        {shown.map((p, i) => <span key={i} hidden data-map-point={p.tone} />)}
+      </div>
       <div className="mt-1 flex flex-wrap gap-1.5">
         {legend.map((l) => <button key={l.label} type="button" aria-pressed={!hide.has(l.tone)} onClick={() => setHide((h) => { const n = new Set(h); if (n.has(l.tone)) n.delete(l.tone); else n.add(l.tone); return n; })} className="m-chip"><i className="mr-1 inline-block h-2 w-2 rounded-full" style={{ background: BAR[l.tone] }} />{l.label}{l.count !== undefined && ` · ${l.count}`}</button>)}
       </div>

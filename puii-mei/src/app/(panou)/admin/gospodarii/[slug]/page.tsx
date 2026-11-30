@@ -1,3 +1,4 @@
+import { LocalityPreview } from "@/components/maps/LocalityPreview";
 import { requireUser } from "@/server/session";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -50,6 +51,11 @@ export default async function EditFarmPage({ params, searchParams }: PageProps<"
       {sp.nou && <Notice tone="ok">Profilul a fost creat din solicitare și e vizibil pe site. Completează descrierea și practicile.</Notice>}
       {sp.salvat && <Notice tone="ok">Modificările au fost salvate.</Notice>}
       {typeof sp.eroare === "string" && <Notice tone="error">{sp.eroare}</Notice>}
+
+      <section aria-label="Zona gospodăriei" className="mt-6 rounded-3xl bg-white p-6 ring-1 ring-forest-900/10 sm:p-8">
+        <h2 className="text-xl">Zona gospodăriei</h2>
+        <div className="mt-3"><LocalityPreview village={farm.village} commune={farm.commune} county={farm.county} coordinates={farm.coordinates} label={farm.name} layer="satelit" /></div>
+      </section>
 
       <section id="cont" className="mt-6 scroll-mt-6 rounded-3xl bg-white p-6 ring-1 ring-forest-900/10 sm:p-8">
         <h2 className="text-xl font-semibold">Contul Producător Local și prețurile de achiziție</h2>

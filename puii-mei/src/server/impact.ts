@@ -16,5 +16,6 @@ export async function impactNow() {
     expenseRepository.list(),
   ]);
   const taxes = expenses.filter((e) => e.category === "taxe" && !e.voided);
-  return { metrics: impactMetrics({ farms, governance, settlements, investments, taxes }), computedAt: new Date().toISOString() };
+  const publicFarms = farms.filter((f) => f.active && !(f as { _temp?: string })._temp);
+  return { metrics: impactMetrics({ farms, governance, settlements, investments, taxes }), farms: publicFarms, computedAt: new Date().toISOString() };
 }

@@ -18,7 +18,8 @@ import { FeedCell } from "@/components/orders/FeedCell";
 import { feedAdvance, pricing } from "@/lib/pricing";
 import { farmPaymentRepository } from "@/server/repositories/farm-payments";
 import { LotAdminRow, NewLotForm } from "@/components/lots/LotForms";
-import { AerialMap, Bars, FARM_SPOTS, Gauge, Glass, GlassTitle, Metric, Pill, Ring } from "@/components/panel/Dash";
+import { Bars, Gauge, Glass, GlassTitle, Metric, Pill, Ring } from "@/components/panel/Dash";
+import { LocalityPreview } from "@/components/maps/LocalityPreview";
 import { expenseCategoryLabels } from "@/lib/documents";
 import { lotDay, statusLabels } from "@/lib/lots";
 import { expenseRepository, expenseTotals, investmentRepository } from "@/server/repositories/documents";
@@ -127,7 +128,7 @@ export default async function FarmerDashboard({ searchParams }: PageProps<"/cont
   const care = (await careToday([farm.slug], { lots })).get(farm.slug) ?? [];
 
   const q = user.role === "admin" ? `?gospodarie=${farm.slug}` : "";
-  const mapLots = activeLots.filter((l) => !l.approval || l.approval.status !== "respins").slice(0, FARM_SPOTS.length);
+  const mapLots = activeLots.filter((l) => !l.approval || l.approval.status !== "respins").slice(0, 3);
 
   return (
     <Container className="py-8">
@@ -209,25 +210,12 @@ export default async function FarmerDashboard({ searchParams }: PageProps<"/cont
         <TodayQueue title="De făcut azi" items={today} empty="Totul e la zi." emptyHint="Nicio alertă, nicio livrare azi, jurnalul e completat." />
 
         <div className="grid gap-4 xl:grid-cols-[1.55fr_1fr]">
-          <AerialMap
-            src="/images/panou/gospodarie-aerian.webp"
-            className="min-h-[300px] sm:min-h-[380px] xl:min-h-[470px]"
-            pins={
-              mapLots.length
-                ? mapLots.map((l, i) => ({
-                    ...FARM_SPOTS[i],
-                    label: l.code,
-                    note: l.approval?.status === "asteapta" ? "de aprobat" : lotStatus(l) === "in-crestere" ? `ziua ${Math.max(0, lotDay(l))}` : statusLabels[lotStatus(l)],
-                    active: l.code === currentLot?.code,
-                  }))
-                : [{ ...FARM_SPOTS[2], label: farm.name, note: "fără loturi active" }]
-            }
-          >
-            <div className="absolute bottom-3 left-3 flex flex-wrap gap-2 text-xs">
-              <span className="rounded-full bg-black/45 px-3 py-1 text-white backdrop-blur-md">{farm.village}, {farm.county}</span>
-              <span className="rounded-full bg-black/45 px-3 py-1 text-white backdrop-blur-md">{activeLots.length} loturi active</span>
+          <Glass className="min-h-[300px]">
+            <GlassTitle title="Gospodăria mea, din satelit" hint={`${farm.village}, ${farm.county} · ${activeLots.length} loturi active`} right={mapLots[0] ? <Pill>{mapLots.map((l) => l.code).join(", ")}</Pill> : undefined} />
+            <div className="mt-3">
+              <LocalityPreview village={farm.village} commune={farm.commune} county={farm.county} coordinates={farm.coordinates} label={farm.name} height="h-72 sm:h-96" layer="satelit" />
             </div>
-          </AerialMap>
+          </Glass>
 
           <div className="grid content-start gap-4">
             <Glass delay={100}>

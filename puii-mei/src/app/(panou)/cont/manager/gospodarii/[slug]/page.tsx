@@ -1,3 +1,4 @@
+import { LocalityPreview } from "@/components/maps/LocalityPreview";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -55,6 +56,10 @@ export default async function ManagerFarmPage({ params, searchParams }: PageProp
       <div className="mt-4">
         <ManagerFarmDetail {...row} />
       </div>
+      <section aria-label="Zona gospodăriei" className="dash-glass mt-4 p-4 sm:p-5">
+        <p className="mb-2 text-base font-medium">Zona gospodăriei</p>
+        <LocalityPreview village={farm.village} commune={farm.commune} county={farm.county} coordinates={farm.coordinates} label={farm.name} layer="satelit" />
+      </section>
       {typeof sp.eroare === "string" && <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm font-medium text-red-800">{sp.eroare}</p>}
       {sp.salvat && <p className="mt-4 rounded-lg bg-green-50 p-3 text-sm font-medium text-green-900">Salvat. Adminul a primit notificarea.</p>}
       <section id="teren" data-manager-teren className="dash-glass mt-6 p-4 sm:p-5">

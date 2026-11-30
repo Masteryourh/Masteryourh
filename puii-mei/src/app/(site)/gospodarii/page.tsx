@@ -1,3 +1,4 @@
+import { FarmsMap } from "@/components/maps/FarmsMap";
 import type { Metadata } from "next";
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -30,6 +31,9 @@ export default async function FarmsPage() {
         <p className="mb-8 rounded-2xl bg-grain-300/30 px-4 py-3 text-sm text-forest-900">
           Faza pilot: profilurile de mai jos prezintă formatul în care vor fi publicate gospodăriile partenere.
         </p>
+        <section aria-label="Harta gospodăriilor partenere" className="mb-10">
+          <FarmsMap farms={farms} hrefOf={(slug) => `/gospodarii/${slug}`} label="Harta gospodăriilor partenere" />
+        </section>
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {farms.map((farm) => (
             <FarmCard

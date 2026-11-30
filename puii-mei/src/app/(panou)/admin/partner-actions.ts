@@ -7,6 +7,7 @@ import { farmEditSchema } from "@/lib/validation/partner";
 import { requireAdmin } from "@/server/auth";
 import { applicationRepository, investorRepository } from "@/server/repositories/applications";
 import { farmRepository } from "@/server/repositories/catalog";
+import { localityPoint } from "@/server/geo";
 import { auditNote, auditedAction } from "@/server/audit";
 
 const statuses: FarmApplicationStatus[] = ["noua", "in-evaluare", "vizita-programata", "aprobata", "respinsa"];
@@ -28,6 +29,8 @@ async function createFarmFromApplication__impl(formData: FormData) {
   if (!app) throw new Error("Solicitarea nu există");
   if (app.farmSlug) redirect(`/admin/gospodarii/${app.farmSlug}`);
   const name = app.farmName || `Gospodăria ${app.name.split(" ").at(-1)}`;
+  // Coordonatele localității, pentru hărți (căutare OpenStreetMap cu cache; aproximările pe județ nu se salvează).
+  const point = await localityPoint(app.village, app.county);
   const farm = await farmRepository.create({
     name,
     owner: app.name,
@@ -35,6 +38,7 @@ async function createFarmFromApplication__impl(formData: FormData) {
     // Teritoriul managerului local: comuna = localitatea din cerere (adminul o poate corecta în fișa gospodăriei).
     commune: app.village,
     county: app.county,
+    ...(point && !point.approx ? { coordinates: { lat: point.lat, lng: point.lng } } : {}),
     capacityPerLot: app.capacity,
     shortDescription: `Gospodărie parteneră din ${app.village}, județul ${app.county}.`,
     description: app.message || `${name} crește pui la comandă în parteneriat cu Puii mei.`,

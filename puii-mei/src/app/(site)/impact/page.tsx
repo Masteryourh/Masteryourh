@@ -6,6 +6,7 @@ import { MIN_GROUP } from "@/lib/impact";
 import { impactNow } from "@/server/impact";
 import { demoMode } from "@/server/demo-env";
 import { FarmsLine, MoneyBars, RegionTiles } from "@/components/impact/ImpactCharts";
+import { FarmsMap } from "@/components/maps/FarmsMap";
 
 export const revalidate = 300;
 export const metadata: Metadata = pageMetadata({
@@ -73,7 +74,7 @@ function Panel({ title, icon, children, caption }: { title: string; icon: string
  * Fără estimări și fără date personale; sumele sub pragul de publicare nu apar; cu DEMO pornit, totul e marcat DEMO.
  */
 export default async function ImpactPage() {
-  const [{ metrics: m, computedAt }, demo] = await Promise.all([impactNow(), demoMode()]);
+  const [{ metrics: m, farms, computedAt }, demo] = await Promise.all([impactNow(), demoMode()]);
   const money = (v: number | null) => (v === null ? BELOW : formatLei(v));
   const note = (v: number | null, text: string) => (v === null ? `sub pragul de publicare (${MIN_GROUP} gospodării)` : text);
   return (
@@ -127,8 +128,9 @@ export default async function ImpactPage() {
           <Panel title="Încasări / transferuri nete / contribuții" icon={ICON.bani} caption="Pe luni, din decontări și taxele plătite.">
             <MoneyBars months={m.months} hidden={m.revenueLei === null} />
           </Panel>
-          <Panel title="Impact regional în România" icon={ICON.casa} caption="Gospodării integrate pe regiuni de dezvoltare (schemă, nu hartă la scară).">
-            <RegionTiles regions={m.regions} total={m.farmsIntegrated} />
+          <Panel title="Impact regional în România" icon={ICON.casa} caption="Harta reală a gospodăriilor active și totalul pe regiuni de dezvoltare.">
+            <FarmsMap farms={farms} height="h-56" label="Gospodăriile active pe harta României" hrefOf={(slug) => `/gospodarii/${slug}`} />
+            <div className="mt-3"><RegionTiles regions={m.regions} total={m.farmsIntegrated} /></div>
           </Panel>
         </div>
 

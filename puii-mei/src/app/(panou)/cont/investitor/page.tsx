@@ -8,7 +8,8 @@ import { site } from "@/lib/site";
 import { farmRepository } from "@/server/repositories/catalog";
 import { documentRepository, investmentRepository } from "@/server/repositories/documents";
 import { requireUser } from "@/server/session";
-import { AerialMap, Bars, FARM_SPOTS, Gauge, Glass, GlassTitle, Metric, Pill } from "@/components/panel/Dash";
+import { Bars, Gauge, Glass, GlassTitle, Metric, Pill } from "@/components/panel/Dash";
+import { FarmsMap } from "@/components/maps/FarmsMap";
 import { growthProgress, lotDay, lotStatus, statusLabels } from "@/lib/lots";
 import { lotRepository } from "@/server/repositories/catalog";
 import { expenseRepository, expenseTotals } from "@/server/repositories/documents";
@@ -71,18 +72,12 @@ export default async function InvestorDashboard() {
 
       <section className="mt-6 space-y-4">
         <div className="grid gap-4 xl:grid-cols-[1.55fr_1fr]">
-          <AerialMap
-            src="/images/panou/gospodarie-aerian.webp"
-            className="min-h-[280px] sm:min-h-[360px] xl:min-h-[440px]"
-            pins={
-              supported.length
-                ? [
-                    ...supported.slice(0, 2).map((slug, i) => ({ ...FARM_SPOTS[i === 0 ? 2 : 1], label: farmName.get(slug) ?? slug, note: "susținută", active: i === 0 })),
-                    ...(growing ? [{ ...FARM_SPOTS[0], label: growing.code, note: statusLabels[lotStatus(growing)] }] : []),
-                  ]
-                : [{ ...FARM_SPOTS[2], label: "Gospodăriile Puii mei", note: "gospodării partenere" }]
-            }
-          />
+          <Glass className="min-h-[280px]">
+            <GlassTitle title="Gospodăriile susținute, pe hartă" hint={supported.length ? `${supported.length} gospodării` : "toate gospodăriile partenere"} />
+            <div className="mt-3">
+              <FarmsMap farms={farms.filter((f) => (supported.length ? supported.includes(f.slug) : f.active))} height="h-80 xl:h-96" label="Harta gospodăriilor susținute" />
+            </div>
+          </Glass>
           <div className="grid content-start gap-4">
             <Metric delay={100} label="Total investit (contracte semnate)" value={formatLei(counted.reduce((s, i) => s + i.amount, 0)).replace(",00", "")} pill={<Pill tone="green">{investments.filter((i) => i.status === "activa").length} active</Pill>} />
             <Glass delay={160}>
