@@ -111,3 +111,25 @@
   - T001–T014 sunt neexecutate;
   - nimic nu e marcat „validat”.
 - **Simulation Center** (`/master/simulare`, T01–T05): doar planul aprobat; implementarea vine într-un PR separat, pe o bază izolată.
+
+## Checkpoint E01–E10 și Simulation Center (30.11.2026, „Consultă și continuă”, 02:01)
+
+- **Motor economic configurabil** (`src/lib/economics.ts`):
+  - scenariile Economic / Echilibrat / Referință, plus personalizat; toate tarifele sunt în lei/kg și se pot edita;
+  - economia unui ciclu pe referința istorică (11.988 lei brut, subtotal 6.031,24, principal 1.198,80, disponibil 4.757,96 — NU profit), cu lista costurilor necunoscute;
+  - pragul de rentabilitate, convenția anuală (2.083,63 kg / gospodărie / an), logistica pe kg;
+  - sume în bani, cu teste.
+- **Piața de finanțare E06 Rev.02** (`src/lib/funding.ts`):
+  - suma reală (deviz − aport) și rezervări cu expirare, idempotente;
+  - fără suprafinanțare; delistare la 100% confirmat;
+  - finanțat → implementare → verificare → activat (activarea cere verificarea);
+  - principal distribuit proporțional, plafonat la sold (999 / 599,40 / 399,60).
+  Colectarea reală de fonduri rămâne blocată.
+- **Limita de 80 km rutieri** (`src/lib/distance-rule.ts`): eligibil / peste limită / fără rută; fără rută nu se confirmă automat.
+- **În MASTER:**
+  - Financial Balance Engine în A07;
+  - piața de finanțare în M07;
+  - Simulation Center (macheta 23): fixture determinist (10 × 3 × 40), ceas virtual (+1 / +7 / salt / reset doar DEMO cu confirmare), circuitul T001–T014 cu rezultat așteptat și observat calculat la execuție, reconciliere, cronologie, excepții X01–X09;
+  - T012 (fiscal) rămâne blocat până la reguli validate profesional;
+  - simularea rulează în browser, izolată, fără bază de date, plăți sau notificări.
+- **Project Control:** L02 și F03 trec la „testare”; restul porților rămân „nedefinit” fără dovadă.

@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import type { ModuleId } from "@/lib/ica/vama/pages";
 import { COUNTY_LABELS } from "@/lib/master/a01";
 import { REPAYMENT_MAX, REPAYMENT_MIN, TARIFFS_V2, seasonDescriptions } from "@/lib/economy-v2";
+import { FundingMarket } from "./FundingMarket";
 import {
   Actions, Bars, Calendar, Donut, Fields, Gantt, Kpis, Line, MapRO, Panel, Phone, Pipeline, Progress, Queue, Table, Tasks,
   TONE, type Cell, type Tone,
@@ -174,6 +175,7 @@ function M07() {
           <p className={`mt-3 rounded-lg border p-2 text-sm ${TONE.warn}`}>Estimare, nu garanție. Rambursarea e între {REPAYMENT_MIN} și {REPAYMENT_MAX} lei/kg, întâi din principal.</p>
         </Panel>
       </div>
+      <FundingMarket />
       <Table title="Investițiile din portofoliu" cols={["ID", "Echipament", "Capital", "Recuperat", "Sold", "Stare"]} rows={[["INV-0001", "Țarc mobil și adăpost, G-012", "10.000 lei", "4.000 lei", "6.000 lei", c("În derulare", "ok")]]} />
     </div>
   );

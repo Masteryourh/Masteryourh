@@ -54,7 +54,7 @@ export function gates(): [string, string, Status, string][] {
   const t = totals();
   return [
     ["L01", "Funcții implementate / verificate", "implementare", `${t.built}/${t.pages} pagini as-built, ${t.partial} parțial (registrul VAMA)`],
-    ["L02", "Circuit virtual validat", "nedefinit", "Simulation Center: neexecutat"],
+    ["L02", "Circuit virtual validat", "testare", "Simulation Center: circuitul rulează în browser pe logica de domeniu; T012 blocat (fiscal nevalidat); validarea fondatorului lipsește"],
     ["L03", "Reconciliere financiară", "nedefinit", "motor lei/kg implementat; circuitul complet neexecutat"],
     ["L04", "Securitate / protecția datelor", "nedefinit", "verificare dedicată neefectuată"],
     ["L05", "Validare juridică / fiscală / veterinară", "nedefinit", "profesioniști externi"],
@@ -65,7 +65,7 @@ export function gates(): [string, string, Status, string][] {
 }
 
 export const ROADMAP: [string, string, Status][] = [
-  ["F01", "ICA–VAMA", "implementare"], ["F02", "Module / interfețe critice", "implementare"], ["F03", "Pilot virtual", "aprobat"], ["F04", "Validări profesionale", "nedefinit"],
+  ["F01", "ICA–VAMA", "implementare"], ["F02", "Module / interfețe critice", "implementare"], ["F03", "Pilot virtual", "testare"], ["F04", "Validări profesionale", "nedefinit"],
   ["F05", "Organizare companie", "nedefinit"], ["F06", "Integrare gospodărie", "nedefinit"], ["F07", "Campanie / precomenzi", "nedefinit"], ["F08", "Primul ciclu real", "nedefinit"],
   ["F09", "Evaluare", "nedefinit"], ["F10", "Extindere", "nedefinit"],
 ];
