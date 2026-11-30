@@ -17,6 +17,7 @@ type Cached = { id: string; lat: number; lng: number; approx: boolean; at: strin
 const memo = new Map<string, LocalityPoint | null>();
 
 async function nominatim(village: string, county?: string): Promise<{ lat: number; lng: number } | null> {
+  if (process.env.GEOCODER === "off") return null; // CI / teste: fără rețea externă
   const q = new URLSearchParams({ q: [village, county, "România"].filter(Boolean).join(", "), format: "json", limit: "1", countrycodes: "ro" });
   try {
     const res = await fetch(`https://nominatim.openstreetmap.org/search?${q}`, {
@@ -48,8 +49,12 @@ export async function localityPoint(village: string | undefined, county?: string
     await store.transact<Cached, void>("settings", key, () => ({ patch: row, result: undefined }), row).catch(() => undefined);
     return memo.set(key, { ...found, approx: false }).get(key)!;
   }
+  // Ratare: județul, ținut doar în memoria procesului (o oră), ca o pagină cu multe localități să nu aștepte de fiecare dată.
   const seat = countySeat(county);
-  return seat ? { ...seat, approx: true } : null; // nu se reține: data viitoare se reîncearcă
+  const miss = seat ? { ...seat, approx: true } : null;
+  memo.set(key, miss);
+  setTimeout(() => memo.delete(key), 3_600_000).unref?.();
+  return miss;
 }
 
 /** Punctul unei gospodării: coordonatele ei, apoi localitatea, apoi județul. */

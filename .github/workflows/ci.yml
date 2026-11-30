@@ -58,6 +58,7 @@ jobs:
       DATABASE_URL: postgresql://postgres:postgres@localhost:5432/puii_e2e
       ADMIN_USER: admin@ci.test
       ADMIN_PASSWORD: ci-parola-de-test-1234
+      GEOCODER: "off" # fără căutări de localități în rețea în CI
       PORT: "3005"
       BASE_URL: http://localhost:3005
       # Stocarea fișierelor: server S3 de test (e2e/fake-s3.mjs, verifică semnătura SigV4); chei doar de test.
