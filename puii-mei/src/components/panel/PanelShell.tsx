@@ -9,6 +9,9 @@ import { MobileTabBar } from "./MobileTabBar";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { DemoPerspectiveBar } from "@/components/panel/DemoPerspectiveBar";
 
+/** „Ajutor”: manualul profilului, în același spațiu (adminul → Documentation Center din MASTER). */
+const helpHref = (home: string) => (home.startsWith("/cont/") ? `${home}/ajutor` : "/master/docs");
+
 /**
  * Cadrul panoului de control: fără meniul și footer-ul site-ului.
  * Bara laterală (desktop) / bara de secțiuni (telefon), utilizatorul și „Ieșire”.
@@ -44,6 +47,7 @@ export function PanelShell({
               <span className="block text-xs font-semibold">{user.name}</span>
               <span className="block text-[11px] text-slate-500">{roleLabels[user.role]}</span>
             </span>
+            <Link href={helpHref(home)} className="rounded-md border border-slate-300 px-2.5 py-1.5 text-xs font-semibold" data-help-link>Ajutor</Link>
             <a href="/" target="_blank" rel="noopener noreferrer" className="hidden text-xs text-slate-500 underline hover:text-slate-800 md:inline">Deschide website ↗</a>
             <ThemeToggle className="h-8 w-8 rounded-md border border-slate-300 bg-white hover:bg-slate-100" />
             <form action="/cont/iesire" method="post">
