@@ -19,10 +19,10 @@ export function InboxList({ items }: { items: InboxItem[] }) {
         )}
       </div>
       <p className="text-sm text-slate-500">{unread ? `${unread} necitite` : "Toate sunt citite."} Mesajele importante vin și pe e-mail (nu în DEMO).</p>
-      {!items.length && <p className="mt-6 rounded-xl bg-white p-4 text-sm text-slate-600 ring-1 ring-slate-200">Nicio notificare.</p>}
+      {!items.length && <p className="dash-glass mt-6 p-4 text-sm">Nicio notificare.</p>}
       <ul className="mt-4 space-y-2">
         {items.slice(0, 100).map((i) => (
-          <li key={i.id} data-inbox-item data-read={i.readAt ? "da" : "nu"} className={`rounded-xl p-3 text-sm ring-1 ${i.readAt ? "bg-white ring-slate-200" : "bg-amber-50/40 ring-amber-200"}`}>
+          <li key={i.id} data-inbox-item data-read={i.readAt ? "da" : "nu"} className={`dash-glass p-3 text-sm ${i.readAt ? "opacity-80" : "border-l-4 border-l-green-600"}`}>
             <p className="flex items-start gap-2">
               {i.priority === "ridicata" && <span className="mt-0.5 rounded bg-amber-100 px-1 text-[10px] font-bold text-amber-900">ATENȚIE</span>}
               {i.href ? <Link href={i.href} className="font-semibold underline">{i.title}</Link> : <span className="font-semibold">{i.title}</span>}

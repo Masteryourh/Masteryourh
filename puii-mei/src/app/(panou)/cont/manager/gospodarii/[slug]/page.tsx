@@ -57,7 +57,7 @@ export default async function ManagerFarmPage({ params, searchParams }: PageProp
       </div>
       {typeof sp.eroare === "string" && <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm font-medium text-red-800">{sp.eroare}</p>}
       {sp.salvat && <p className="mt-4 rounded-lg bg-green-50 p-3 text-sm font-medium text-green-900">Salvat. Adminul a primit notificarea.</p>}
-      <section id="teren" data-manager-teren className="mt-6 rounded-xl bg-white p-4 ring-1 ring-slate-200">
+      <section id="teren" data-manager-teren className="dash-glass mt-6 p-4 sm:p-5">
         <h2 className="text-lg font-semibold">Suprafața, măsurată în teren</h2>
         <p className="mt-1 text-sm text-slate-600">
           Declarată de gospodar: <strong>{land?.declaredM2 ? `${land.declaredM2.toLocaleString("ro-RO")} m²` : "—"}</strong> · măsurată:{" "}
@@ -68,10 +68,10 @@ export default async function ManagerFarmPage({ params, searchParams }: PageProp
           <input type="hidden" name="farmSlug" value={slug} />
           <label className="text-sm font-semibold">Suprafață măsurată (m²)<input name="fieldM2" type="number" min={50} required defaultValue={land?.fieldM2 ?? land?.declaredM2} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></label>
           <label className="text-sm font-semibold">Observații<input name="note" defaultValue={land?.fieldNote} placeholder="Ex. pășune îngrădită, acces auto" className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></label>
-          <div className="self-end"><button className="w-full rounded-lg bg-slate-800 px-4 py-2 text-sm font-semibold text-white">Trimite măsurătoarea</button></div>
+          <div className="self-end"><button className="w-full rounded-xl bg-green-700 px-4 py-2.5 text-sm font-semibold text-white">Trimite măsurătoarea</button></div>
         </form>
       </section>
-      <section id="finantare" data-manager-finantare className="mt-4 rounded-xl bg-white p-4 ring-1 ring-slate-200">
+      <section id="finantare" data-manager-finantare className="dash-glass mt-4 p-4 sm:p-5">
         <h2 className="text-lg font-semibold">Modernizare</h2>
         {!funding && <p className="mt-1 text-sm text-slate-600">Fără program de modernizare.</p>}
         {funding && (
@@ -79,11 +79,14 @@ export default async function ManagerFarmPage({ params, searchParams }: PageProp
             <p className="mt-1 text-sm text-slate-600">
               Stare: <strong data-funding-status={funding.status}>{fundingLabels[funding.status]}</strong> · finanțat {lei(funding.confirmed)} din {lei(funding.target)}
             </p>
+            <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-[var(--pd-track,#e5e7eb)]" aria-hidden>
+              <div className="h-full rounded-full bg-[linear-gradient(90deg,#16a34a,#84cc16)]" style={{ width: `${funding.target ? Math.min(100, Math.round((funding.confirmed / funding.target) * 100)) : 100}%` }} />
+            </div>
             {(funding.status === "finantat" || funding.status === "implementare") && (
               <form action={advanceFundingAction} className="mt-3 grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-[1fr_auto]">
                 <input type="hidden" name="farmSlug" value={slug} />
                 <label className="text-sm font-semibold">Constatare în teren<input name="note" placeholder="Ex. adăpost montat, țarcuri livrate" className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></label>
-                <div className="self-end"><button className="w-full rounded-lg bg-green-700 px-4 py-2 text-sm font-semibold text-white">{funding.status === "finantat" ? "Pornește implementarea" : "Lucrări gata: cer activarea"}</button></div>
+                <div className="self-end"><button className="w-full rounded-xl bg-green-700 px-4 py-2.5 text-sm font-semibold text-white">{funding.status === "finantat" ? "Pornește implementarea" : "Lucrări gata: cer activarea"}</button></div>
               </form>
             )}
           </>

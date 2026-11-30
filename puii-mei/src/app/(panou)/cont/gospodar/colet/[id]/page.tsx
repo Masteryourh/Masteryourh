@@ -7,6 +7,8 @@ import { safeEqual } from "@/server/session-token";
 import { tripleQrState } from "@/lib/delivery";
 import { formatDate } from "@/lib/format";
 import { handoverAction } from "../actions";
+import { Glass, GlassTitle, Pill } from "@/components/panel/Dash";
+import { TripleQrSteps } from "@/components/delivery/TripleQrStatus";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Predarea coletului", robots: { index: false, follow: false } };
@@ -26,21 +28,16 @@ export default async function ParcelHandoverPage({ params, searchParams }: { par
   const state = tripleQrState(parcel);
 
   return (
-    <div className="mx-auto max-w-xl px-4 pt-4 sm:px-6 sm:pt-6">
-      <h1 className="text-2xl font-semibold tracking-tight">Predarea coletului {parcel.preorderNumber}</h1>
-      <p className="text-sm text-slate-500">
-        Lot {parcel.lotCode ?? "—"} · {parcel.birds} pui{parcel.weightGrams ? ` · ${(parcel.weightGrams / 1000).toLocaleString("ro-RO")} kg` : ""} · consum până la {formatDate(parcel.expiresOn)}
-      </p>
-
-      <ol className="mt-4 grid grid-cols-3 gap-2 text-center text-xs" data-triple-qr>
-        {state.steps.map((s) => (
-          <li key={s.key} data-step={s.key} data-done={s.done ? "da" : "nu"} className={`rounded-lg p-2 ring-1 ${s.done ? "bg-green-50 text-green-900 ring-green-200" : "bg-white text-slate-600 ring-slate-200"}`}>
-            <span className="block font-semibold">{s.label}</span>
-            {s.done ? `confirmat · ${s.photos} foto` : "în așteptare"}
-          </li>
-        ))}
-      </ol>
-      {state.exceptions.length > 0 && <p role="alert" className="mt-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">Excepție: {state.exceptions.join("; ")}.</p>}
+    <div className="mx-auto max-w-xl space-y-4 px-4 pt-4 sm:px-6 sm:pt-6">
+      <Glass>
+        <GlassTitle title={`Predarea coletului ${parcel.preorderNumber}`} hint="QR „Gospodar” · Triple QR + Dual Photo" right={<Pill tone={parcel.handover ? "green" : "gold"}>{parcel.handover ? "Predat" : "De predat"}</Pill>} />
+        <dl className="mt-3 grid grid-cols-3 gap-2 text-center text-sm">
+          <div><dt className="text-xs text-[var(--pd-muted)]">Lot</dt><dd className="font-semibold">{parcel.lotCode ?? "—"}</dd></div>
+          <div><dt className="text-xs text-[var(--pd-muted)]">Pui</dt><dd className="font-semibold">{parcel.birds}{parcel.weightGrams ? ` · ${(parcel.weightGrams / 1000).toLocaleString("ro-RO")} kg` : ""}</dd></div>
+          <div><dt className="text-xs text-[var(--pd-muted)]">Consum până la</dt><dd className="font-semibold">{formatDate(parcel.expiresOn)}</dd></div>
+        </dl>
+        <div className="mt-4" data-triple-qr><TripleQrSteps state={state} /></div>
+      </Glass>
 
       {typeof sp.eroare === "string" && <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm font-medium text-red-800">{sp.eroare}</p>}
       {!valid && <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm font-medium text-red-800">Codul QR nu mai este valabil (eticheta a fost regenerată). Scanează eticheta nouă.</p>}
@@ -52,7 +49,8 @@ export default async function ParcelHandoverPage({ params, searchParams }: { par
       )}
       {valid && !parcel.handover && parcel.loaded && <p className="mt-4 rounded-lg bg-amber-50 p-3 text-sm">Curierul a ridicat deja coletul; predarea nu mai poate fi confirmată.</p>}
       {valid && !parcel.handover && !parcel.loaded && (
-        <form action={handoverAction} className="mt-4 space-y-3 rounded-xl bg-white p-4 ring-1 ring-slate-200" data-handover-form>
+        <form action={handoverAction} className="dash-glass space-y-3 p-4 sm:p-5" data-handover-form>
+          <p className="text-base font-medium">Fotografiază coletul și confirmă</p>
           <input type="hidden" name="id" value={parcel.id} />
           <input type="hidden" name="t" value={token} />
           <label className="block text-sm font-semibold">
@@ -63,7 +61,7 @@ export default async function ParcelHandoverPage({ params, searchParams }: { par
             Observații (opțional)
             <input name="note" maxLength={300} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
           </label>
-          <button className="w-full rounded-lg bg-green-700 px-4 py-2.5 text-sm font-semibold text-white">Confirm predarea coletului</button>
+          <button className="flex w-full items-center justify-center gap-2 rounded-xl bg-green-700 px-4 py-3 text-base font-semibold text-white"><svg aria-hidden viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="3"><path d="M5 12l5 5 9-10" /></svg>Confirm predarea coletului</button>
         </form>
       )}
     </div>

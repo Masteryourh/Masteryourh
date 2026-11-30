@@ -71,3 +71,10 @@ Siguranță: catalogul demo se mai inserează doar la prima trecere pe turn, dec
 readuce gospodăriile demo. Teste: `inbox.test`, `e2e/notificari`, upgrade v2 → v3 verificat local.
 ## Optimizare — 30.11.2026
 Admin › Documente: cheltuielile citite o singură dată (nu o interogare pe gospodărie), totul în paralel.
+
+## Grafica după machete pentru fazele noi — 30.11.2026, 20:40
+Cererea fondatorului: „pentru fiecare modifică grafica după cum e macheta”. `/impact` după macheta 21 (hero, 4 + 3
+indicatori cu pictograme și marcaj DEMO, clarificarea, 3 panouri: evoluția gospodăriilor, încasări / transferuri /
+contribuții pe luni, schema pe regiuni de dezvoltare, banda de metodologie); contribuțiile achitate statului (taxe cu
+document fiscal) și profitul „în validare” adăugate. Pașaportul comenzii cu etapele clientului (macheta 07); Triple QR ca
+etape cu pictograme; predarea coletului, cererile și secțiunile managerului, notificările în stilul panourilor (06/05).

@@ -447,7 +447,7 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/co
           </section>
         )}
         <div className="mt-8">
-          <OrderPassport passport={passport} />
+          <OrderPassport passport={passport} number={order.number} />
         </div>
       </Container>
     </ClientShell>

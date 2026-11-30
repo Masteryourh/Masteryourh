@@ -26,6 +26,7 @@ Verifică starea salvării, raportează diferențele cu ID și dată (fără sec
 
 
 ### Impactul nostru (as-built, 30.11.2026)
-`/impact` (link în subsol): gospodării integrate și active, comune, modernizări finanțate / activate, kg livrate și
-decontate, încasări efective, disponibil net pentru gospodării, capital investit. Doar fapte înregistrate; o sumă care ar
+`/impact` (link în subsol, după macheta 21): gospodării active, încasări, sume nete către gospodari, contribuții achitate
+statului, capital investit, profit net contabil (după validare), kg comercializate; evoluția gospodăriilor, sumele pe luni
+și distribuția pe regiuni de dezvoltare. Doar fapte înregistrate; o sumă care ar
 descrie mai puțin de 3 gospodării nu se publică; cu DEMO pornit, pagina spune că cifrele nu sunt rezultate.

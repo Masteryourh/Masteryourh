@@ -115,7 +115,7 @@ export default async function AdminOrderPage({ params }: PageProps<"/admin/comen
       </div>
 
       <div className="mt-4">
-        <OrderPassport passport={passport} />
+        <OrderPassport passport={passport} number={order.number} />
       </div>
 
       {parts.length > 0 && (
