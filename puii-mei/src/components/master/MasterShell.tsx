@@ -37,7 +37,7 @@ export function MasterShell({ children }: { children: ReactNode }) {
   const path = usePathname();
   const seg = path.split("/").filter(Boolean); // ["master", "m02", "a05"]
   const mod = (seg[1]?.toUpperCase() as ModuleId | undefined) ?? (path === "/master" ? "M02" : undefined);
-  const special = seg[1] === "vama" ? "VAMA" : seg[1] === "builder" ? "Interface Builder" : seg[1] === "audit" ? "Audit General" : seg[1] === "control" ? "Project Control" : seg[1] === "simulare" ? "Simulation Center" : null;
+  const special = seg[1] === "vama" ? "VAMA" : seg[1] === "builder" ? "Interface Builder" : seg[1] === "audit" ? "Audit General" : seg[1] === "control" ? "Project Control" : seg[1] === "simulare" ? "Simulation Center" : seg[1] === "demo" ? "Conturi DEMO" : seg[1] === "docs" ? "Documentation Center" : null;
   const activeModule = special ? null : mod && MODULES[mod] ? mod : null;
   const pageId = path === "/master" ? "A01" : seg[2]?.toUpperCase();
   const page = PAGES.find((p) => p.id === pageId);
@@ -73,6 +73,12 @@ export function MasterShell({ children }: { children: ReactNode }) {
           </Link>
           <Link href="/master/simulare" aria-current={special === "Simulation Center" ? "page" : undefined} className="flex items-center gap-2.5 rounded-lg px-3 py-1.5 text-[var(--m-muted)] hover:bg-white/5 hover:text-white">
             <Icon d="M8 5v14l11-7z" /> Simulation Center
+          </Link>
+          <Link href="/master/demo" aria-current={special === "Conturi DEMO" ? "page" : undefined} className="flex items-center gap-2.5 rounded-lg px-3 py-1.5 text-[var(--m-muted)] hover:bg-white/5 hover:text-white">
+            <Icon d="M16 11a4 4 0 10-8 0M4 20a8 8 0 0116 0M19 8v6M22 11h-6" /> Conturi DEMO
+          </Link>
+          <Link href="/master/docs" aria-current={special === "Documentation Center" ? "page" : undefined} className="flex items-center gap-2.5 rounded-lg px-3 py-1.5 text-[var(--m-muted)] hover:bg-white/5 hover:text-white">
+            <Icon d="M4 4h10l6 6v10H4zM14 4v6h6M8 14h8M8 17h5" /> Documentation Center
           </Link>
           <Link href="/master/builder" aria-current={special === "Interface Builder" ? "page" : undefined} className="flex items-center gap-2.5 rounded-lg px-3 py-1.5 text-[var(--m-muted)] hover:bg-white/5 hover:text-white">
             <Icon d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5" /> Interface Builder

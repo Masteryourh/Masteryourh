@@ -1,4 +1,5 @@
 import "server-only";
+import { demoActive } from "@/lib/demo-guard";
 
 /**
  * Trimitere de emailuri prin Resend (https://resend.com), activă doar dacă sunt
@@ -6,6 +7,8 @@ import "server-only";
  * Fără ele, emailul nu se trimite, iar linkurile rămân disponibile în conturi.
  */
 export function emailEnabled() {
+  // Mediul DEMO nu trimite niciodată mesaje reale (src/server/demo-env.ts).
+  if (demoActive(process.env)) return false;
   return Boolean(process.env.RESEND_API_KEY && process.env.EMAIL_FROM);
 }
 

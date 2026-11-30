@@ -21,3 +21,11 @@ Dosar de lucru v0.1, 30.11.2026. 17 dosare, manuale individuale, 24 machete. Spe
 - [D17 Changelog Decisions](D17_Changelog_Decisions/README.md)
 
 Sursă: documentele master actualizate la checkpoint E01–E10, E06 Rev.02. În contradicții decizia ulterioară prevalează; nu se rescrie istoricul. Claude completează documentația as-built pe baza codului, nu inventează rute sau rezultate de test.
+
+## As-built (generat din cod, verificat de teste)
+- [D05 Roluri, adrese și Ajutor](D05_User_Manuals/AS_BUILT_Roluri_si_rute.md)
+- [D08 Rute și pagini pe module](D08_Software_Architecture/AS_BUILT_Rute_si_pagini.md)
+- [D09 Dicționarul bazei de date](D09_Database_Documentation/AS_BUILT_Dictionar_DB.md)
+- [D10 Mediul DEMO: instalare, acces, reset](D10_Technical_Administration/MEDIU_DEMO.md)
+
+Regula fondatorului (30.11.2026): **nicio modificare funcțională fără actualizarea documentației aferente.** Documentele AS-BUILT se regenerează cu `npm run docs:as-built`; testul `src/lib/docs/as-built.test.ts` pică dacă sunt învechite.

@@ -1,10 +1,13 @@
 import "server-only";
+import { demoActive } from "@/lib/demo-guard";
 
 /**
  * Trimitere SMS prin Twilio (https://www.twilio.com), activă doar dacă sunt setate
  * TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN și TWILIO_FROM (numărul sau numele expeditorului).
  */
 export function smsEnabled() {
+  // Mediul DEMO nu trimite niciodată mesaje reale (src/server/demo-env.ts).
+  if (demoActive(process.env)) return false;
   return Boolean(process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN && process.env.TWILIO_FROM);
 }
 
