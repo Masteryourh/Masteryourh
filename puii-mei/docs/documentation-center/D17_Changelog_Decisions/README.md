@@ -46,3 +46,8 @@ specificația exactă. Nu s-a pornit circuitul live, nu s-au șters date, nu s-a
 Cererea fondatorului: bara cu paginile modulului (A01 … A20) rămâne fixă sus, fără derulare orizontală (se așază pe mai
 multe rânduri), iar paginile modulului activ apar și în panoul din stânga, sub ramura lui. Cod: `MasterShell.tsx`;
 test: `e2e/master-a01.spec.ts`. Manual: D05 `MASTER.md`.
+
+## UI11 Triple QR + Dual Photo — 30.11.2026 (#149)
+Al treilea cod pe etichetă (gospodar) pentru predarea din gospodărie, cu fotografie; corelare cu ridicarea curierului
+și primirea clientului; ridicarea fără predare = excepție auditată (nu blochează); stare comună în Admin › Livrări.
+Mandat fondator 16:35: Claude completează, revizuiește și gestionează singur implementarea, cu teste pe faze.

@@ -35,3 +35,7 @@ Interogări rapide VAMA, rapoarte pe lot/perioadă/tip, preferințe notificări,
 ### Încheiere și suport
 Verifică starea salvării, raportează diferențele cu ID și dată (fără secrete), deconectează la terminare pe dispozitive comune. Capturi as-built, rute și procedură de recuperare: restante.
 
+
+### Triple QR — predarea coletului (as-built, 30.11.2026)
+Eticheta are 3 coduri: GOSPODAR, CURIER, CLIENT. La predare scanezi QR-ul „Gospodar” (deschide `/cont/gospodar/colet/…`,
+cu contul tău), fotografiezi coletul închis și confirmi. Dacă eticheta se regenerează, codul vechi nu mai merge.

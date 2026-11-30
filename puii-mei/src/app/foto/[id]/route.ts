@@ -4,6 +4,7 @@ import { courierAuthorized } from "@/server/courier-session";
 import { canManageFarm } from "@/server/delivery";
 import { parcelRepository, photoRepository, tourRepository } from "@/server/repositories/delivery";
 import { getCurrentUser } from "@/server/session";
+import { safeEqual } from "@/server/session-token";
 import { lotRepository } from "@/server/repositories/catalog";
 import { preorderRepository } from "@/server/repositories/preorders";
 
@@ -35,7 +36,7 @@ export async function GET(req: NextRequest, ctx: RouteContext<"/foto/[id]">) {
   const clientToken = req.nextUrl.searchParams.get("c");
   const allowed =
     (user && farmSlug && canManageFarm(user, farmSlug)) ||
-    (parcel && clientToken && clientToken === parcel.clientToken) ||
+    (parcel && clientToken && safeEqual(clientToken, parcel.clientToken)) ||
     (tour && (await courierAuthorized(tour)));
   if (!allowed) return new NextResponse("Neautorizat", { status: 401 });
 

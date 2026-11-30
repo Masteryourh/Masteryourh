@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Container } from "@/components/ui/Container";
 import { TourDetail } from "@/components/delivery/TourDetail";
 import { PhotoCompare } from "@/components/delivery/PhotoCompare";
+import { TripleQrStatus } from "@/components/delivery/TripleQrStatus";
 import { ratingTargets } from "@/lib/delivery";
 import { tourRepository } from "@/server/repositories/delivery";
 import { loadTourView } from "@/server/tour-view";
@@ -44,6 +45,9 @@ export default async function AdminTourPage({ params }: PageProps<"/admin/livrar
                   {parcel.ratings.comment ? ` · „${parcel.ratings.comment}”` : ""}
                 </p>
               )}
+              <div className="mt-2">
+                <TripleQrStatus parcel={parcel} showHandoverPhoto />
+              </div>
               <div className="mt-3">
                 <PhotoCompare loadIds={parcel.loaded?.photoIds} clientIds={parcel.answers?.photoIds} />
               </div>

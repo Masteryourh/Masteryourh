@@ -89,3 +89,30 @@ export function ratingState(p: Parcel, now = new Date()): RatingState {
   if (!p.ratingToken || !p.ratingExpiresAt) return "indisponibil";
   return now > new Date(p.ratingExpiresAt) ? "expirat" : "asteapta";
 }
+
+/** Un pas din Triple QR + Dual Photo (UI11): cine confirmă, dacă a confirmat, câte fotografii. */
+export interface QrStep {
+  key: "gospodar" | "curier" | "client";
+  label: string;
+  done: boolean;
+  at?: string;
+  photos: number;
+}
+
+/**
+ * Starea celor trei confirmări ale aceluiași colet: gospodarul îl predă (QR „Gospodar” + fotografie), curierul îl ridică
+ * (QR „Curier” + fotografii) și îl predă (semnătură), clientul îl primește (QR „Client” + fotografii). Dual Photo =
+ * dovadă foto la preluare și la primire. `exceptions` = pași sărițiți, de verificat (nu blochează livrarea).
+ */
+export function tripleQrState(p: Pick<Parcel, "farmToken" | "handover" | "loaded" | "delivered" | "submittedAt" | "answers">) {
+  const steps: QrStep[] = [
+    { key: "gospodar", label: "Gospodar: predare", done: Boolean(p.handover), at: p.handover?.at, photos: p.handover ? 1 : 0 },
+    { key: "curier", label: "Curier: ridicare", done: Boolean(p.loaded), at: p.loaded?.at, photos: p.loaded?.photoIds.length ?? 0 },
+    { key: "client", label: "Client: primire", done: Boolean(p.submittedAt), at: p.submittedAt, photos: p.answers?.photoIds?.length ?? 0 },
+  ];
+  const exceptions: string[] = [];
+  if (p.farmToken && p.loaded && !p.handover) exceptions.push("ridicat fără predarea confirmată de gospodar");
+  if (p.delivered && !p.loaded) exceptions.push("predat fără ridicare înregistrată");
+  const dualPhoto = (steps[0].photos > 0 || steps[1].photos > 0) && steps[2].photos > 0;
+  return { steps, exceptions, dualPhoto, complete: steps.every((s) => s.done) && exceptions.length === 0 };
+}

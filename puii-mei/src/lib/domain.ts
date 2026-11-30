@@ -237,7 +237,11 @@ export interface Parcel {
   version: number;
   clientToken: string;
   courierToken: string;
-  replacedTokens: { clientToken: string; courierToken: string; replacedAt: string }[];
+  /** Triple QR (UI11): al treilea cod, al gospodarului, pentru predarea coletului din gospodărie. Lipsă pe etichetele vechi. */
+  farmToken?: string;
+  replacedTokens: { clientToken: string; courierToken: string; farmToken?: string; replacedAt: string }[];
+  /** Predarea din gospodărie (gospodarul scanează QR-ul „Gospodar”): fotografia coletului închis = prima dovadă foto. */
+  handover?: { at: string; by: string; photoId: string; note?: string };
   createdAt: string;
   createdBy: string;
   /** Data limită de consum, tipărită pe etichetă (YYYY-MM-DD). */

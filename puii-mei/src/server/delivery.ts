@@ -81,9 +81,11 @@ export async function generateLabel(preorderId: string, user: User, { regenerate
       version: existing.version + 1,
       clientToken: newToken(),
       courierToken: newToken(),
+      farmToken: newToken(),
+      handover: undefined,
       replacedTokens: [
         ...existing.replacedTokens,
-        { clientToken: existing.clientToken, courierToken: existing.courierToken, replacedAt: new Date().toISOString() },
+        { clientToken: existing.clientToken, courierToken: existing.courierToken, farmToken: existing.farmToken, replacedAt: new Date().toISOString() },
       ],
       createdAt: new Date().toISOString(),
       createdBy: actorOf(user),
@@ -99,6 +101,7 @@ export async function generateLabel(preorderId: string, user: User, { regenerate
     version: 1,
     clientToken: newToken(),
     courierToken: newToken(),
+    farmToken: newToken(),
     replacedTokens: [],
     createdAt: new Date().toISOString(),
     createdBy: actorOf(user),
@@ -346,6 +349,28 @@ export async function loadParcel(tour: Tour, parcel: Parcel, data: { temp: numbe
   if (parcel.loaded) throw new Error("Coletul a fost deja încărcat");
   await parcelRepository.update(parcel.id, { loaded: { at: new Date().toISOString(), ...data } });
   await log(tour, "incarcare", courierActor(tour), `Colet ${parcel.preorderNumber} încărcat, ${data.temp} °C, ${data.photoIds.length} fotografii.`, { lat: data.lat, lng: data.lng, alert: !tempOk(data.temp) });
+  // Triple QR: ridicarea fără predarea confirmată de gospodar nu se blochează (livrarea continuă), dar rămâne excepție auditată.
+  if (parcel.farmToken && !parcel.handover) {
+    await log(tour, "exceptie-qr", courierActor(tour), `Excepție: coletul ${parcel.preorderNumber} a fost ridicat fără confirmarea gospodarului (QR „Gospodar”).`, { alert: true });
+  }
+}
+
+/**
+ * Triple QR · predarea din gospodărie: gospodarul (sau adminul) scanează QR-ul „Gospodar” de pe etichetă și fotografiază
+ * coletul închis. Codul e comparat în timp constant; un cod înlocuit (etichetă regenerată) nu mai e valabil.
+ */
+export async function handoverParcel(parcel: Parcel, token: string, user: User, data: { photoId: string; note?: string }) {
+  if (!parcel.farmToken || !safeEqual(parcel.farmToken, token)) throw new Error("Codul QR nu este valid pentru acest colet");
+  if (!canManageFarm(user, parcel.farmSlug)) throw new Error("Neautorizat");
+  if (parcel.handover) throw new Error("Predarea a fost deja confirmată");
+  if (parcel.loaded) throw new Error("Coletul a fost deja ridicat de curier");
+  const handover = { at: new Date().toISOString(), by: actorOf(user), photoId: data.photoId, ...(data.note ? { note: data.note } : {}) };
+  const updated = await parcelRepository.update(parcel.id, { handover });
+  if (parcel.tourId) {
+    const tour = await tourRepository.byId(parcel.tourId);
+    if (tour) await log(tour, "predare-gospodar", actorOf(user), `Colet ${parcel.preorderNumber} predat din gospodărie (QR „Gospodar”, cu fotografie).`);
+  }
+  return updated ?? { ...parcel, handover };
 }
 
 export async function deliverParcel(
