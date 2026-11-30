@@ -16,3 +16,8 @@ Orice PR funcțional actualizează documentele afectate, ID cerință, descriere
 
 ## Registru deschis
 Validări juridice/fiscale/veterinare; rute și conturi DEMO; schema completă as-built; proceduri de backup/restaurare testate; facturi și costuri reale; capturi interfețe live.
+
+## As-built — 30.11.2026 (Claude)
+- #139 Economie E01–E10: scenarii lei/kg configurabile, Balance Engine, piața de finanțare fără suprafinanțare, regula de 80 km; Simulation Center funcțional (circuit T001–T014, excepții). D02 / D14.
+- Mediul DEMO (mandat 7265032314): gardă, conturi pe roluri reale, comutare de perspectivă auditată, link de activare unic, reset, mesaje oprite. D10 `MEDIU_DEMO.md`.
+- Documentation Center în MASTER (`/master/docs`) și **Ajutor** pe fiecare cont (manualul profilului din D05). Documente AS-BUILT generate din cod (D05 roluri, D08 rute, D09 dicționar DB) + test de actualitate: **nicio modificare funcțională fără documentația aferentă**.

@@ -9,6 +9,7 @@ export default async function ManagerLayout({ children }: LayoutProps<"/cont/man
   const items: PanelNavItem[] = [
     { href: "/cont/manager", label: "Astăzi în teritoriu", short: "Azi", icon: "azi", exact: true, tab: true },
     { href: "/cont/manager/comenzi", label: "Comenzi în teritoriu", short: "Comenzi", icon: "comenzi", tab: true },
+    { href: "/cont/manager/ajutor", label: "Ajutor", icon: "ajutor" },
   ];
   // nav-permis: întoarcerea explicită în Admin (doar pentru administrator).
   if (user.role === "admin") items.push({ href: "/admin", label: "← Panou admin", short: "Admin", icon: "inapoi" });

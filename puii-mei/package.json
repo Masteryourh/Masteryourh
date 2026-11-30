@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "test": "node --experimental-strip-types --test 'src/**/*.test.ts'",
+    "docs:as-built": "node --experimental-strip-types scripts/docs/as-built.ts",
     "test:e2e": "playwright test",
     "typecheck": "next typegen && tsc --noEmit",
     "test:sql-target": "node db/target/harness/run.mjs",

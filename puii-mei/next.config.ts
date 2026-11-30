@@ -34,6 +34,12 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Documentation Center: Markdown-ul din repo se citește la rulare (MASTER, „Ajutor” pe rol).
+  outputFileTracingIncludes: {
+    "/master/docs/[[...path]]": ["./docs/documentation-center/**/*.md"],
+    "/cont/*/ajutor": ["./docs/documentation-center/**/*.md"],
+    "/livrare/ajutor": ["./docs/documentation-center/**/*.md"],
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

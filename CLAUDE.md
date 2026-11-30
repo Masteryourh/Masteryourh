@@ -19,3 +19,10 @@
 - Utilizatorul a cerut (23 nov. 2026): **ChatGPT se ține mereu la curent cu progresul**, fără să mai fie cerut.
   După fiecare PR deschis / unit sau pas important, Claude scrie pe GitHub un comentariu de stadiu (în PR-ul curent):
   ce s-a făcut, teste, ce e deschis, următorul pas. Regulile de lucru: `puii-mei/docs/TEAM-WORKFLOW.md`.
+
+## Documentație (regulă permanentă, fondator 30.11.2026)
+- **Nicio modificare funcțională a platformei fără actualizarea documentației aferente** din
+  `puii-mei/docs/documentation-center/` (D01–D17), în același PR.
+- Documentele AS-BUILT (roluri, rute, dicționar DB) se regenerează cu `npm run docs:as-built`; testul
+  `src/lib/docs/as-built.test.ts` pică dacă sunt învechite.
+- Documentation Center e în MASTER (`/master/docs`); fiecare cont are „Ajutor” cu manualul profilului (D05).

@@ -7,6 +7,7 @@ import { PanelCrumbs } from "./PanelCrumbs";
 import { GlassRail } from "./GlassRail";
 import { MobileTabBar } from "./MobileTabBar";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
+import { DemoPerspectiveBar } from "@/components/panel/DemoPerspectiveBar";
 
 /**
  * Cadrul panoului de control: fără meniul și footer-ul site-ului.
@@ -50,6 +51,7 @@ export function PanelShell({
             </form>
           </div>
         </header>
+        <DemoPerspectiveBar user={user} />
         {/* Telefon: bara de jos ca într-o aplicație; de la sm în sus: bara „sticlă” flotantă (restrânsă / extinsă). */}
         <GlassRail items={items} label={title} userName={user.name} userRole={roleLabels[user.role]} />
         <main id="continut" className="min-w-0 flex-1 pb-[calc(env(safe-area-inset-bottom)+6rem)] sm:pb-10">
@@ -93,6 +95,7 @@ export function PanelShell({
         </div>
       </aside>
       <main id="continut" className="min-w-0 flex-1 pb-10">
+        <DemoPerspectiveBar user={user} />
         <Suspense fallback={null}><PanelCrumbs /></Suspense>
         {children}
       </main>

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Container } from "@/components/ui/Container";
@@ -58,6 +59,7 @@ export default async function CourierTourPage({ params }: PageProps<"/livrare/[t
       <Container className="max-w-2xl py-6">
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-grain-600">Tura de livrare</p>
         <h1 className="mt-1 font-mono text-2xl font-semibold">{tour.code}</h1>
+        <Link href="/livrare/ajutor" className="float-right text-xs underline">Ajutor</Link>
         <p className="mt-1 text-sm text-muted">
           {view.farmName} · {tour.date} · {tour.parcelIds.length} colete · {tourStatusLabels[tour.status]}
         </p>
