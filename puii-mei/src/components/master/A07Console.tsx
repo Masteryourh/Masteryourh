@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { CATEGORY_LABEL, STATUS_LABEL, a07Kpis, formatLei, type A07Data, type TxCategory } from "@/lib/master/a07";
 import { REPAYMENT_MAX, REPAYMENT_MIN, TARIFFS_V2 } from "@/lib/economy-v2";
+import { BalanceEngine } from "./BalanceEngine";
 
 /** MASTER/A07 — Financiar (DATE DEMO): KPI, cash flow, unit economics lei/kg, decontări loturi, tranzacții. */
 const CAT_CLASS: Record<TxCategory, string> = {
@@ -81,6 +82,8 @@ export function A07Console({ data }: { data: A07Data }) {
         </div>
         <p className="m-muted mt-2 text-xs">Fără comision procentual. Disponibilul înainte de costuri nu e profit.</p>
       </section>
+
+      <BalanceEngine />
 
       <section className="m-panel p-3" aria-label="Tranzacții">
         <div className="mb-2 flex flex-wrap items-center gap-2">

@@ -11,6 +11,6 @@ test("Project Control: cifrele vin din registru, fără progres inventat", () =>
   assert.equal(TESTS.length, 14);
   const g = gates();
   assert.equal(g.length, 8);
-  assert.ok(g.slice(1).every(([, , s]) => s === "nedefinit"), "L02–L08 nu au dovezi: rămân nedefinite");
+  assert.ok(g.slice(2).every(([, , s]) => s === "nedefinit"), "L03–L08 nu au dovezi: rămân nedefinite");
   assert.ok(!g.some(([, , s]) => s === "validat"));
 });

@@ -36,5 +36,5 @@ test("Project Control: porți L01–L08, teste neexecutate, fără „validat”
   await expect(a.locator("[data-gates] [data-status=validat]")).toHaveCount(0);
   await expect(a.locator("[aria-label='Testare T001–T014'] [data-status=nedefinit]")).toHaveCount(14);
   await a.goto("/master/simulare");
-  await expect(a.locator("[data-master-page=SIMULARE]")).toContainText("în pregătire");
+  await expect(a.locator("[data-master-page=SIMULARE]")).toContainText("DEMO IZOLAT");
 });
