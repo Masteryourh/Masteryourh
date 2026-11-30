@@ -87,6 +87,8 @@ export const TABLES: TableSpec[] = [
   { collection: "outbox", table: "control.outbox", cols: [t("status"), t("kind"), n("attempts"), ts("createdAt"), ts("nextAttemptAt"), ts("sentAt")] },
   { collection: "rate-limits", table: "control.rate_limits", cols: [] },
   { collection: "digest-log", table: "control.digest_log", cols: [] },
+  // UI06 Notification Center (v3): cutia din aplicație a unui utilizator; id = id-ul utilizatorului (sau „env-admin”).
+  { collection: "inbox", table: "control.inbox", cols: [] },
   // proiectii
   { collection: "read-models", table: "proiectii.read_models", cols: [ts("computedAt")] },
 ];

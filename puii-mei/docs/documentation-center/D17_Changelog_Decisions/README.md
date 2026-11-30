@@ -62,3 +62,10 @@ Admin › Comenzi; estimările viitoare marcate. Teste: `passport.test` (unit), 
 ## UI15 „Impactul nostru” — 30.11.2026 (#151)
 Pagina publică `/impact`, distinctă de `/cifre`: indicatori agregați reali (decontări, investiții semnate, modernizări),
 prag de publicare 3 gospodării, simularea exclusă, banner DEMO. Teste: `impact.test`, `e2e/impact`.
+
+## UI06 Notification Center — 30.11.2026 (#152)
+Cutia din aplicație per utilizator: tabelul nou `control.inbox` (turnul ICA v3, upgrade idempotent; un rând per
+utilizator, plafonat la 200, actualizat atomic), alimentată de aceleași notificări ca e-mailul; clopoțel cu contor în
+antet, lista pe `/notificari` (adminul: `/admin/notificari`, în spațiul lui). Excepțiile Triple QR notifică adminii.
+Siguranță: catalogul demo se mai inserează doar la prima trecere pe turn, deci o versiune nouă după golirea bazei nu
+readuce gospodăriile demo. Teste: `inbox.test`, `e2e/notificari`, upgrade v2 → v3 verificat local.

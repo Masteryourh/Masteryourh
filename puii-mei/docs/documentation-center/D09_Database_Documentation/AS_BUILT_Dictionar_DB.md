@@ -412,6 +412,12 @@ Fiecare colecție e un tabel tipizat într-un compartiment (schemă). Cheile nem
 |---|---|---|---|
 | id | id | text | cheie primară |
 
+## control.inbox — colecția `inbox`
+
+| Cheie JSON | Coloană | Tip | Legătură |
+|---|---|---|---|
+| id | id | text | cheie primară |
+
 ## proiectii.read_models — colecția `read-models`
 
 | Cheie JSON | Coloană | Tip | Legătură |

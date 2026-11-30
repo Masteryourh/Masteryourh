@@ -23,3 +23,9 @@ Conectare prin ruta confirmată și credențiale furnizate securizat; conturi DE
 - [Marketing](M15_Marketing.md)
 - [Juridic](M16_Juridic.md)
 - [MASTER](MASTER.md)
+
+## Notificări în aplicație (as-built, 30.11.2026)
+În antetul fiecărui cont, clopoțelul arată câte notificări necitite ai și deschide lista (`/notificari`; adminul:
+`/admin/notificari`): cele mai noi 100, „ATENȚIE” pentru excepții, legătura spre locul potrivit, „Marchează toate citite”
+sau „Marchează citită” pe fiecare. Adminii primesc ce primeau pe e-mail;
+gospodarii și managerii comunei, mesajele gospodăriei; clientul cu cont, evenimentele comenzii. Nu pleacă mesaje reale în DEMO.
