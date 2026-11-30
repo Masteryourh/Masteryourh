@@ -31,11 +31,13 @@ test("notificare în aplicație pentru admin, cu legătură și marcare ca citit
   await admin.waitForURL((u) => u.pathname.startsWith("/admin"));
   const bell = admin.locator("[data-inbox]").first();
   await expect(bell.locator("[data-inbox-unread]")).toBeVisible();
-  await bell.locator("summary").click();
-  const item = bell.locator("[data-inbox-item]", { hasText: name }).first();
+  await bell.click();
+  await admin.waitForURL("**/admin/notificari");
+  const item = admin.locator("[data-inbox-item]", { hasText: name }).first();
   await expect(item).toHaveAttribute("data-read", "nu");
   await expect(item.locator("a")).toHaveAttribute("href", "/admin/parteneri");
-  await bell.getByRole("button", { name: "Marchează toate citite" }).click();
-  await admin.reload();
+  await admin.getByRole("button", { name: "Marchează toate citite" }).click();
+  await expect(admin.getByText("Toate sunt citite.")).toBeVisible();
+  await admin.goto("/admin");
   await expect(admin.locator("[data-inbox]").first().locator("[data-inbox-unread]")).toHaveCount(0);
 });

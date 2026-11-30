@@ -24,7 +24,7 @@ export interface Queryable {
  * Versiunea turnului. O versiune nouă (tabele noi, ex. 2 = decontul lei/kg) reia pașii idempotenți: tabelele și
  * constrângerile lipsă se creează, cele existente rămân; raportul trecerii inițiale (`turn-migrare`) rămâne neatins.
  */
-export const TURN_VERSION = 2;
+export const TURN_VERSION = 3;
 export type TurnReport = {
   version: number;
   at: string;
@@ -66,7 +66,9 @@ export async function migrateToTurn(c: Queryable, { dropLegacy = true } = {}): P
 
   // Catalogul din cod: gospodăriile (dacă lipsesc din bază) și zonele (contopite cu modificările din admin).
   let fromCatalog = 0;
-  const empty = !legacy && Number((await c.query(`SELECT count(*) AS n FROM productie.farm_profiles`)).rows[0].n) === 0;
+  // Catalogul demo intră doar la prima trecere: după o golire a bazei (MASTER), o versiune nouă nu-l readuce.
+  const firstTurn = (await c.query(`SELECT 1 FROM control.settings WHERE id = 'turn-migrare'`)).rows.length === 0;
+  const empty = !legacy && firstTurn && Number((await c.query(`SELECT count(*) AS n FROM productie.farm_profiles`)).rows[0].n) === 0;
   if (legacy || empty) {
     for (const f of catalogFarms) {
       const r = await c.query(

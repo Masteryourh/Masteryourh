@@ -8,8 +8,8 @@ import { store } from "@/server/db/store";
  * UI06 · Notification Center, partea de server: livrarea în cutia din aplicație (un document per utilizator, actualizat
  * atomic prin `store.transact`) și destinatarii pe rol. O eroare aici nu oprește operațiunea care a notificat.
  */
-const COLLECTION = "read-models";
-const key = (userId: string) => `inbox:${userId}`;
+const COLLECTION: string = "inbox"; // control.inbox (turn v3); id = id-ul utilizatorului
+const key = (userId: string) => userId;
 const empty = (userId: string): Inbox => ({ id: key(userId), items: [] });
 
 export async function inboxOf(userId: string): Promise<InboxItem[]> {

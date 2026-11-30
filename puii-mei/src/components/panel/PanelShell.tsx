@@ -49,7 +49,7 @@ export function PanelShell({
               <span className="block text-[11px] text-slate-500">{roleLabels[user.role]}</span>
             </span>
             <Suspense fallback={null}>
-              <InboxBell userId={user.id} />
+              <InboxBell userId={user.id} href={home === "/admin" ? "/admin/notificari" : "/notificari"} />
             </Suspense>
             <Link href={helpHref(home)} className="rounded-md border border-slate-300 px-2.5 py-1.5 text-xs font-semibold" data-help-link>Ajutor</Link>
             <a href="/" target="_blank" rel="noopener noreferrer" className="hidden text-xs text-slate-500 underline hover:text-slate-800 md:inline">Deschide website ↗</a>
@@ -80,7 +80,7 @@ export function PanelShell({
           </Link>
           <div className="flex items-center gap-2 lg:hidden">
             <Suspense fallback={null}>
-              <InboxBell userId={user.id} />
+              <InboxBell userId={user.id} href={home === "/admin" ? "/admin/notificari" : "/notificari"} />
             </Suspense>
             <ThemeToggle className="h-7 w-7 rounded-md border border-slate-300 bg-white" />
             <form action="/cont/iesire" method="post">

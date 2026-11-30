@@ -25,6 +25,7 @@ Conectare prin ruta confirmată și credențiale furnizate securizat; conturi DE
 - [MASTER](MASTER.md)
 
 ## Notificări în aplicație (as-built, 30.11.2026)
-În antetul fiecărui cont, clopoțelul arată notificările (cele mai noi 12, contor de necitite, „ATENȚIE” pentru excepții)
-cu legătura spre locul potrivit; „Marchează toate citite” sau „citită” pe fiecare. Adminii primesc ce primeau pe e-mail;
+În antetul fiecărui cont, clopoțelul arată câte notificări necitite ai și deschide lista (`/notificari`; adminul:
+`/admin/notificari`): cele mai noi 100, „ATENȚIE” pentru excepții, legătura spre locul potrivit, „Marchează toate citite”
+sau „Marchează citită” pe fiecare. Adminii primesc ce primeau pe e-mail;
 gospodarii și managerii comunei, mesajele gospodăriei; clientul cu cont, evenimentele comenzii. Nu pleacă mesaje reale în DEMO.

@@ -1,7 +1,7 @@
 /**
  * UI06 · Notification Center: cutia de notificări din aplicație a unui utilizator (pe lângă e-mail / SMS). Proiecție a
- * evenimentelor (aceleași mesaje ca în outbox), ținută ca un singur document pe utilizator (`read-models/inbox:<id>`),
- * plafonată la INBOX_CAP: citirea e O(1), fără tabel nou. Fără date personale ale altor persoane în titluri.
+ * evenimentelor (aceleași mesaje ca în outbox), ținută ca un singur rând pe utilizator (control.inbox, turn v3),
+ * plafonată la INBOX_CAP: citirea e O(1). Starea citit / necitit e a utilizatorului, deci nu e o proiecție.
  */
 export const INBOX_CAP = 200;
 
