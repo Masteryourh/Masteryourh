@@ -1,10 +1,11 @@
 /**
  * „Under construction live”: site-ul rămâne public, dar e încadrat de o bandă de
  * construcție (negru-galben) și are peste el un text uriaș, aproape transparent.
- * Nu blochează nimic (pointer-events: none). Se scoate cu UNDER_CONSTRUCTION=0 în Vercel.
+ * Nu blochează nimic (pointer-events: none). Oprită implicit (fondator, 30.11.2026); se repornește doar cu
+ * UNDER_CONSTRUCTION=1 în Vercel. Protecția reală a site-ului e server-side: `src/server/site-mode.ts`.
  */
 export function constructionFrameEnabled() {
-  return process.env.UNDER_CONSTRUCTION !== "0";
+  return process.env.UNDER_CONSTRUCTION === "1";
 }
 
 const tape = "repeating-linear-gradient(-45deg, #141414 0 14px, #f5c400 14px 28px)";

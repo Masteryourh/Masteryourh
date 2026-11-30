@@ -35,3 +35,9 @@ Golirea bazei din MASTER (`GOLESC BAZA`), apoi circuitul refăcut prin canalele 
 proprii, finanțarea modernizării persistată pe gospodărie (deviz, contribuții, activare), loturi doar după activare,
 conturi de manager / client din Admin › Utilizatori, legarea comenzilor de contul de client, MASTER → Proveniență,
 scenariul `e2e/scenarii/circuit-pilot.spec.ts` + workflow manual „Circuit-pilot (live)”. D03 `CIRCUIT_PILOT.md`, D05 M03, D10.
+
+## Checkpoint fondator — 30.11.2026, 14:46 · protecție temporară și matrice de gap
+Protecția server-side pe ambele domenii (parolă din secret Vercel, cookie cu amprentă, acțiunile publice verificate pe
+server), banda „Under construction” scoasă. Matricea de gap M00–M16 / UI01–UI18 și propunerea de izolare DEMO (ramură Neon,
+fără ștergeri): D07 `GAP_M00-M16_UI01-UI18.md`. UI01–UI18 și noile module (Page Assistant, MASTER AI etc.) așteaptă
+specificația exactă. Nu s-a pornit circuitul live, nu s-au șters date, nu s-au schimbat permisiuni reale.

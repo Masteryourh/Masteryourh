@@ -91,7 +91,7 @@ export const PAGES: readonly Page[] = [
 
   // ───────────── M03 Manager local
   P("M03", "ML01", "Astăzi", ["/cont/manager"], "as-built", [m("ziua gospodarilor", "V04.008", "V", "teritoriu"), m("semnale", "V04.011", "V", "teritoriu")]),
-  P("M03", "ML02", "Gospodării și integrare", ["/cont/manager/gospodarii/[slug]"], "parțial", [m("gospodăriile mele", "V03.001", "V", "teritoriu"), m("înregistrare în teren", "V03.009", "X", "teritoriu"), m("stadiu", "V03.003", "VM", "teritoriu"), m("documente onboarding", "V13.001", "I", "teritoriu")], ["înregistrarea în teren lipsește"]),
+  P("M03", "ML02", "Gospodării și integrare", ["/cont/manager/gospodarii/[slug]", "/cont/manager/cereri"], "parțial", [m("gospodăriile mele", "V03.001", "V", "teritoriu"), m("înregistrare în teren", "V03.009", "X", "teritoriu"), m("stadiu", "V03.003", "VM", "teritoriu"), m("documente onboarding", "V13.001", "I", "teritoriu")], ["as-built 30.11 (#145): evaluarea cererilor, măsurarea terenului, pașii modernizării; lipsește înregistrarea gospodăriei direct de manager (cererea vine din formularul public)"]),
   P("M03", "ML03", "Loturi", ["/cont/manager/gospodarii/[slug]"], "parțial", [m("loturi", "V04.001", "V", "teritoriu"), m("planifică lot", "V04.014", "X", "teritoriu"), m("jurnal", "V04.007", "V", "teritoriu")], ["A04: managerul planifică și deschide lotul (as-built: gospodarul / adminul)"]),
   P("M03", "ML04", "Comenzi", ["/cont/manager/comenzi"], "as-built", [m("comenzi (telefon mascat)", "V05.001", "V", "teritoriu")]),
   P("M03", "ML05", "Aprovizionare", [], "lipsă", [m("necesar", "V08.001", "V", "teritoriu"), m("distribuție", "V08.005", "VM", "teritoriu")]),
