@@ -41,3 +41,8 @@ Protecția server-side pe ambele domenii (parolă din secret Vercel, cookie cu a
 server), banda „Under construction” scoasă. Matricea de gap M00–M16 / UI01–UI18 și propunerea de izolare DEMO (ramură Neon,
 fără ștergeri): D07 `GAP_M00-M16_UI01-UI18.md`. UI01–UI18 și noile module (Page Assistant, MASTER AI etc.) așteaptă
 specificația exactă. Nu s-a pornit circuitul live, nu s-au șters date, nu s-au schimbat permisiuni reale.
+
+## MASTER — bara paginilor fixă (30.11.2026, #144)
+Cererea fondatorului: bara cu paginile modulului (A01 … A20) rămâne fixă sus, fără derulare orizontală (se așază pe mai
+multe rânduri), iar paginile modulului activ apar și în panoul din stânga, sub ramura lui. Cod: `MasterShell.tsx`;
+test: `e2e/master-a01.spec.ts`. Manual: D05 `MASTER.md`.

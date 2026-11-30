@@ -19,7 +19,7 @@ test("vizitatorul neautentificat e trimis la autentificare", async ({ page }) =>
 test("admin: shell MASTER, 16 module, DATE DEMO, harta cu arce", async ({ browser }) => {
   const a = await admin(browser);
   await a.goto("/master");
-  await expect(a.locator("[data-master-module-nav] a")).toHaveCount(16);
+  await expect(a.locator("[data-master-module-nav] [data-module-link]")).toHaveCount(16);
   await expect(a.locator("[data-master-breadcrumbs]")).toContainText("MASTER");
   await expect(a.locator("[data-demo-badge]")).toHaveText("DATE DEMO");
   await expect(a.getByText("PUII MEI").first()).toBeVisible();
@@ -51,6 +51,31 @@ test("pagini de modul din registru și VAMA", async ({ browser }) => {
   await expect(a.locator("[data-master-page-nav]")).toBeVisible();
   await a.goto("/master/vama");
   await expect(a.locator("[data-master-page=VAMA]")).toContainText("150");
+});
+
+test("bara paginilor modulului: fixă la derulare, toate paginile vizibile fără derulare; aceleași pagini ca ramură în stânga", async ({ browser }) => {
+  const a = await admin(browser, { width: 1280, height: 800 });
+  await a.goto("/master");
+  const bar = a.locator("[data-master-page-nav]");
+  const links = bar.locator("a");
+  const n = await links.count();
+  expect(n).toBeGreaterThan(5);
+  // Fără derulare orizontală: conținutul încape în lățimea barei, iar fiecare legătură e în interiorul ei.
+  expect(await bar.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  const box = (await bar.boundingBox())!;
+  for (let i = 0; i < n; i++) {
+    const b = (await links.nth(i).boundingBox())!;
+    expect(b.x + b.width).toBeLessThanOrEqual(box.x + box.width + 1);
+  }
+  // Fixă: după derulare rămâne în partea de sus a ecranului.
+  await a.mouse.wheel(0, 1500);
+  await a.waitForTimeout(300);
+  const after = (await bar.boundingBox())!;
+  expect(after.y).toBeGreaterThanOrEqual(0);
+  expect(after.y).toBeLessThan(200);
+  // Ramura din stânga: aceleași pagini, sub modulul activ.
+  await expect(a.locator("[data-master-page-tree] a")).toHaveCount(n);
+  await expect(a.locator("[data-master-page-tree] a[aria-current=page]")).toHaveCount(1);
 });
 
 test("mobil: fără depășire orizontală, selector de modul", async ({ browser }) => {

@@ -28,6 +28,9 @@ function Icon({ d }: { d: string }) {
   );
 }
 
+const pageHref = (p: { module: ModuleId; id: string }) => (p.module === "M02" && p.id === "A01" ? "/master" : `/master/${p.module.toLowerCase()}/${p.id.toLowerCase()}`);
+const statusDot = (status: string) => (status === "as-built" ? "bg-emerald-400" : status === "parțial" ? "bg-amber-400" : "bg-slate-500");
+
 export function moduleHref(m: ModuleId) {
   const first = PAGES.find((p) => p.module === m)!;
   return m === "M02" && first.id === "A01" ? "/master" : `/master/${m.toLowerCase()}/${first.id.toLowerCase()}`;
@@ -54,11 +57,26 @@ export function MasterShell({ children }: { children: ReactNode }) {
         </Link>
         <nav className="m-nav space-y-0.5 text-sm" data-master-module-nav>
           {(Object.keys(MODULES) as ModuleId[]).map((m) => (
-            <Link key={m} href={moduleHref(m)} aria-current={activeModule === m ? "page" : undefined} className="flex items-center gap-2.5 rounded-lg px-3 py-1.5 text-[var(--m-muted)] hover:bg-white/5 hover:text-white">
-              <Icon d={ICONS[m]} />
-              <span className="truncate">{MODULES[m].name.replace(/ \(.*\)$/, "")}</span>
-              <span className="ml-auto text-[10px] opacity-60">{m}</span>
-            </Link>
+            <div key={m}>
+              <Link href={moduleHref(m)} data-module-link aria-current={activeModule === m && pageId === PAGES.find((p) => p.module === m)?.id ? "page" : undefined} data-active-module={activeModule === m || undefined} className={`flex items-center gap-2.5 rounded-lg px-3 py-1.5 hover:bg-white/5 hover:text-white ${activeModule === m ? "text-white" : "text-[var(--m-muted)]"}`}>
+                <Icon d={ICONS[m]} />
+                <span className="truncate">{MODULES[m].name.replace(/ \(.*\)$/, "")}</span>
+                <span className="ml-auto text-[10px] opacity-60">{m}</span>
+              </Link>
+              {/* Ramura modulului activ: paginile lui, ca sub-elemente (aceleași ca bara de sus). */}
+              {activeModule === m && (
+                <ul className="mt-0.5 mb-1 ml-[1.15rem] space-y-0.5 border-l border-[var(--m-border)] pl-2" aria-label={`Paginile modulului ${m}`} data-master-page-tree>
+                  {PAGES.filter((p) => p.module === m).map((p) => (
+                    <li key={p.id}>
+                      <Link href={pageHref(p)} aria-current={pageId === p.id ? "page" : undefined} className={`flex items-center gap-2 rounded-md px-2 py-1 text-xs ${pageId === p.id ? "bg-[rgb(34_211_238_/_0.16)] text-white" : "text-[var(--m-muted)] hover:bg-white/5 hover:text-white"}`}>
+                        <span className={`inline-block h-1.5 w-1.5 shrink-0 rounded-full ${statusDot(p.status)}`} aria-label={p.status} />
+                        <span className="truncate">{p.id} {p.title}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
           ))}
         </nav>
         <nav className="m-nav mt-4 space-y-0.5 border-t border-[var(--m-border)] pt-4 text-sm">
@@ -93,7 +111,9 @@ export function MasterShell({ children }: { children: ReactNode }) {
       </aside>
 
       <div className="min-w-0 flex-1">
-        <header className="sticky top-0 z-20 flex flex-wrap items-center gap-3 border-b border-[var(--m-border)] bg-[rgb(4_16_28_/_0.8)] px-4 py-2.5 backdrop-blur">
+        {/* Antetul și bara paginilor stau fixe împreună, la derulare. */}
+        <div className="sticky top-0 z-20">
+        <header className="flex flex-wrap items-center gap-3 border-b border-[var(--m-border)] bg-[rgb(4_16_28_/_0.92)] px-4 py-2.5 backdrop-blur">
           <nav aria-label="Breadcrumbs" className="flex min-w-0 items-center gap-2 text-sm" data-master-breadcrumbs>
             <Link href="/master" className="font-bold tracking-wide text-[var(--m-accent)]">MASTER</Link>
             <span className="m-muted">/</span>
@@ -116,18 +136,17 @@ export function MasterShell({ children }: { children: ReactNode }) {
           </select>
         </header>
         {activeModule && (
-          <nav aria-label={`Paginile modulului ${activeModule}`} className="flex gap-1 overflow-x-auto border-b border-[var(--m-border)] px-3 py-1.5 text-xs" data-master-page-nav>
-            {PAGES.filter((p) => p.module === activeModule).map((p) => {
-              const href = p.module === "M02" && p.id === "A01" ? "/master" : `/master/${p.module.toLowerCase()}/${p.id.toLowerCase()}`;
-              return (
-                <Link key={p.id} href={href} aria-current={pageId === p.id ? "page" : undefined} className={`whitespace-nowrap rounded-md px-2 py-1 ${pageId === p.id ? "bg-[rgb(34_211_238_/_0.16)] text-white" : "m-muted hover:text-white"}`}>
-                  {p.id} {p.title}
-                  <span className={`ml-1 inline-block h-1.5 w-1.5 rounded-full align-middle ${p.status === "as-built" ? "bg-emerald-400" : p.status === "parțial" ? "bg-amber-400" : "bg-slate-500"}`} aria-label={p.status} />
-                </Link>
-              );
-            })}
+          // Toate paginile modulului vizibile fără derulare: se așază pe mai multe rânduri dacă nu încap.
+          <nav aria-label={`Paginile modulului ${activeModule}`} className="flex flex-wrap gap-x-1 gap-y-0.5 border-b border-[var(--m-border)] bg-[rgb(4_16_28_/_0.9)] px-3 py-1.5 text-xs backdrop-blur" data-master-page-nav>
+            {PAGES.filter((p) => p.module === activeModule).map((p) => (
+              <Link key={p.id} href={pageHref(p)} aria-current={pageId === p.id ? "page" : undefined} className={`whitespace-nowrap rounded-md px-2 py-1 ${pageId === p.id ? "bg-[rgb(34_211_238_/_0.16)] text-white" : "m-muted hover:text-white"}`}>
+                {p.id} {p.title}
+                <span className={`ml-1 inline-block h-1.5 w-1.5 rounded-full align-middle ${statusDot(p.status)}`} aria-label={p.status} />
+              </Link>
+            ))}
           </nav>
         )}
+        </div>
         <main className="p-3 sm:p-4"><DeviceFrame>{children}</DeviceFrame></main>
       </div>
       {showRef && ref && (
