@@ -54,7 +54,7 @@ confirmată UI01–UI18. Reconciliată cu #135 (B01–B12, Audit General, Simula
 | Funcție | Cod existent | Status | Lipsă |
 |---|---|---|---|
 | MASTER AI (asistent strategic) | — (D13 doar principii) | lipsă | sursă autorizată, model, cost, separare recomandare / decizie, confirmare umană |
-| Digital Order Passport | `/comanda/[token]`, `/trasabilitate/[cod]`, contract, `/master/trasabilitate` | parțial | cronologie unică precomandă → livrare → decont, proiecție ICA fără duplicare |
+| Digital Order Passport | `src/lib/passport.ts` (proiecție pură), `src/server/passport.ts`, `OrderPassport` pe `/comanda/[token]` și `/admin/comenzi/[number]` | **as-built** (#150) | — |
 
 ## 3. R01–R12 (#141, D18) și C01–C10 (#141, D19)
 

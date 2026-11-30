@@ -31,6 +31,8 @@ import { orderPens } from "@/lib/order-pens";
 import { StepTrack } from "@/components/panel/Remote";
 import { seasonLabels, seasonOf } from "@/lib/economy-v2";
 import { lotDay } from "@/lib/lots";
+import { passportFrom } from "@/server/passport";
+import { OrderPassport } from "@/components/orders/OrderPassport";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Comanda mea", robots: { index: false, follow: false } };
@@ -72,6 +74,7 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/co
   const myPens = lot ? orderPens(order, lot, lotOrders) : [];
   const myStart = lot?.penStarts?.find((s) => s.n === myPens[0]);
   const feedStatus = feedStatusOf(order);
+  const passport = await passportFrom(order, lot, parcel);
   const cancelled = order.status === "anulata";
   const delivered = order.status === "livrata" || Boolean(parcel?.delivered);
   const status = lot ? lotStatus(lot) : null;
@@ -443,6 +446,9 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/co
             </dl>
           </section>
         )}
+        <div className="mt-8">
+          <OrderPassport passport={passport} />
+        </div>
       </Container>
     </ClientShell>
   );

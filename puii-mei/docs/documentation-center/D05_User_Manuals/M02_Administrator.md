@@ -13,3 +13,6 @@ A01 Home; A02 Producție; A03 Gospodării; A04 Loturi; A05 Comenzi; A06 Clienți
 ### Încheiere și suport
 Verifică starea salvării, raportează diferențele cu ID și dată (fără secrete), deconectează la terminare pe dispozitive comune. Capturi as-built, rute și procedură de recuperare: restante.
 
+
+### Pașaportul comenzii (as-built, 30.11.2026)
+Admin › Comenzi › o comandă: cronologia completă (aceeași ca la client) și starea Triple QR + Dual Photo, cu excepțiile.
