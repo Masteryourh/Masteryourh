@@ -69,3 +69,5 @@ utilizator, plafonat la 200, actualizat atomic), alimentată de aceleași notifi
 antet, lista pe `/notificari` (adminul: `/admin/notificari`, în spațiul lui). Excepțiile Triple QR notifică adminii.
 Siguranță: catalogul demo se mai inserează doar la prima trecere pe turn, deci o versiune nouă după golirea bazei nu
 readuce gospodăriile demo. Teste: `inbox.test`, `e2e/notificari`, upgrade v2 → v3 verificat local.
+## Optimizare — 30.11.2026
+Admin › Documente: cheltuielile citite o singură dată (nu o interogare pe gospodărie), totul în paralel.

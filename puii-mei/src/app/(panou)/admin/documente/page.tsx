@@ -18,12 +18,13 @@ export default async function AdminDocumentsPage({ searchParams }: PageProps<"/a
   // Gardă proprie (defense in depth, P2 din CLAUDE-ICA-PAS0-5.md): nu doar layout-ul Admin.
   await requireUser(["admin"], "/admin/documente");
   const sp = await searchParams;
-  const [farms, docs] = await Promise.all([farmRepository.listAll(), documentRepository.list()]);
+  // O singură citire a cheltuielilor (nu una pe gospodărie) și totul în paralel.
+  const [farms, docs, expenses, st] = await Promise.all([farmRepository.listAll(), documentRepository.list(), expenseRepository.list(), storageStatus()]);
   const farmNames = new Map(farms.map((f) => [f.slug, f.name]));
   const filter = typeof sp.stare === "string" ? sp.stare : "neverificate";
   const shown = filter === "toate" ? docs : docs.filter((d) => !d.verifiedAt);
-  const totals = await Promise.all(farms.map(async (f) => ({ farm: f, ...expenseTotals(await expenseRepository.byFarm(f.slug)) })));
-  const st = await storageStatus();
+  const byFarm = Map.groupBy(expenses, (e) => e.farmSlug);
+  const totals = farms.map((f) => ({ farm: f, ...expenseTotals(byFarm.get(f.slug) ?? []) }));
   const expiring = expiringDocuments(docs.filter((d) => d.farmSlug), new Date());
   const mb = (b: number) => (b / 1024 / 1024).toLocaleString("ro-RO", { maximumFractionDigits: 1 });
 
