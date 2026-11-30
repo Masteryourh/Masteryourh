@@ -45,3 +45,7 @@ Panouri: Business Architecture B01–B12; module 16; pagini 150; ICA; VAMA; OP01
 Registru cerințe/sarcini: ID stabil, modul/pagină, cerință și decizie sursă, responsabil, prioritate, dependențe, PR/commit, status, test și dovadă, aprobare, blocaj, actualizare. Flux decizie → specificație → sarcină → cod/PR → test → validare → aprobare. GitHub sursă cod/versiuni, Notion management/decizii, Claude implementare, ChatGPT strategie/evaluare, MASTER proiecție centrală. Sincronizare read-only la cerere sau controlată, cu stare/ultima actualizare, fără secrete în UI, fără a crea copii concurente. Nu publică, nu fuzionează PR sau modifică datele externe automat; aprobări distincte. VAMA V17/V18 și Audit General pentru modificări și acces. Acceptanță: reconciliere inventar și PR, detectare date lipsă/vechi, statusuri bazate pe dovezi, porți neîndeplinite blochează aprobarea lansării, acces autorizat, fără scriere externă neaprobată.
 
 
+
+### Navigare (as-built, 30.11.2026)
+Bara cu paginile modulului stă fixă sus (pe mai multe rânduri când nu încape); paginile modulului activ apar și în panoul
+din stânga, sub numele modulului.
