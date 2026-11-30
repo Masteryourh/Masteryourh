@@ -25,3 +25,6 @@ Validări juridice/fiscale/veterinare; rute și conturi DEMO; schema completă a
 ## Checkpoint R/C — 30.11.2026
 - Specificație transversală: [D18](../D18_Risk_Management_Continuity/README.md). Integrare conceptuală; implementarea și validarea rămân distincte.
 - Specificație transversală: [D19](../D19_Commercial_Architecture/README.md). Integrare conceptuală; implementarea și validarea rămân distincte.
+
+## Decizie fondator — 30.11.2026, 11:25
+DEMO rulează pe baza actuală (toate datele de azi sunt fictive), fără bază separată; pornit / oprit din MASTER → Conturi DEMO, auditat. La lansare: se șterg datele și DEMO se oprește (D10 `MEDIU_DEMO.md`).

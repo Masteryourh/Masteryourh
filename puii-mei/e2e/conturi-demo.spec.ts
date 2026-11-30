@@ -3,9 +3,9 @@ import { expect, test, type Browser, type Page } from "@playwright/test";
 /**
  * Mandat DEMO Accounts (#62, 30.11.2026): login pe fiecare rol (prin comutatorul DEMO, sesiune reală), acces la
  * propriul domeniu, refuz în afara lui, flux între conturi, revenire la MASTER, link de activare unic, reset confirmat,
- * audit. Rulează doar cu DEMO_MODE=1 (CI).
+ * audit. DEMO se pornește ca în producție: din comutatorul MASTER, pe baza actuală (decizia fondatorului 30.11.2026).
  */
-test.skip(process.env.DEMO_MODE !== "1" || !process.env.DATABASE_URL, "necesită DEMO_MODE=1 și PostgreSQL");
+test.skip(!process.env.DATABASE_URL, "necesită PostgreSQL");
 test.describe.configure({ mode: "serial" });
 
 async function admin(browser: Browser) {
@@ -28,9 +28,17 @@ async function back(a: Page) {
   await a.waitForURL((u) => u.pathname === "/master/demo");
 }
 
-test("inițializare: 9 perspective pe roluri reale, adrese exacte", async ({ browser }) => {
+test("pornire din MASTER cu confirmare scrisă, apoi inițializare: 9 perspective pe roluri reale", async ({ browser }) => {
   const a = await admin(browser);
   await a.goto("/master/demo");
+  if (await a.locator("[data-demo-enable]").count()) {
+    await a.locator("[data-demo-enable] input[name=confirm]").fill("activez");
+    await a.getByRole("button", { name: "Pornește DEMO" }).click();
+    await a.waitForURL(/eroare=activare/);
+    await a.locator("[data-demo-enable] input[name=confirm]").fill("ACTIVEZ DEMO");
+    await a.getByRole("button", { name: "Pornește DEMO" }).click();
+    await a.waitForURL(/activat=1/);
+  }
   await expect(a.locator("[data-demo-state=activ]")).toBeVisible();
   await a.locator("[data-demo-init]").click();
   await a.waitForURL(/init=1/);
@@ -100,9 +108,17 @@ test("telefon: perspectiva gospodarului fără depășire orizontală", async ({
   await page.fill("input[name=password]", process.env.ADMIN_PASSWORD ?? "Parola12345");
   await page.click("button[type=submit]");
   await page.waitForURL((u) => u.pathname === "/admin");
-  await page.goto("/master/demo");
-  await page.locator("[data-demo-init]").click();
-  await page.waitForURL(/init=1/);
   await become(page, "demo-gospodar-2", "/cont/gospodar");
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
+});
+
+test("oprire: după „OPRESC DEMO” comutarea de perspectivă nu mai e disponibilă", async ({ browser }) => {
+  const a = await admin(browser);
+  await a.goto("/master/demo");
+  await a.locator("[data-demo-disable] input[name=confirm]").fill("OPRESC DEMO");
+  await a.getByRole("button", { name: "Oprește DEMO" }).click();
+  await a.waitForURL(/oprit=1/);
+  await expect(a.locator("[data-demo-state=inactiv]")).toBeVisible();
+  await expect(a.getByRole("button", { name: /Intră ca/ })).toHaveCount(0);
+  await expect(a.locator("[data-demo-enable]")).toBeVisible();
 });

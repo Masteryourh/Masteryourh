@@ -15,23 +15,41 @@ import { TABLES } from "@/lib/ica/turn/spec";
  * Mediul DEMO (mandat fondator 30.11.2026, #62 comentariul 7265032314): conturi sintetice individuale, sesiuni și
  * permisiuni REALE pe server, date fictive interconectate, comutare de perspectivă doar în DEMO, reset confirmat.
  *
- * Gărzi (toate obligatorii):
- *  - `DEMO_MODE=1` în mediul de rulare;
- *  - NICIODATĂ în producția Vercel (`VERCEL_ENV=production`), oricare ar fi variabilele;
- *  - baza trebuie să fie a DEMO-ului: fără conturi reale (ne-demo) și fără comenzi reale; altfel funcțiile DEMO se
- *    opresc (protejează și contra unei copii a producției). `DEMO_ALLOW_NONEMPTY=1` doar în CI (baza de test).
+ * Pornire: (a) comutatorul din MASTER, pe baza actuală, după confirmarea fondatorului că datele sunt fictive
+ *  (decizia din 30.11.2026), oriunde, inclusiv în producție; sau (b) `DEMO_MODE=1` într-un mediu ne-producție,
+ *  unde baza trebuie să nu aibă conturi / comenzi reale (`DEMO_ALLOW_NONEMPTY=1` doar în CI).
  * În DEMO, e-mailurile și SMS-urile nu pleacă (email.ts / sms.ts); plăți reale nu există în aplicație.
  */
-export function demoMode(): boolean {
-  return demoActive(process.env);
+/**
+ * Decizia fondatorului (30.11.2026, 11:25): azi toate datele sunt fictive, deci DEMO rulează pe baza actuală, inclusiv
+ * în producție, pornit din MASTER (comutator salvat în `settings`, auditat). La lansare: se șterg datele și se oprește.
+ */
+const FLAG_ID: string = "mediu-demo"; // id în colecția settings, nu colecție
+export interface DemoFlag { id: string; active: boolean; at: string; by: string; note: string }
+
+export async function demoFlag(): Promise<DemoFlag | null> {
+  return store.get<DemoFlag>("settings", FLAG_ID).catch(() => null);
+}
+
+export async function setDemoFlag(active: boolean, by: string) {
+  const rec = { active, at: new Date().toISOString(), by, note: active ? "fondatorul: datele actuale sunt fictive (30.11.2026)" : "DEMO oprit" };
+  if (await store.get("settings", FLAG_ID)) await store.update<DemoFlag>("settings", FLAG_ID, rec);
+  else await store.append<DemoFlag>("settings", { id: FLAG_ID, ...rec });
+}
+
+/** DEMO activ: variabila `DEMO_MODE=1` (în afara producției) SAU comutatorul din MASTER (oriunde). */
+export async function demoMode(): Promise<boolean> {
+  if (demoActive(process.env)) return true;
+  return (await demoFlag())?.active === true;
 }
 
 export const DEMO_TAG: string = "mediu-demo"; // marcaj, nu colecție
 
 /** Verifică baza: dacă vede date reale, refuză (nu rulăm DEMO peste producție sau peste o copie a ei). */
 export async function demoDbCheck(): Promise<{ ok: boolean; reason?: string }> {
-  if (!demoMode()) return { ok: false, reason: "mediul DEMO nu e activ (DEMO_MODE) sau rulează în producție" };
-  if (process.env.DEMO_ALLOW_NONEMPTY === "1") return { ok: true };
+  if (!(await demoMode())) return { ok: false, reason: "mediul DEMO e oprit" };
+  // Pornit din MASTER pe baza actuală: fondatorul a confirmat că toate datele sunt fictive (auditat la activare).
+  if ((await demoFlag())?.active || process.env.DEMO_ALLOW_NONEMPTY === "1") return { ok: true };
   const users = await userRepository.list();
   const real = users.filter((u) => !u.demo);
   if (real.length) return { ok: false, reason: `baza conține ${real.length} conturi reale: nu e o bază DEMO` };

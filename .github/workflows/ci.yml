@@ -67,9 +67,6 @@ jobs:
       FILES_S3_SECRET_ACCESS_KEY: ci-test-secret
       # Cheia jobului zilnic (Vercel Cron), doar pentru teste.
       CRON_SECRET: ci-cron-secret-de-test-1234
-      # Mediul DEMO (src/server/demo-env.ts) activ în CI; baza de test conține și alte date, de aceea ALLOW_NONEMPTY.
-      DEMO_MODE: "1"
-      DEMO_ALLOW_NONEMPTY: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

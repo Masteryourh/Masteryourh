@@ -1,14 +1,14 @@
 import { headers } from "next/headers";
-import { DEMO_ACCOUNTS, demoDbCheck, demoMode, demoUsers } from "@/server/demo-env";
-import { initDemo, resetDemoAction, switchPerspective } from "./actions";
+import { DEMO_ACCOUNTS, demoDbCheck, demoFlag, demoMode, demoUsers } from "@/server/demo-env";
+import { disableDemo, enableDemo, initDemo, resetDemoAction, switchPerspective } from "./actions";
 import { ActivationButton } from "./ActivationButton";
 
 export const metadata = { title: "Conturi DEMO" };
 export const dynamic = "force-dynamic";
 
 /**
- * MASTER / Conturi DEMO: perspectivele fiecărui rol real, pe date fictive interconectate. Activ doar în mediul DEMO
- * (niciodată în producție). Nicio parolă nu e afișată sau păstrată aici: se intră prin comutator (sesiune reală pe
+ * MASTER / Conturi DEMO: perspectivele fiecărui rol real, pe date fictive interconectate. Pornit din comutator (pe
+ * baza actuală, decizia fondatorului 30.11.2026) sau cu DEMO_MODE într-un mediu separat. Nicio parolă nu e afișată sau păstrată aici: se intră prin comutator (sesiune reală pe
  * contul DEMO) sau cu un link de activare unic, arătat o singură dată administratorului.
  */
 const ROLE_LABEL: Record<string, string> = { admin: "Administrator", "manager-zonal": "Manager zonal", "manager-local": "Manager local", gospodar: "Gospodar", client: "Client", investitor: "Investitor" };
@@ -16,17 +16,28 @@ const NO_ROLE = ["Asistent operațional (M08)", "Financiar / contabil (M10)", "I
 
 export default async function DemoPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const sp = await searchParams;
-  const on = demoMode();
-  const check = on ? await demoDbCheck() : { ok: false, reason: "mediul DEMO nu e activ aici (DEMO_MODE) — în producție e mereu oprit" };
+  const on = await demoMode();
+  const flag = await demoFlag();
+  const check = on ? await demoDbCheck() : { ok: false, reason: "mediul DEMO e oprit" };
   const users = check.ok ? await demoUsers() : [];
   const h = await headers();
   const origin = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host") ?? ""}`;
   return (
     <div className="space-y-3" data-master-page="DEMO">
       <div className={`rounded-xl border-2 px-3 py-2 text-sm font-semibold ${check.ok ? "border-amber-400 bg-amber-400/10 text-amber-300" : "border-rose-400 bg-rose-500/10 text-rose-300"}`} data-demo-badge data-demo-state={check.ok ? "activ" : "inactiv"}>
-        {check.ok ? "MEDIU DEMO — identități și date fictive; e-mailurile și SMS-urile nu pleacă; nimic nu atinge producția." : `Conturile DEMO sunt oprite: ${check.reason}.`}
+        {check.ok ? `MEDIU DEMO${flag?.active ? " pe baza actuală (pornit din MASTER)" : ""} — identități și date fictive; e-mailurile și SMS-urile nu pleacă.` : `Conturile DEMO sunt oprite: ${check.reason}.`}
       </div>
       <h1 className="font-display text-xl font-bold text-[var(--m-text-strong)]">Conturi DEMO — perspective</h1>
+      {sp.activat && <p role="status" className="m-panel p-2 text-sm text-emerald-300">DEMO pornit pe baza actuală.</p>}
+      {sp.oprit && <p role="status" className="m-panel p-2 text-sm text-emerald-300">DEMO oprit.</p>}
+      {(sp.eroare === "activare" || sp.eroare === "oprire") && <p role="alert" className="m-panel p-2 text-sm text-rose-300">Scrie exact textul de confirmare.</p>}
+      {!on && (
+        <form action={enableDemo} className="m-panel flex flex-wrap items-center gap-2 p-3 text-sm" data-demo-enable>
+          <p className="w-full">Pornește DEMO pe baza actuală. Confirmi că <b>toate datele de acum sunt fictive</b> (decizia ta din 30.11.2026); la lansare datele se șterg și DEMO se oprește. E-mailurile și SMS-urile nu vor pleca cât DEMO e pornit.</p>
+          <label><span className="sr-only">Confirmare pornire</span><input name="confirm" placeholder="scrie ACTIVEZ DEMO" className="rounded-md border border-[var(--m-border)] bg-[var(--m-panel-strong)] px-2 py-1" /></label>
+          <button className="m-chip border-amber-400/60 text-amber-300">Pornește DEMO</button>
+        </form>
+      )}
       {sp.init && <p role="status" className="m-panel p-2 text-sm text-emerald-300">Mediul DEMO a fost inițializat.</p>}
       {sp.reset && <p role="status" className="m-panel p-2 text-sm text-emerald-300">Datele DEMO au fost resetate; sesiunile conturilor DEMO au fost închise.</p>}
       {sp.eroare && <p role="alert" className="m-panel p-2 text-sm text-rose-300">Scrie exact „RESET DEMO” pentru confirmare.</p>}
@@ -60,6 +71,12 @@ export default async function DemoPage({ searchParams }: { searchParams: Promise
           </section>
           <div className="flex flex-wrap items-start gap-3">
             <form action={initDemo}><button className="m-chip border-cyan-400/60 text-cyan-300" data-demo-init>Inițializează / completează mediul DEMO</button></form>
+            {flag?.active && (
+              <form action={disableDemo} className="flex flex-wrap items-center gap-2" data-demo-disable>
+                <label className="text-xs"><span className="sr-only">Confirmare oprire</span><input name="confirm" placeholder="scrie OPRESC DEMO" className="rounded-md border border-[var(--m-border)] bg-[var(--m-panel-strong)] px-2 py-1" /></label>
+                <button className="m-chip">Oprește DEMO</button>
+              </form>
+            )}
             <form action={resetDemoAction} className="flex flex-wrap items-center gap-2">
               <label className="text-xs"><span className="sr-only">Confirmare reset</span><input name="confirm" placeholder="scrie RESET DEMO" className="rounded-md border border-[var(--m-border)] bg-[var(--m-panel-strong)] px-2 py-1" /></label>
               <button className="m-chip border-rose-400/60 text-rose-300">Resetează datele DEMO</button>

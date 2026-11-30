@@ -28,6 +28,8 @@ export async function sendEmail(email: Email, { immediate = false } = {}) {
 
 /** Livrarea efectivă (Resend). `id`: cheia de idempotență (mesajul din outbox nu se trimite de două ori). */
 export async function deliverEmail({ to, subject, html, text }: Email, id?: string): Promise<{ ok: boolean; error?: string }> {
+  // Mediul DEMO activ (variabilă sau comutatorul din MASTER): niciun e-mail real nu pleacă.
+  if (await (await import("./demo-env")).demoMode()) return { ok: false, error: "DEMO activ: e-mailul nu s-a trimis" };
   try {
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
