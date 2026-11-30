@@ -28,3 +28,6 @@ A14/M11: controale gospodării, inspecții, rezultate veterinare, măsuri și re
 Teste sintetice: corelarea evenimentelor de la onboarding până la livrare/decont; atribuire actor și rol; acces propriu vs altă gospodărie; evenimente corelate fără dublare; înainte/după redactat; export autorizat/refuzat; auditul accesului; integritate și retenție; fără date sensibile în jurnale. Claude verifică mecanismul as-built și reutilizează jurnalul existent dacă adecvat; nu introduce o a doua sursă de adevăr. Fără migrare/deploy neaprobată.
 
 
+
+## Checkpoint R/C — 30.11.2026
+- Specificație transversală: [D18](../D18_Risk_Management_Continuity/README.md). Integrare conceptuală; implementarea și validarea rămân distincte.

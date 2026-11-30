@@ -119,3 +119,7 @@ Companie: F/(tarif net per kg minus cost variabil propriu/kg), dacă marja pozit
 ### Acceptanță Claude
 Reconciliere cu implementarea existentă și contractele ICA/VAMA; configurații versionate, numerar în bani/decimal exact, stări și evenimente de audit; teste sintetice pentru alocări parțiale, total 100%, încercare suprafinanțare, anulare, duplicat, contribuții concurente, plafon rambursare, kg zero, cost necunoscut, lipsă autorizare, activare numai după verificare, separare profit/cash/GMV, acces autorizat și izolare DEMO. Nu introduce centre de procesare; nu activa colectare fonduri, plăți, migrare/deploy sau lansare neaprobată. Actualizează aceleași module, fără pagini noi obligatorii. Stadiu: specificație/analiză, nu teste executate.
 
+
+## Checkpoint R/C — 30.11.2026
+- Specificație transversală: [D18](../D18_Risk_Management_Continuity/README.md). Integrare conceptuală; implementarea și validarea rămân distincte.
+- Specificație transversală: [D19](../D19_Commercial_Architecture/README.md). Integrare conceptuală; implementarea și validarea rămân distincte.

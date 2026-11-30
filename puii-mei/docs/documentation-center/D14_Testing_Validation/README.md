@@ -23,3 +23,7 @@ Porți de lansare: L01 funcții implementate/verificate; L02 circuit virtual val
 
 ## Conturi DEMO
 Cerere transmisă PR62; identități sintetice separate, login pe rol, fluxuri comune, reset izolat. Verifică rută, rol, acces, interacțiuni, audit și responsive. Nu considera conturile create până la confirmare. Rezultat test: ID, versiune, precondiție, rezultat așteptat/real, dovadă, status.
+
+## Checkpoint R/C — 30.11.2026
+- Specificație transversală: [D18](../D18_Risk_Management_Continuity/README.md). Integrare conceptuală; implementarea și validarea rămân distincte.
+- Specificație transversală: [D19](../D19_Commercial_Architecture/README.md). Integrare conceptuală; implementarea și validarea rămân distincte.

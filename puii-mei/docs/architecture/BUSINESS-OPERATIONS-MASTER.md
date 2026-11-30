@@ -111,3 +111,87 @@ CAPEX ipotetic 5000/10000/15000 per gospodărie doar pentru scenarii de scalare;
 Companie: F/(tarif net per kg minus cost variabil propriu/kg), dacă marja pozitivă. Exemplu F=3000/lună provizoriu, cost variabil zero doar ilustrativ: la 0,5/1/1,5/2/3 lei/kg prag 6000/3000/2000/1500/1000 kg. Praguri distincte gospodar, manager, logistică, investitor, asistent, companie; verde/galben/roșu cu text și necunoscut separat. MASTER Financial Balance Engine: recalculează fără a modifica contracte. Growth Engine: 1/3/5/10 ani, pesimist/bază/optimist, capacitate, cerere, tarife, costuri, capital, rotație și reinvestire; nu promisiuni. Convenție anuală unică 365/70 cicluri teoretice fără pauză: 2083,63 kg/gospodărie/an; 173,64 kg/lună medie anuală; 10/100/1000/10000 gospodării ≈ 20,84/208,36/2083,63/20836,29 tone/an și la 30 lei/kg ≈ 0,625/6,251/62,509/625,089 milioane lei/an vânzări rețea. Venit platformă = kg livrate × tarif. La 3 lei/kg și 1000 gospodării ≈ 520907 lei/lună brut; nu profit. Capital ipotetic 10000/gospodărie => 100000/1000000/10000000/100000000 lei pentru 10/100/1000/10000; în practică suma devizelor rămase, nu multiplicare fixă. Extindere 1→3→10→30→100→500→1000→10000 condiționată de cerere, conformitate, rentabilitate, logistică, finanțare și rezultate. 
 ### Acceptanță Claude
 Reconciliere cu implementarea existentă și contractele ICA/VAMA; configurații versionate, numerar în bani/decimal exact, stări și evenimente de audit; teste sintetice pentru alocări parțiale, total 100%, încercare suprafinanțare, anulare, duplicat, contribuții concurente, plafon rambursare, kg zero, cost necunoscut, lipsă autorizare, activare numai după verificare, separare profit/cash/GMV, acces autorizat și izolare DEMO. Nu introduce centre de procesare; nu activa colectare fonduri, plăți, migrare/deploy sau lansare neaprobată. Actualizează aceleași module, fără pagini noi obligatorii. Stadiu: specificație/analiză, nu teste executate.
+
+## Checkpoint R01–R12 și C01–C10 — 30.11.2026
+54 capitole B/T/E/C/R, 19 dosare D01–D19. Cele 16 module și 150 pagini rămân ținta; funcții transversale integrate.
+
+# D18 — Risk Management & Business Continuity
+30.11.2026 | R01–R12 | Specificație conceptuală aprobată pentru consolidare; pragurile, delegările, asigurările și politicile financiare necesită validare. Nu dovedește implementare.
+
+## R01 Registrul riscurilor
+Categorii: producție, sanitar-veterinar, financiar, comercial, investițional, operațional, logistic, juridic, tehnologic, reputațional, furnizori și personal-cheie. Severitatea inițială este estimativă. MASTER Risk Management Center, integrat Audit General și Project Control: ID incident, entitate/lot, impact, comenzi/investiții afectate, responsabil, termen, măsuri, dovezi, status și istoric. Niveluri: normal verde, atenționare galben, ridicat portocaliu, critic roșu, date insuficiente gri; etichete text obligatorii. Izolare a fluxului afectat doar conform autorității competente; realocare comenzi numai dacă eligibilă, capacitate suficientă și condiții aplicabile. AI Risk Monitor semnalează și recomandă, nu decide profesional.
+
+## R02 Rezerve financiare
+FR01 gospodărie, FR02 comercial/rambursări, FR03 investițional, FR04 logistic, FR05 companie. Evidență per titular, destinație, sold disponibil/rezervat, contribuție, plafon, retragere, aprobare, dovadă și audit. Nu amesteca fonduri, nu constitui fond comun fără acorduri și validare juridică. Contribuții ipotetice 0,25/0,50/1 lei/kg: la 399,6 kg rezultă 99,90/199,80/399,60 lei; suspendare la plafon, reluare sub limita configurată. Rezervă companie din propriul tarif: exemplu 0,30 din 3 lei/kg, nu cost suplimentar obligatoriu. Rezervele investiționale nu garantează capital sau randament. Financial Reserve Control în Financiar; simulare și reconciliere, nu plăți automate.
+
+## R03 Continuitate operațională
+Înlocuitor autorizat gospodar, manager regional preia temporar atribuții locale, furnizor alternativ aprobat, curier realocat, deficit comercial evaluat, gospodărie suspendată cu flux afectat restricționat, indisponibilitate tehnică gestionată prin runbook. Delegare VAMA explicită: delegant, delegat, domeniu, operațiuni, început/expirare, motiv, aprobare, audit; revocare la expirare; nu transferă competențe profesionale sau drepturi financiare neautorizate. Incident → evaluare → responsabil → restricționare dacă necesar → continuitate → remediere/verificare → reluare autorizată → audit. Panou Business Continuity în Risk Center. SIM-R01–08: gospodar, manager, furnizor, transport, deficit, suspendare, sistem, delegare; exclusiv date sintetice.
+
+## R04 Matrice responsabilități
+| Activitate | Execută | Verifică/aprobă |
+|---|---|---|
+| Onboarding teren | Manager local | Administrator |
+| Infrastructură/deviz | Manager local | Responsabil desemnat/financiar/admin |
+| Listare investiție | Administrator | Financiar/juridic autorizat |
+| Activare | Administrator | Responsabili operaționali și specialiști |
+| Lot/jurnal | Manager local/gospodar | Capacitate aprobată/manager |
+| Aprovizionare | Aprovizionare | Responsabil buget |
+| Control veterinar | Medic veterinar | Competență profesională |
+| Livrare | Curier | Client/manager |
+| Calcul decont | Platformă | Financiar |
+| Plăți fiscale | Financiar | Persoană autorizată |
+| Tarife/extindere | Admin/manager regional | MASTER |
+MASTER Decision Center: solicitant, context, justificare, impact, risc, recomandare AI, termen, aprobă/respinge/completări/delegare. Praguri bugetare configurabile; depășirile și schimbările contractuale necesită aprobări distincte. Integrare Procedure Builder, VAMA, Audit.
+
+## R05 Autonomie
+Nivel 0 manual; 1 colectare; 2 analiză/recomandare; 3 execuție după aprobare; 4 operațiuni de business preautorizate și limitate. Configurabil per agent/procedură/departament; fondatorul stabilește strategie, bugete, politici, extindere și excepții. Nu automatiza decizii sensibile neautorizate.
+
+## R06 Protecție contractuală
+Registru relații companie–gospodar, companie–manager, gospodar–investitor, gospodar–client, logistică, furnizori și specialiști. Părți, drepturi, obligații, versiune, termen, condiții financiare, încetare, dovezi. D06; formele și clauzele finale validate profesional.
+
+## R07 Asigurări
+Analiză oferte pentru echipamente, infrastructură, răspundere civilă, transport/marfă, producție, personal și infrastructură digitală. Registru poliță, titular, acoperire, excluderi, limite, expirare, evenimente. Nu presupune acoperire; costul confirmat se simulează și în lei/kg.
+
+## R08 Control erori și fraudă
+Semnalare defensivă a diferențelor achiziție/recepție, facturi duplicate, cântărire/livrare, documente lipsă, decontări duplicate, modificări neautorizate și reconciliere plăți. Alertă nu înseamnă vinovăție; verificare umană, dovezi, soluționare și audit. Integrare Financiar, Calitate, VAMA.
+
+## R09 Continuitate tehnologică
+Backup DB și documente; restaurare verificată izolat, monitorizare disponibilitate, versiuni, DEV/DEMO/producție distincte, revenire după actualizare, inventar dependențe și portabilitate. System Health: starea serviciilor, cost, incidente, versiune și ultima restaurare verificată. RPO/RTO și frecvențe de confirmat; fără migrare/deploy neaprobată.
+
+## R10 Reputație
+Satisfacție, reclamații restante, întârzieri, recurență, timp soluționare, transparență, respectarea angajamentelor. Comunicare verificată, soluții contractuale, publicare doar rezultate reale agregate și autorizate. Integrare Customer Care și Marketing.
+
+## R11 Stress Test
+Scenarii editabile ST01 furaje +20%, ST02 energie +50%, ST03 transport +30%, ST04 kg livrabile −20%, ST05 cerere −30%, ST06 anulări 20%, ST07 întârziere rambursări, ST08 suspendare gospodării, ST09 cost platformă ×2, ST10 indisponibilitate platformă, ST11 preț redus, ST12 combinat. Rezultate: profit și cash distinct, lichidități, rezerve, investitori, clienți, venituri proprii, capacitate continuitate. Nu sunt prognoze; lipsurile rămân vizibile, fără efecte reale.
+
+## R12 Company Health Index
+Ponderi propuse: financiar 25%, operațional 20%, calitate/conformitate 20%, comercial 15%, tehnologic 10%, satisfacție 10%. Configurabile și versionate; calcule bazate pe dovezi, indicatori lipsă marcați distinct. Blocajele critice și autorizările lipsă nu pot fi compensate de scor. MASTER perspectivă strategică.
+
+## Acceptanță tehnică
+Reutilizează ICA/VAMA, nu dubla sursele. Riscuri, delegări, aprobări, rezerve și incidente cu scope, versiune, status, dovezi; operațiuni autorizate server-side. Teste sintetice: expirare delegare, refuz drepturi neacordate, plafon rezervă, separare titulari, reconciliere, incident și reluare autorizată, lipsă date, scenarii stress și blocaje critice. Fără acțiuni financiare reale sau decizii veterinare automate. Suprafețe MASTER integrate, nu module software noi obligatorii. Actualizează D02–D04, D06–D14, D17 după implementare verificată.
+
+# D19 — Commercial Architecture & Marketing Strategy
+30.11.2026 | C01–C10 | Consolidare conceptuală; funcții în modulele existente, nu 10 module software noi.
+
+## C01 Poziționare
+PUII MEI — Administrator de gospodării. Producție locală, precomenzi, trasabilitate pe lot, pui vară/iarnă, proveniență transparentă și impact rural demonstrabil. Nu promite caracteristici nevalidate.
+## C02 Segmente
+Familii, grupuri, comunități, recurenți, persoane interesate de proveniență; clienți profesionali numai dacă modelul autorizat permite. Cerere agregată pe localități, cantități, frecvență, disponibilitate de plată; date personale minimizate.
+## C03 Gospodării
+Informare locală, formular interes, înregistrare în teren manager local, verificare eligibilitate, deviz individual, listare finanțare, 100% confirmat → implementare → verificare finală → activare. Interesul nu înseamnă activare.
+## C04 Manageri
+Identificare locală, evaluare organizatorică, instruire DEMO, teritoriu atribuit, tarife contractuale lei/kg livrat, evaluare și extindere controlată după dovezi.
+## C05 Investitori
+Marketplace gospodării eligibile, necesar real și progres, finanțare parțială/integrală, multiinvestitor, diversificare, devize și riscuri, principal și beneficiu distincte, reinvestire voluntară. Fără garanții sau colectare fonduri înainte de validarea juridică/fiscală.
+## C06 Preț
+Analiză piață, preț sezonier vară/iarnă, tarife configurabile, simulare pe kg, praguri participanți, prețul contractat al comenzilor confirmate păstrat. Configurațiile noi prospective; fără rescriere istoric.
+## C07 Marketing
+Campanii geografice în jurul gospodăriilor active, social media, conținut autentic cu acord, recomandări clienți și impact rural. Măsoară cost achiziție client și marketing/kg livrat; aprobări buget și publicare. Fără afirmații comerciale neverificate.
+## C08 Fidelizare
+Rezervare următor ciclu, preferințe gospodărie, istoric, notificări disponibilitate cu consimțământ, recomandări/fidelitate, feedback după livrare. Rezervare în limita capacității; drepturi client și termeni validați.
+## C09 Cerere/ofertă
+Hartă regională a cererii și capacității, distanță orientativă 80 km rutieri configurabilă; liste așteptare și identificare zone noi. Extindere bazată pe cerere verificată, eligibilitate, finanțare și logistică. Fără suprarezervare; verificare la ofertare, confirmare și realocare.
+## C10 Lansare și performanță
+Clienți activi, recurență, kg precomandate/livrate, capacitate comercializată, CAC, cost marketing/kg, venit propriu platformă, anulări, satisfacție, cerere neacoperită. Definiții, perioade, surse și date lipsă explicite. Pilot etapizat și porți L01–L08; lansare numai după validări.
+## Integrare și acceptanță
+M01, M03, M05, M07, M13–M15, MASTER, Economic Balance/Growth Engine. Reutilizează proiecțiile ICA/VAMA, date agregate publice autorizate, audit. Teste DEMO: capacitate și distanță, onboarding neactivat, finanțare completă fără activare automată, price lock, campanie ciornă/aprobare, consimțământ, indicatori real vs estimare. Nu efectua campanii sau plăți reale fără aprobare.

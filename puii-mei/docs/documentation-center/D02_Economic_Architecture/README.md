@@ -185,3 +185,7 @@ Păstrați prețurile istorice de mai sus în unitatea de achiziție; la cântă
 | Remorcă frigorifică staționară | 270–395 lei/zi | verificare ofertă |
 Curs 5 lei/EUR strict ipotetic. Verificați TVA, kilometri, garanții, sarcină utilă, dotări, asigurări și oferte. Ambalaj Hendi 0,8335 + etichetă 0,0335 = 0,867 lei/buc; 108 = 93,636 lei. Nu transforma reperele în facturi reale. Tarifele companiei și tuturor participanților sunt editabile în simulare, nu fixe; contractele în vigoare rămân versionate. Devizul individual aprobat stabilește suma de finanțat a gospodăriei eligibile; scenariul 10000 lei nu este eligibilitate sau sumă standard. Finanțare parțială/integrală; la 100% confirmat trece în implementare, nu în producție până la verificarea finală.
 
+
+## Checkpoint R/C — 30.11.2026
+- Specificație transversală: [D18](../D18_Risk_Management_Continuity/README.md). Integrare conceptuală; implementarea și validarea rămân distincte.
+- Specificație transversală: [D19](../D19_Commercial_Architecture/README.md). Integrare conceptuală; implementarea și validarea rămân distincte.

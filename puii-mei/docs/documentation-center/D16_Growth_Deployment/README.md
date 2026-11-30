@@ -15,3 +15,6 @@ F01 ICA–VAMA; F02 module/interfețe critice; F03 pilot virtual; F04 validări 
 
 ## Porți
 Validare tehnică și profesională înainte de pilot fizic, apoi extindere doar după rezultate. Nu publica, nu migra, nu efectua tranzacții fără aprobare.
+
+## Checkpoint R/C — 30.11.2026
+- Specificație transversală: [D19](../D19_Commercial_Architecture/README.md). Integrare conceptuală; implementarea și validarea rămân distincte.
