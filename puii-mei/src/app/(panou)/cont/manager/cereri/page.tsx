@@ -4,6 +4,7 @@ import { communesFor } from "@/server/territory";
 import { applicationRepository } from "@/server/repositories/applications";
 import { formatDate } from "@/lib/format";
 import { reviewApplicationAction } from "../actions";
+import { Pill } from "@/components/panel/Dash";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Cereri în teritoriu", robots: { index: false, follow: false } };
@@ -28,11 +29,14 @@ export default async function ManagerApplicationsPage({ searchParams }: { search
       <p className="text-sm text-slate-500">Gospodării noi din comuna ta. Faci vizita, scrii ce ai constatat și recomanzi; adminul aprobă.</p>
       {typeof sp.eroare === "string" && <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm font-medium text-red-800">{sp.eroare === "decisa" ? "Cererea a fost deja decisă." : sp.eroare}</p>}
       {sp.salvat && <p className="mt-4 rounded-lg bg-green-50 p-3 text-sm font-medium text-green-900">Evaluarea a fost trimisă adminului.</p>}
-      {!open.length && <p className="mt-6 rounded-xl bg-white p-4 text-sm text-slate-600 ring-1 ring-slate-200">Nicio cerere deschisă.</p>}
+      {!open.length && <p className="dash-glass mt-6 p-4 text-sm">Nicio cerere deschisă.</p>}
       <ul className="mt-4 space-y-4">
         {open.map((a) => (
-          <li key={a.id} data-cerere={a.id} className="rounded-xl bg-white p-4 ring-1 ring-slate-200">
-            <p className="font-semibold">{a.farmName || a.name} · {a.village}, {a.county}</p>
+          <li key={a.id} data-cerere={a.id} className="dash-glass p-4 sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-base font-medium">{a.farmName || a.name} · {a.village}, {a.county}</p>
+              <Pill tone={a.managerReview ? (a.managerReview.recommend ? "green" : "muted") : "gold"}>{a.managerReview ? (a.managerReview.recommend ? "Recomandată" : "Nerecomandată") : "De vizitat"}</Pill>
+            </div>
             <p className="text-sm text-slate-600">
               {a.name} · {a.phone} · ~{a.capacity} pui / lot · {a.experienceYears} ani experiență · primită {formatDate(a.createdAt)}
             </p>
@@ -50,7 +54,7 @@ export default async function ManagerApplicationsPage({ searchParams }: { search
                 </select>
               </label>
               <label className="text-sm font-semibold">Ce ai constatat la vizită<input name="note" required minLength={3} className={input} placeholder="Ex. pășune îngrădită 900 m², adăpost bun" /></label>
-              <div className="self-end"><button className="w-full rounded-lg bg-slate-800 px-4 py-2 text-sm font-semibold text-white">Trimite evaluarea</button></div>
+              <div className="self-end"><button className="w-full rounded-xl bg-green-700 px-4 py-2.5 text-sm font-semibold text-white">Trimite evaluarea</button></div>
             </form>
           </li>
         ))}

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { MIN_GROUP, impactMetrics } from "./impact.ts";
+import { MIN_GROUP, impactMetrics, regionOf } from "./impact.ts";
 
 const s = (farmSlug: string, kg: number, at = "2026-12-01T10:00:00.000Z") => ({ farmSlug, deliveredGrams: kg * 1000, grossBani: kg * 3500, availableBani: kg * 2800, at });
 
@@ -33,4 +33,26 @@ test("peste prag: sume reale din decontări; simularea (_temp) exclusă; investi
   assert.equal(m.modernizationsActive, 1);
   assert.equal(m.communes, 2);
   assert.deepEqual([m.from, m.to], ["2026-11-20", "2026-12-03"]);
+});
+
+test("regiuni, serie lunară și taxe: numărători publice, sumele lunare sub prag = 0", () => {
+  const farms = [
+    { slug: "a", active: true, commune: "Vama", county: "Suceava", createdAt: "2026-10-03T10:00:00.000Z" },
+    { slug: "b", active: true, commune: "Vama", county: "suceava", createdAt: "2026-11-03T10:00:00.000Z" },
+    { slug: "c", active: true, commune: "Moara", county: "Cluj", createdAt: "2026-11-20T10:00:00.000Z" },
+  ];
+  const m = impactMetrics({
+    farms, governance: [], investments: [],
+    settlements: [s("a", 10, "2026-11-20T10:00:00.000Z"), s("b", 5, "2026-11-21T10:00:00.000Z"), s("c", 5, "2026-12-03T10:00:00.000Z")],
+    taxes: [
+      { farmSlug: "a", date: "2026-11-25", amount: 100, category: "taxe", invoiceNumber: "OP1" },
+      { farmSlug: "b", date: "2026-11-25", amount: 50, category: "taxe" },
+    ],
+  });
+  assert.equal(regionOf("Iași"), "Nord-Est");
+  assert.deepEqual(m.regions.filter((r) => r.farms), [{ region: "Nord-Vest", farms: 1 }, { region: "Nord-Est", farms: 2 }]);
+  assert.deepEqual(m.months.map((x) => [x.month, x.activeFarms]), [["2026-10", 1], ["2026-11", 3], ["2026-12", 3]]);
+  assert.equal(m.months[1].revenueLei, 525);
+  assert.equal(m.taxesPaidLei, null, "taxele cu document doar la o gospodărie ⇒ sub prag");
+  assert.equal(m.months[1].taxesLei, 0);
 });

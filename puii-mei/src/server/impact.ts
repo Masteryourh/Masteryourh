@@ -4,15 +4,17 @@ import { impactMetrics } from "@/lib/impact";
 import { store } from "@/server/db/store";
 import { farmRepository } from "@/server/repositories/catalog";
 import { governanceRepository } from "@/server/repositories/governance";
-import { investmentRepository } from "@/server/repositories/documents";
+import { expenseRepository, investmentRepository } from "@/server/repositories/documents";
 
 /** „Impactul nostru”: citește sursele reale (decontări, investiții, regim) în paralel; pagina e în cache 5 minute. */
 export async function impactNow() {
-  const [farms, governance, settlements, investments] = await Promise.all([
+  const [farms, governance, settlements, investments, expenses] = await Promise.all([
     farmRepository.listAll(),
     governanceRepository.list(),
     store.list<SettlementRecord>("settlements"),
     investmentRepository.list(),
+    expenseRepository.list(),
   ]);
-  return { metrics: impactMetrics({ farms, governance, settlements, investments }), computedAt: new Date().toISOString() };
+  const taxes = expenses.filter((e) => e.category === "taxe" && !e.voided);
+  return { metrics: impactMetrics({ farms, governance, settlements, investments, taxes }), computedAt: new Date().toISOString() };
 }
