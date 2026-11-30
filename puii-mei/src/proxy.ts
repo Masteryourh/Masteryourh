@@ -35,7 +35,7 @@ export async function proxy(request: NextRequest) {
   }
 
   // Conturile, livrările (curier, client) și fotografiile rămân accesibile și în modul „în construcție”.
-  if (["/cont", "/comanda", "/livrare", "/confirmare", "/evaluare", "/foto", "/fisiere"].some((p) => matches(pathname, p))) {
+  if (["/cont", "/notificari", "/comanda", "/livrare", "/confirmare", "/evaluare", "/foto", "/fisiere"].some((p) => matches(pathname, p))) {
     return NextResponse.next();
   }
 

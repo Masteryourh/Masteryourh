@@ -351,7 +351,9 @@ export async function loadParcel(tour: Tour, parcel: Parcel, data: { temp: numbe
   await log(tour, "incarcare", courierActor(tour), `Colet ${parcel.preorderNumber} încărcat, ${data.temp} °C, ${data.photoIds.length} fotografii.`, { lat: data.lat, lng: data.lng, alert: !tempOk(data.temp) });
   // Triple QR: ridicarea fără predarea confirmată de gospodar nu se blochează (livrarea continuă), dar rămâne excepție auditată.
   if (parcel.farmToken && !parcel.handover) {
-    await log(tour, "exceptie-qr", courierActor(tour), `Excepție: coletul ${parcel.preorderNumber} a fost ridicat fără confirmarea gospodarului (QR „Gospodar”).`, { alert: true });
+    const msg = `Excepție: coletul ${parcel.preorderNumber} a fost ridicat fără confirmarea gospodarului (QR „Gospodar”).`;
+    await log(tour, "exceptie-qr", courierActor(tour), msg, { alert: true });
+    await notifyAdmins(`Excepție Triple QR: ${parcel.preorderNumber}`, `${msg}\n${site.url}/admin/livrari/${tour.id}`);
   }
 }
 

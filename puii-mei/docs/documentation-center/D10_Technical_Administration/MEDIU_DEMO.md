@@ -37,3 +37,6 @@ MASTER → Conturi DEMO → „Golește baza”: doar cu DEMO activ, doar admin,
 (`master.demo.golire`). Ordinea de ștergere respectă cheile străine (`src/lib/ica/turn/wipe-order.ts`, testat). Rămân:
 `settings`, `livrare`, `preturi`, `zones`, `legal`, `rate-limits`, conturile de administrator și `audit_events`.
 Fișierele încărcate rămân în stocare (fără rânduri care să trimită spre ele). Detalii: D03 `CIRCUIT_PILOT.md`.
+
+**Versiunile turnului după golire (30.11.2026):** la o versiune nouă (ex. v3, `control.inbox`), catalogul demo nu se mai
+inserează dacă trecerea inițială a avut loc deja; golirea rămâne definitivă.
