@@ -1,6 +1,6 @@
 # PUII MEI — Documentation Center
 
-Dosar de lucru v0.1, 30.11.2026. 17 dosare, manuale individuale, 24 machete. Specificația nu dovedește implementare.
+Dosar de lucru v0.2, 30.11.2026. 19 dosare, manuale individuale, 24 machete. Specificația nu dovedește implementare.
 
 - [D01 Business Architecture](D01_Business_Architecture/README.md)
 - [D02 Economic Architecture](D02_Economic_Architecture/README.md)
@@ -21,3 +21,6 @@ Dosar de lucru v0.1, 30.11.2026. 17 dosare, manuale individuale, 24 machete. Spe
 - [D17 Changelog Decisions](D17_Changelog_Decisions/README.md)
 
 Sursă: documentele master actualizate la checkpoint E01–E10, E06 Rev.02. În contradicții decizia ulterioară prevalează; nu se rescrie istoricul. Claude completează documentația as-built pe baza codului, nu inventează rute sau rezultate de test.
+
+- [D18 Risk Management & Business Continuity](D18_Risk_Management_Continuity/README.md)
+- [D19 Commercial Architecture & Marketing Strategy](D19_Commercial_Architecture/README.md)

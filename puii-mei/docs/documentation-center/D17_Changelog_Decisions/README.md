@@ -16,3 +16,7 @@ Orice PR funcțional actualizează documentele afectate, ID cerință, descriere
 
 ## Registru deschis
 Validări juridice/fiscale/veterinare; rute și conturi DEMO; schema completă as-built; proceduri de backup/restaurare testate; facturi și costuri reale; capturi interfețe live.
+
+## Checkpoint R/C — 30.11.2026
+- Specificație transversală: [D18](../D18_Risk_Management_Continuity/README.md). Integrare conceptuală; implementarea și validarea rămân distincte.
+- Specificație transversală: [D19](../D19_Commercial_Architecture/README.md). Integrare conceptuală; implementarea și validarea rămân distincte.

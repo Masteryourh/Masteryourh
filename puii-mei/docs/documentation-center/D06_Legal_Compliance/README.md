@@ -18,3 +18,7 @@ Desktop registru juridic; mobil consultare/alerte; VAMA pe mandat și entitate.
 - J09 Setări și audit: profil, permisiuni, notificări, jurnal; document unic, versiuni și confidențialitate.
 
 
+
+## Checkpoint R/C — 30.11.2026
+- Specificație transversală: [D18](../D18_Risk_Management_Continuity/README.md). Integrare conceptuală; implementarea și validarea rămân distincte.
+- Specificație transversală: [D19](../D19_Commercial_Architecture/README.md). Integrare conceptuală; implementarea și validarea rămân distincte.
