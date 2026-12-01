@@ -63,7 +63,7 @@ export function AuditGeneral() {
             <table className="w-full text-left text-sm" data-audit-table>
               <thead className="m-muted text-xs"><tr>{["ID", "Dată / oră", "Actor", "Modul", "Entitate", "Acțiune", "Rezultat"].map((h) => <th key={h} className="whitespace-nowrap py-1 pr-3 font-medium">{h}</th>)}</tr></thead>
               <tbody>{shown.map((e) => (
-                <tr key={e.id} onClick={() => setSel(e.id)} className={`cursor-pointer border-t border-[var(--m-border)] hover:bg-white/5 ${sel === e.id ? "bg-[rgb(34_211_238_/_0.10)]" : ""}`}>
+                <tr key={e.id} onClick={() => setSel(e.id)} className={`cursor-pointer border-t border-[var(--m-border)] hover:bg-white/5 ${sel === e.id ? "bg-[color-mix(in_srgb,var(--m-accent)_10%,transparent)]" : ""}`}>
                   <td className="whitespace-nowrap py-1.5 pr-3 font-mono text-xs">{e.id}</td><td className="whitespace-nowrap pr-3">{e.at}</td><td className="pr-3">{e.actor}</td><td className="pr-3">{e.module}</td><td className="pr-3">{e.entity}</td><td className="pr-3">{e.action}</td>
                   <td><span className={`m-chip ${TONE[e.result[1]]}`}>{e.result[0]}</span></td>
                 </tr>))}

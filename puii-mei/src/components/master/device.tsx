@@ -38,7 +38,7 @@ export function DeviceSwitch() {
     <div className="flex overflow-hidden rounded-lg border border-[var(--m-border)] text-xs" role="group" aria-label="Afișare">
       {(["pc", "telefon"] as const).map((d) => (
         <button key={d} type="button" aria-pressed={device === d} onClick={() => setDevice(d)} data-device={d}
-          className={`px-2.5 py-1 font-semibold ${device === d ? "bg-[rgb(34_211_238_/_0.2)] text-[var(--m-text-strong)]" : "m-muted"}`}>
+          className={`px-2.5 py-1 font-semibold ${device === d ? "bg-[color-mix(in_srgb,var(--m-accent)_20%,transparent)] text-[var(--m-text-strong)]" : "m-muted"}`}>
           {d === "pc" ? "PC" : "Telefon"}
         </button>
       ))}

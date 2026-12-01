@@ -16,6 +16,20 @@ Sistem vizual original PUII MEI, dark blue glass pentru MASTER, design adaptat r
 - Harta A01: rămâne pe România (zoom minim 6, limite), etichetele de zile ale arcelor apar pe telefon doar de la zoom 8;
   straturile pornite au bifă, cele oprite sunt estompate cu contur punctat.
 
+## Teme pe roluri — palete temporare de review (01.12.2026)
+- Registru unic: `src/lib/themes/role-themes.ts` (handoff #62; MASTER = Amethyst, Admin = Royal Sapphire — decizia
+  fondatorului). Nuanțele (6 pe paletă) se mapează pe tokenuri semantice: fundal, sticlă (carduri), linie, text, text
+  secundar, accent, text pe accent, focus. Panourile: `--pd-*` (prin `--rt-*` pe `.panou[data-role-theme]`, doar în
+  tema întunecată; tema luminoasă rămâne neutră). MASTER: `--m-*` pe `.master`.
+- Aplicare din layout-ul rolului activ (`PanelShell`, `ClientShell`, `MasterShell`); numele rolului apare în antet
+  (`data-role-chip`). Perspectiva DEMO a adminului ia tema rolului în care a intrat.
+- Culorile de stare (verde / galben / roșu) nu vin din paletă: își păstrează semnificația.
+- Contrast verificat automat (`role-themes.test.ts`): text ≥ 7:1, text secundar ≥ 4,5:1 pe pagină și pe carduri,
+  text pe accent ≥ 4,5:1, focus ≥ 3:1.
+- Paletele pentru Curier, Reprezentant operațional, Financiar, Suport sunt în registru; aceste roluri nu au încă un
+  panou propriu (curierul intră pe cod de tură în paginile site-ului), așa că se aplică atunci când apar.
+- Grafica finală aprobată înlocuiește paletele din același registru, înainte de lansare.
+
 ## Referințe vizuale
 - 01-master-home.jpg
 - 02-financiar.jpg

@@ -46,7 +46,7 @@ export function VamaBoard() {
           {CATS.map(([id, name], i) => { const y = top + i * rowH; const used = page.mufe.some((m) => m.socket.startsWith(id)); return (
             <g key={id}><rect x="4" y={y - 11} width="190" height="22" rx="6" fill={used ? "rgb(34 211 238 / 0.15)" : "rgb(255 255 255 / 0.03)"} stroke="var(--m-border)" />
               <text x="14" y={y + 4} fontSize="11" fill={used ? "#fff" : "var(--m-muted)"}>{id} {name}</text>
-              <circle cx="206" cy={y} r="5" fill={used ? "#22d3ee" : "#0f2a40"} stroke="var(--m-border-strong)" /></g>); })}
+              <circle cx="206" cy={y} r="5" style={{ fill: used ? "var(--m-accent)" : "var(--m-bg-2)" }} stroke="var(--m-border-strong)" /></g>); })}
           {page.mufe.map((m, i) => {
             const y = top + i * rowH, ci = CATS.findIndex(([id]) => m.socket.startsWith(id)), y0 = top + ci * rowH, c = COLORS[i % COLORS.length];
             const s = socketById.get(m.socket);
