@@ -54,31 +54,46 @@ export interface TaskItem { id: string; title: string; sub?: string; meta?: stri
 export function Tasks({ title, items, onDone }: { title: string; items: TaskItem[]; onDone?: (id: string) => void }) {
   const [done, setDone] = useState<Set<string>>(new Set());
   const [checked, setChecked] = useState<Record<string, Set<number>>>({});
+  const left = items.length - done.size;
   return (
-    <Panel title={title} right={<span className="m-muted text-xs" data-tasks-left>{items.length - done.size} rămase</span>}>
-      <ul className="space-y-2" data-widget="tasks">
+    <Panel title={title} right={<span className={`m-chip font-semibold ${left === 0 ? TONE.ok : TONE.info}`} data-tasks-left>{left === 0 ? "Toate gata" : `${left} rămase`}</span>}>
+      <div className="mb-3 h-1.5 overflow-hidden rounded-full bg-white/10" aria-hidden>
+        <div className="h-full rounded-full bg-emerald-400 transition-all" style={{ width: `${(done.size / Math.max(1, items.length)) * 100}%` }} />
+      </div>
+      <ul className="space-y-2.5" data-widget="tasks">
         {items.map((t) => {
           const c = checked[t.id] ?? new Set<number>();
-          const ready = !t.checks || c.size === t.checks.length;
+          const total = t.checks?.length ?? 0;
+          const ready = !t.checks || c.size === total;
           const isDone = done.has(t.id);
+          const edge = isDone ? "border-l-emerald-400" : t.tone === "bad" ? "border-l-rose-400" : t.tone === "warn" ? "border-l-amber-400" : ready ? "border-l-emerald-400" : "border-l-cyan-400";
           return (
-            <li key={t.id} className={`rounded-lg border border-[var(--m-border)] p-2 ${t.tone ? `border-l-4 ${t.tone === "bad" ? "border-l-rose-400" : t.tone === "warn" ? "border-l-amber-400" : "border-l-emerald-400"}` : ""} ${isDone ? "opacity-55" : ""}`} data-task={t.id}>
-              <div className="flex flex-wrap items-center gap-2">
+            <li key={t.id} className={`rounded-2xl border border-l-4 border-[var(--m-border)] ${edge} bg-white/[0.03] p-3 ${isDone ? "bg-emerald-500/10" : ""}`} data-task={t.id} data-task-done={isDone || undefined}>
+              <div className="flex items-start gap-3">
+                {(!t.checks || isDone) && <span className={`mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full border-2 text-sm font-bold ${isDone ? "border-emerald-400 bg-emerald-400 text-[#04101c]" : "border-[var(--m-border-strong)] text-[var(--m-muted)]"}`} aria-hidden>{isDone ? "✓" : ""}</span>}
                 <div className="min-w-0 flex-1">
-                  <div className={`font-semibold text-[var(--m-text-strong)] ${isDone ? "line-through" : ""}`}>{t.title}</div>
-                  {t.sub && <div className="m-muted text-xs">{t.sub}</div>}
+                  <div className={`text-base font-semibold leading-tight text-[var(--m-text-strong)] ${isDone ? "line-through decoration-emerald-400/70" : ""}`}>{t.title}</div>
+                  {t.sub && <div className="m-muted mt-0.5 text-sm">{t.sub}</div>}
                 </div>
                 {t.meta && <span className={`m-chip ${TONE[t.tone ?? "muted"]}`}>{t.meta}</span>}
-                <button type="button" disabled={!ready || isDone} onClick={() => { setDone(new Set(done).add(t.id)); onDone?.(t.id); }} className="rounded-lg bg-emerald-600 px-3 py-1 text-sm font-semibold text-white disabled:opacity-40" aria-label={`Făcut: ${t.title}`}>
-                  {isDone ? "✓ Făcut" : "Făcut"}
-                </button>
+                {total > 0 && !isDone && <span className="m-chip shrink-0 font-semibold" data-task-progress>{c.size}/{total}</span>}
               </div>
-              {t.checks && (
-                <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs">
+              {t.checks && !isDone && (
+                <div className="mt-2 space-y-1.5">
                   {t.checks.map((ch, i) => (
-                    <label key={ch} className="flex items-center gap-1"><input type="checkbox" disabled={isDone} checked={c.has(i)} onChange={() => { const n = new Set(c); if (n.has(i)) n.delete(i); else n.add(i); setChecked({ ...checked, [t.id]: n }); }} className="accent-emerald-500" />{ch}</label>
+                    <label key={ch} className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border px-3 text-sm ${c.has(i) ? "border-emerald-400/50 bg-emerald-500/10 text-[var(--m-text-strong)]" : "border-[var(--m-border)]"}`}>
+                      <input type="checkbox" checked={c.has(i)} onChange={() => { const n = new Set(c); if (n.has(i)) n.delete(i); else n.add(i); setChecked({ ...checked, [t.id]: n }); }} className="m-check" />
+                      {ch}
+                    </label>
                   ))}
                 </div>
+              )}
+              {!isDone && (
+                <button type="button" disabled={!ready} onClick={() => { setDone(new Set(done).add(t.id)); onDone?.(t.id); }}
+                  className={`mt-2.5 min-h-11 w-full rounded-xl text-sm font-semibold transition-colors ${ready ? "bg-emerald-500 text-[#04101c] hover:bg-emerald-400" : "cursor-not-allowed border border-dashed border-[var(--m-border)] text-[var(--m-muted)]"}`}
+                  aria-label={`Făcut: ${t.title}`}>
+                  {ready ? "✓ Marchează ca făcut" : `Bifează pașii (${c.size} din ${total})`}
+                </button>
               )}
             </li>
           );
@@ -309,13 +324,20 @@ export function Fields({ fields }: { fields: [string, Cell][] }) {
  */
 export function Phone({ tabs, children }: { tabs: string[]; children: (tab: string) => ReactNode }) {
   const [tab, setTab] = useState(tabs[0]);
-  const { device } = useDevice();
+  const { device, narrow } = useDevice();
   const nav = (bottom: boolean) => (
-    <nav className={`grid ${bottom ? "sticky bottom-0 z-10 border-t" : "rounded-xl border"} border-[var(--m-border)] bg-[var(--m-panel-strong)]`} style={{ gridTemplateColumns: `repeat(${tabs.length},1fr)` }} aria-label="Navigare aplicație">
-      {tabs.map((t) => <button key={t} type="button" aria-current={tab === t ? "page" : undefined} onClick={() => setTab(t)} className={`py-2.5 text-xs font-semibold ${tab === t ? "bg-[rgb(34_211_238_/_0.18)] text-[var(--m-text-strong)]" : "m-muted"}`}>{t}</button>)}
+    <nav
+      className={bottom
+        ? `${narrow ? "fixed inset-x-0 bottom-0 pb-[max(0.5rem,env(safe-area-inset-bottom))]" : "sticky bottom-0"} z-30 grid gap-1 border-t border-[var(--m-border)] bg-[rgb(4_16_28_/_0.94)] px-2 pt-2 backdrop-blur`
+        : "grid gap-1 rounded-xl border border-[var(--m-border)] bg-[var(--m-panel-strong)] p-1"}
+      style={{ gridTemplateColumns: `repeat(${tabs.length},1fr)` }} aria-label="Navigare aplicație" data-phone-nav>
+      {tabs.map((t) => (
+        <button key={t} type="button" aria-current={tab === t ? "page" : undefined} onClick={() => { setTab(t); if (narrow) window.scrollTo({ top: 0 }); }}
+          className={`min-h-11 rounded-xl px-1 text-[13px] font-semibold transition-colors ${tab === t ? "bg-[var(--m-accent)] text-[#04101c]" : "m-muted hover:text-white"}`}>{t}</button>
+      ))}
     </nav>
   );
   return device === "telefon"
-    ? <div className="space-y-3" data-phone="telefon">{children(tab)}{nav(true)}</div>
+    ? <div className={`space-y-3 ${narrow ? "pb-24" : ""}`} data-phone="telefon">{children(tab)}{nav(true)}</div>
     : <div className="space-y-3" data-phone="pc">{nav(false)}<div className="grid grid-cols-1 items-start gap-3 xl:grid-cols-2 [&>*]:min-w-0 xl:[&>*:first-child]:col-span-2 xl:[&>[data-widget=kpis]]:col-span-2">{children(tab)}</div></div>;
 }

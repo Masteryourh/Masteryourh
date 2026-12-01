@@ -89,6 +89,23 @@ test("mobil: fără depășire orizontală, selector de modul", async ({ browser
   const a = await admin(browser, { width: 390, height: 844 });
   await a.goto("/master");
   await expect(a.getByLabel("Modul", { exact: true })).toBeVisible();
+  // Antet compact: cel mult ~1/5 din ecran; taburile modulului pe un singur rând, derulat lateral.
+  const top = (await a.locator("[data-master-page-nav]").boundingBox())!;
+  expect(top.y + top.height).toBeLessThan(844 / 5);
+  // Fără comutator PC/Telefon și fără ramă de telefon pe un telefon real.
+  await expect(a.locator("[data-device=telefon]")).toHaveCount(0);
+  // Meniul modulelor: foaie de jos, cu legenda stadiilor.
+  await a.getByLabel("Modul", { exact: true }).click();
+  await expect(a.locator("[data-master-sheet]")).toBeVisible();
+  await expect(a.locator("[data-status-legend]")).toContainText("parțial");
+  await a.locator("[data-master-sheet]").getByRole("link", { name: "Asistent operațional local" }).click();
+  await a.waitForURL(/\/master\/m08\/as01/);
+  await expect(a.locator("[data-device-frame]")).toHaveCount(0);
+  await expect(a.locator("[data-phone=telefon]")).toBeVisible();
+  // Sarcini: butonul spune ce lipsește, bifele sunt ținte mari.
+  await expect(a.getByRole("button", { name: "Făcut: Cântărire" })).toHaveText("Bifează pașii (0 din 3)");
+  expect((await a.getByLabel("Echipament pregătit").boundingBox())!.height).toBeGreaterThanOrEqual(24);
+  await a.goto("/master");
   const overflow = await a.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(1);
   await a.screenshot({ path: "test-results/master-a01-mobil.png", fullPage: true });

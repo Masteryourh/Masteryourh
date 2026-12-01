@@ -100,7 +100,8 @@ _Ultima actualizare: 28 noiembrie 2026_
         numele în etichetă la trecere/atingere), cu butonul ‹ › pe margine;
       - aplicat la: bara din dreapta (desktop) din Admin / gospodar și foaia „Meniu” de pe telefon.
 - [ ] **Dashboard admin mai atractiv pentru verificări și teste** (27 nov. 2026, cerut de fondator): de lucrat pe
-      design împreună cu bara „glassy” (vezi mai sus).
+      design împreună cu bara „glassy” (vezi mai sus). Pas 1 făcut (01.12.2026): MASTER pe telefon refăcut
+      (antet compact, foaie de meniu, sarcini atingibile, hartă A01 pe România). Rămâne bara „glassy” pe PC.
 - [ ] **Română / engleză** – amânat de utilizator (22 nov. 2026); întâi site-ul public, apoi panourile.
 - [ ] **Comentariile din recenzii pe fișa publică** (29 nov. 2026): amânat de fondator („nu necesită discuție acum”);
       azi se publică doar nota medie.
