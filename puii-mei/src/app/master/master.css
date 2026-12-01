@@ -75,3 +75,28 @@
 .master .master-light .text-rose-300 { color: #be123c; }
 .master .master-light .text-cyan-300 { color: #0e7490; }
 .master .master-light .text-violet-300 { color: #6d28d9; }
+
+/* Bifă mare, atingibilă (≥ 24 px), pentru listele de sarcini. */
+.master .m-check {
+  appearance: none;
+  flex-shrink: 0;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 2px solid var(--m-border-strong);
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.master .m-check:checked {
+  background: #34d399 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2304101c' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5L19 7'/%3E%3C/svg%3E") center / 70% no-repeat;
+  border-color: #34d399;
+}
+/* Bara de taburi derulabilă pe telefon, fără bară de derulare vizibilă. */
+.master .m-scroll-x { scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.master .m-scroll-x::-webkit-scrollbar { display: none; }
+
+/* Straturile hărții: pornit = plin, cu bifă; oprit = estompat, contur punctat. */
+.master [data-layer-toggle][aria-pressed="true"]::before { content: "✓ "; font-weight: 700; color: var(--m-accent); }
+.master [data-layer-toggle][aria-pressed="false"]:not(:disabled) { color: var(--m-muted); border-style: dashed; }
+.master .m-hide-arc-labels [data-layer="arcuri"] { display: none; }

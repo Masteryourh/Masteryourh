@@ -128,12 +128,12 @@ export function A01Console({ data }: { data: A01Data }) {
 
         <aside className="space-y-3">
           <section className="m-panel p-3" aria-label="Straturi">
-            <h2 className="mb-2 text-sm font-semibold text-[var(--m-text-strong)]">Straturi</h2>
+            <h2 className="mb-2 flex items-baseline text-sm font-semibold text-[var(--m-text-strong)]">Straturi <span className="m-muted ml-auto text-[11px] font-normal">atinge ca să pornești / oprești</span></h2>
             <div className="flex flex-wrap gap-1.5">
               {LAYERS.map(([id, label]) => {
                 const noSrc = LAYERS_WITHOUT_SOURCE.includes(id);
                 return (
-                  <button key={id} type="button" aria-pressed={on.has(id)} disabled={noSrc} title={noSrc ? "Fără sursă încă (VAMA: mufă lipsă)" : undefined} onClick={() => toggle(id)} className="m-chip disabled:cursor-not-allowed disabled:opacity-40" data-layer-toggle={id}>
+                  <button key={id} type="button" aria-pressed={on.has(id)} disabled={noSrc} title={noSrc ? "Fără sursă încă (VAMA: mufă lipsă)" : undefined} onClick={() => toggle(id)} className="m-chip min-h-9 disabled:cursor-not-allowed disabled:opacity-40" data-layer-toggle={id}>
                     {label}{noSrc && " ·"}
                   </button>
                 );

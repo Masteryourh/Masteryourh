@@ -29,6 +29,11 @@ function Icon({ d }: { d: string }) {
 }
 
 const pageHref = (p: { module: ModuleId; id: string }) => (p.module === "M02" && p.id === "A01" ? "/master" : `/master/${p.module.toLowerCase()}/${p.id.toLowerCase()}`);
+const STATUS_LABEL: Record<string, string> = { "as-built": "gata", "parțial": "parțial", "lipsă": "lipsă" };
+const TOOLS: [string, string][] = [
+  ["/master/m02/a19", "VAMA"], ["/master/audit", "Audit General"], ["/master/trasabilitate", "Proveniență"], ["/master/control", "Project Control"],
+  ["/master/simulare", "Simulation Center"], ["/master/demo", "Conturi DEMO"], ["/master/docs", "Documentation Center"], ["/master/builder", "Interface Builder"], ["/admin", "Admin (clasic)"],
+];
 const statusDot = (status: string) => (status === "as-built" ? "bg-emerald-400" : status === "parțial" ? "bg-amber-400" : "bg-slate-500");
 
 export function moduleHref(m: ModuleId) {
@@ -46,6 +51,7 @@ export function MasterShell({ children }: { children: ReactNode }) {
   const page = PAGES.find((p) => p.id === pageId);
   const ref = mocheta(activeModule, special ? null : pageId, seg[1] ?? null);
   const [showRef, setShowRef] = useState(false);
+  const [menu, setMenu] = useState(false);
 
   return (
     <DeviceProvider>
@@ -113,40 +119,77 @@ export function MasterShell({ children }: { children: ReactNode }) {
       <div className="min-w-0 flex-1">
         {/* Antetul și bara paginilor stau fixe împreună, la derulare. */}
         <div className="sticky top-0 z-20">
-        <header className="flex flex-wrap items-center gap-3 border-b border-[var(--m-border)] bg-[rgb(4_16_28_/_0.92)] px-4 py-2.5 backdrop-blur">
-          <nav aria-label="Breadcrumbs" className="flex min-w-0 items-center gap-2 text-sm" data-master-breadcrumbs>
-            <Link href="/master" className="font-bold tracking-wide text-[var(--m-accent)]">MASTER</Link>
-            <span className="m-muted">/</span>
-            <span className="truncate">{special ?? (activeModule ? MODULES[activeModule].name : "—")}</span>
-            {page && !special && <><span className="m-muted">/</span><span className="truncate text-white">{page.id} {page.title}</span></>}
+        <header className="flex items-center gap-2 border-b border-[var(--m-border)] bg-[rgb(4_16_28_/_0.92)] px-3 py-2 backdrop-blur lg:gap-3 lg:px-4 lg:py-2.5">
+          {/* Telefon: meniul modulelor într-o foaie de jos (în loc de lista derulantă). */}
+          <button type="button" onClick={() => setMenu(true)} aria-label="Modul" aria-expanded={menu} data-master-menu
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-[var(--m-border)] text-white lg:hidden">
+            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+          </button>
+          <nav aria-label="Breadcrumbs" className="flex min-w-0 flex-1 items-center gap-2 text-sm" data-master-breadcrumbs>
+            <Link href="/master" className="hidden font-bold tracking-wide text-[var(--m-accent)] lg:inline">MASTER</Link>
+            <span className="m-muted hidden lg:inline">/</span>
+            <span className="hidden truncate lg:inline">{special ?? (activeModule ? MODULES[activeModule].name : "—")}</span>
+            {page && !special && <><span className="m-muted hidden lg:inline">/</span><span className="hidden truncate text-white lg:inline">{page.id} {page.title}</span></>}
+            {/* Telefon: doar unde ești, pe două rânduri scurte. */}
+            <span className="min-w-0 lg:hidden">
+              <span className="block truncate text-[11px] font-semibold uppercase tracking-wider text-[var(--m-accent)]"><span className="sr-only">MASTER / </span>{special ? "MASTER" : activeModule ? MODULES[activeModule].name.replace(/ \(.*\)$/, "") : "MASTER"}</span>
+              <span className="block truncate font-semibold text-white">{special ?? (page ? page.title : "—")}</span>
+            </span>
           </nav>
-          <div className="ml-auto flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             {ref && <button type="button" className="m-chip" onClick={() => setShowRef(true)} data-show-ref>Machetă</button>}
             <DeviceSwitch />
           </div>
-          {/* Mobil: lista modulelor */}
-          <select
-            aria-label="Modul"
-            className="w-full rounded-lg border border-[var(--m-border)] bg-[var(--m-panel-strong)] px-2 py-1 text-sm lg:hidden"
-            value={activeModule ?? ""}
-            onChange={(e) => (window.location.href = moduleHref(e.target.value as ModuleId))}
-          >
-            <option value="" disabled>Modul</option>
-            {(Object.keys(MODULES) as ModuleId[]).map((m) => <option key={m} value={m}>{m} {MODULES[m].name}</option>)}
-          </select>
         </header>
         {activeModule && (
-          // Toate paginile modulului vizibile fără derulare: se așază pe mai multe rânduri dacă nu încap.
-          <nav aria-label={`Paginile modulului ${activeModule}`} className="flex flex-wrap gap-x-1 gap-y-0.5 border-b border-[var(--m-border)] bg-[rgb(4_16_28_/_0.9)] px-3 py-1.5 text-xs backdrop-blur" data-master-page-nav>
+          // PC: toate paginile modulului vizibile, pe mai multe rânduri. Telefon: un singur rând, derulat lateral.
+          <nav aria-label={`Paginile modulului ${activeModule}`} className="m-scroll-x flex gap-1 overflow-x-auto border-b border-[var(--m-border)] bg-[rgb(4_16_28_/_0.9)] px-3 py-1.5 text-[13px] backdrop-blur lg:flex-wrap lg:gap-x-1 lg:gap-y-0.5 lg:overflow-visible lg:text-xs" data-master-page-nav>
             {PAGES.filter((p) => p.module === activeModule).map((p) => (
-              <Link key={p.id} href={pageHref(p)} aria-current={pageId === p.id ? "page" : undefined} className={`whitespace-nowrap rounded-md px-2 py-1 ${pageId === p.id ? "bg-[rgb(34_211_238_/_0.16)] text-white" : "m-muted hover:text-white"}`}>
-                {p.id} {p.title}
-                <span className={`ml-1 inline-block h-1.5 w-1.5 rounded-full align-middle ${statusDot(p.status)}`} aria-label={p.status} />
+              <Link key={p.id} href={pageHref(p)} aria-current={pageId === p.id ? "page" : undefined}
+                ref={pageId === p.id ? (el) => { if (el && window.matchMedia("(max-width: 1023px)").matches) el.scrollIntoView({ inline: "center", block: "nearest" }); } : undefined}
+                className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 lg:rounded-md lg:px-2 lg:py-1 ${pageId === p.id ? "bg-[var(--m-accent)] font-semibold text-[#04101c] lg:bg-[rgb(34_211_238_/_0.16)] lg:font-normal lg:text-white" : "m-muted hover:text-white"}`}>
+                <span className="hidden lg:inline">{p.id} </span>{p.title}
+                <span className={`ml-1 hidden h-1.5 w-1.5 rounded-full align-middle lg:inline-block ${statusDot(p.status)}`} aria-label={p.status} title={STATUS_LABEL[p.status] ?? p.status} />
               </Link>
             ))}
           </nav>
         )}
         </div>
+        {menu && (
+          <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Meniul MASTER" data-master-sheet>
+            <button type="button" className="absolute inset-0 bg-black/60" aria-label="Închide meniul" onClick={() => setMenu(false)} />
+            <div className="absolute inset-x-0 bottom-0 max-h-[85dvh] overflow-y-auto rounded-t-3xl border-t border-[var(--m-border-strong)] bg-[rgb(6_22_38_/_0.97)] p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-2xl backdrop-blur">
+              <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-white/25" aria-hidden />
+              <div className="mb-3 flex items-center">
+                <span className="font-display text-lg font-bold text-white">Module</span>
+                <button type="button" className="m-chip ml-auto" onClick={() => setMenu(false)} autoFocus>Închide</button>
+              </div>
+              <ul className="grid grid-cols-2 gap-2">
+                {(Object.keys(MODULES) as ModuleId[]).map((m) => (
+                  <li key={m}>
+                    <Link href={moduleHref(m)} onClick={() => setMenu(false)} aria-current={activeModule === m ? "page" : undefined}
+                      className={`flex min-h-14 items-center gap-2 rounded-2xl border px-3 py-2 text-sm ${activeModule === m ? "border-[var(--m-accent)] bg-[rgb(34_211_238_/_0.14)] text-white" : "border-[var(--m-border)] text-[var(--m-text)]"}`}>
+                      <Icon d={ICONS[m]} />
+                      <span className="min-w-0 leading-tight">{MODULES[m].name.replace(/ \(.*\)$/, "")}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-4 mb-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--m-muted)]">Instrumente</div>
+              <ul className="grid grid-cols-2 gap-2 text-sm">
+                {TOOLS.map(([href, label]) => (
+                  <li key={href}><Link href={href} onClick={() => setMenu(false)} className="flex min-h-11 items-center rounded-xl border border-[var(--m-border)] px-3">{label}</Link></li>
+                ))}
+              </ul>
+              <p className="m-muted mt-4 flex flex-wrap gap-x-3 gap-y-1 text-xs" data-status-legend>
+                <span className="flex items-center gap-1"><i className="inline-block h-2 w-2 rounded-full bg-emerald-400" />gata</span>
+                <span className="flex items-center gap-1"><i className="inline-block h-2 w-2 rounded-full bg-amber-400" />parțial</span>
+                <span className="flex items-center gap-1"><i className="inline-block h-2 w-2 rounded-full bg-slate-500" />lipsă</span>
+                <span>— stadiul paginilor (pe PC, lângă fiecare pagină)</span>
+              </p>
+            </div>
+          </div>
+        )}
         <main className="p-3 sm:p-4"><DeviceFrame>{children}</DeviceFrame></main>
       </div>
       {showRef && ref && (

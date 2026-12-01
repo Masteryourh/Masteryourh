@@ -44,7 +44,9 @@ export function A01RealMap({ data, farms, lots, arcs, on, onSelect, satellite }:
     (async () => {
       const L = (await import("leaflet")).default;
       if (cancelled || !box.current) return;
-      map = L.map(box.current, { scrollWheelZoom: true, zoomControl: true });
+      const narrow = window.matchMedia("(max-width: 767px)").matches;
+      // Harta rămâne pe România (fără Polonia/Ucraina la deschidere pe telefon).
+      map = L.map(box.current, { scrollWheelZoom: true, zoomControl: true, minZoom: 6, maxBounds: [[42.6, 18.8], [49.2, 31.2]], maxBoundsViscosity: 0.8 });
       L.tileLayer(
         satellite ? "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}" : "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
         { maxZoom: 18, className: satellite ? "" : "m-dark-tiles", attribution: satellite ? "Imagini &copy; Esri" : '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' },
@@ -81,8 +83,15 @@ export function A01RealMap({ data, farms, lots, arcs, on, onSelect, satellite }:
       if (on.has("alerte"))
         for (const a of data.alerts) if (a.at) add(a.at, `<span data-layer="alerte" class="m-pulse" style="display:block;width:20px;height:20px;border-radius:99px;border:2px solid #f87171"></span>`, { kind: "Alertă", title: a.text, lines: [] }, 20);
       const all = [...farms.map((x) => x.at), ...data.destinations.map((d) => d.at)];
-      if (all.length) map.fitBounds(L.latLngBounds(all.map((p) => [p.lat, p.lng] as [number, number])), { padding: [24, 24], maxZoom: 9 });
+      if (all.length) map.fitBounds(L.latLngBounds(all.map((p) => [p.lat, p.lng] as [number, number])), { padding: narrow ? [8, 8] : [24, 24], maxZoom: 9 });
       else map.setView([45.9, 24.9], 7);
+      // Telefon: etichetele de zile ale arcelor („46z”) apar doar de aproape, ca să nu se suprapună.
+      if (narrow) {
+        const m = map;
+        const labels = () => box.current?.classList.toggle("m-hide-arc-labels", m.getZoom() < 8);
+        m.on("zoomend", labels);
+        labels();
+      }
     })();
     return () => {
       cancelled = true;
@@ -90,5 +99,5 @@ export function A01RealMap({ data, farms, lots, arcs, on, onSelect, satellite }:
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
-  return <div ref={box} data-master-map data-real-map className="relative z-0 h-[460px] w-full overflow-hidden rounded-xl sm:h-[560px]" role="region" aria-label="Harta reală a României cu gospodării, loturi, destinații și arce" />;
+  return <div ref={box} data-master-map data-real-map className="relative z-0 h-[380px] w-full overflow-hidden rounded-xl sm:h-[560px]" role="region" aria-label="Harta reală a României cu gospodării, loturi, destinații și arce" />;
 }

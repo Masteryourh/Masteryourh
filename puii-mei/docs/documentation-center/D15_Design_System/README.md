@@ -5,6 +5,17 @@ Versiune 0.1 | 30.11.2026 | Specificație de lucru. Funcțiile live, rutele și 
 ## Design
 Sistem vizual original PUII MEI, dark blue glass pentru MASTER, design adaptat rolului, mobil pentru teren, PC pentru analiză. Stări clare: demo, real, încărcare, gol, eroare, restricție. Culorile nu sunt singurul indicator.
 
+## MASTER pe telefon (01.12.2026)
+- Pe ecrane sub 768 px pagina se afișează direct, fără ramă de telefon și fără comutatorul PC / Telefon (rama rămâne doar
+  ca previzualizare pe PC).
+- Antet de un rând: „☰” (foaie de jos cu modulele, instrumentele și legenda stadiilor), modulul și pagina curentă,
+  „Machetă”. Paginile modulului: un rând de pastile derulat lateral; pagina activă e plină (accent) și adusă în centru.
+- Bara de jos a aplicației: fixă, cu marginea sigură a telefonului; butoane ≥ 44 px; tabul activ plin.
+- Sarcini: carduri cu bară de progres; pașii sunt rânduri atingibile (≥ 44 px) cu bifă rotundă; butonul spune ce lipsește
+  („Bifează pașii (1 din 3)”) și devine verde plin („✓ Marchează ca făcut”) când se poate apăsa.
+- Harta A01: rămâne pe România (zoom minim 6, limite), etichetele de zile ale arcelor apar pe telefon doar de la zoom 8;
+  straturile pornite au bifă, cele oprite sunt estompate cu contur punctat.
+
 ## Referințe vizuale
 - 01-master-home.jpg
 - 02-financiar.jpg

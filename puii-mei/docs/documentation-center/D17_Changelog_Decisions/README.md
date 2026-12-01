@@ -87,3 +87,8 @@ widgetul MapRO din toate modulele MASTER, `/gospodarii` (toate gospodăriile), `
 pagina comenzii clientului. Coordonatele localităților: fișa gospodăriei → căutare OpenStreetMap Nominatim (o dată per
 localitate, cache în `settings`) → reședința județului (marcată „aproximativ”). Gospodăriile noi primesc coordonatele la
 creare. Fără date personale pe hartă.
+
+## MASTER pe telefon refăcut — 01.12.2026
+Observația fondatorului (capturi de pe telefon): „neatractiv și neintuitiv”. Fără ramă „telefon în telefon” pe ecran
+îngust, antet compact cu meniu în foaie de jos, taburi pe un rând, sarcini cu pași atingibili și progres, hartă A01
+centrată pe România. Detalii în D15.
