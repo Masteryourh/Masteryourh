@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { roleThemeStyle } from "@/lib/themes/role-themes";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 
 /**
@@ -7,7 +8,7 @@ import { ThemeToggle } from "@/components/layout/ThemeToggle";
  */
 export function ClientFrame({ children }: { children: React.ReactNode }) {
   return (
-    <div className="panou client-dash flex min-h-dvh flex-1 flex-col">
+    <div style={roleThemeStyle("client") as React.CSSProperties} data-role-theme="client" className="panou client-dash flex min-h-dvh flex-1 flex-col">
       <header className="sticky top-0 z-30 border-b border-[var(--pd-line)] bg-[var(--pd-glass)] backdrop-blur-md print:hidden">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
           <span className="text-sm font-bold text-[var(--pd-text)]">Puii mei · Comanda mea</span>

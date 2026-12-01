@@ -90,7 +90,7 @@ export function A01Console({ data }: { data: A01Data }) {
           {view !== "schema" && <A01RealMap data={data} farms={farms} lots={lots} arcs={arcs} on={on} onSelect={setSel} satellite={view === "satelit"} />}
           {view === "schema" && <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label="Harta României cu gospodării, loturi, destinații și arce" data-master-map>
             <defs>
-              <radialGradient id="m-glow"><stop offset="0" stopColor="#22d3ee" stopOpacity="0.18" /><stop offset="1" stopColor="#22d3ee" stopOpacity="0" /></radialGradient>
+              <radialGradient id="m-glow"><stop offset="0" style={{ stopColor: "var(--m-accent)" }} stopOpacity="0.18" /><stop offset="1" style={{ stopColor: "var(--m-accent)" }} stopOpacity="0" /></radialGradient>
             </defs>
             <polygon points={outline} fill="rgb(14 52 84 / 0.55)" stroke="var(--m-border-strong)" strokeWidth="1.5" />
             {on.has("zone") && COUNTY_LABELS.map((c) => { const p = project(c.at, W, H); return <circle key={c.county} cx={p.x} cy={p.y} r="34" fill="none" stroke="rgb(56 189 248 / 0.18)" strokeDasharray="3 4" data-layer="zone" />; })}

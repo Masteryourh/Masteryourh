@@ -23,7 +23,7 @@
   --m-gap: 12px;
   color: var(--m-text);
   background:
-    radial-gradient(1200px 600px at 60% -10%, rgb(34 211 238 / 0.08), transparent),
+    radial-gradient(1200px 600px at 60% -10%, var(--m-glow, rgb(34 211 238 / 0.08)), transparent),
     linear-gradient(180deg, var(--m-bg-2), var(--m-bg));
   min-height: 100dvh;
   font-family: var(--font-inter), system-ui, sans-serif;
@@ -43,9 +43,9 @@
   padding: 0.2rem 0.65rem;
   font-size: 0.75rem;
 }
-.master .m-chip[aria-pressed="true"] { border-color: var(--m-border-strong); background: rgb(34 211 238 / 0.14); color: #fff; }
+.master .m-chip[aria-pressed="true"] { border-color: var(--m-border-strong); background: color-mix(in srgb, var(--m-accent) 14%, transparent); color: #fff; }
 .master :focus-visible { outline: 2px solid var(--m-accent); outline-offset: 2px; }
-.master .m-nav a[aria-current="page"] { background: rgb(34 211 238 / 0.14); box-shadow: inset 3px 0 0 var(--m-accent); color: #fff; }
+.master .m-nav a[aria-current="page"] { background: color-mix(in srgb, var(--m-accent) 14%, transparent); box-shadow: inset 3px 0 0 var(--m-accent); color: #fff; }
 .master .m-arc { fill: none; stroke-width: 2.2; stroke-linecap: round; filter: drop-shadow(0 0 3px currentColor); }
 @media (prefers-reduced-motion: no-preference) {
   .master .m-pulse { animation: m-pulse 2.4s ease-in-out infinite; }

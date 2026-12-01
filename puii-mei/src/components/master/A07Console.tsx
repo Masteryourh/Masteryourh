@@ -45,7 +45,7 @@ export function A07Console({ data }: { data: A07Data }) {
             <line x1="0" x2="600" y1="110" y2="110" stroke="var(--m-border)" />
             {data.months.map((m, i) => { const x = 14 + i * 49, hi = (m.inBani / max) * 95, ho = (m.outBani / max) * 95; return (
               <g key={m.label}>
-                <rect x={x} y={110 - hi} width="26" height={hi} rx="3" fill="#22d3ee"><title>{`${m.label}: încasări ${formatLei(m.inBani)}`}</title></rect>
+                <rect x={x} y={110 - hi} width="26" height={hi} rx="3" style={{ fill: "var(--m-accent)" }}><title>{`${m.label}: încasări ${formatLei(m.inBani)}`}</title></rect>
                 <rect x={x} y={110} width="26" height={ho} rx="3" fill="#fbbf24"><title>{`${m.label}: plăți ${formatLei(m.outBani)}`}</title></rect>
                 <text x={x + 13} y="218" fontSize="11" fill="var(--m-muted)" textAnchor="middle">{m.label}</text>
               </g>); })}

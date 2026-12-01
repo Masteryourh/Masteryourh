@@ -114,14 +114,14 @@ export function Table({ title, cols, rows, tabs, tabCol, onSelect, selected, rig
     <Panel title={title} right={right}>
       {tabs && (
         <div className="mb-2 flex flex-wrap gap-1" role="tablist">
-          {tabs.map((t, i) => <button key={t} type="button" role="tab" aria-selected={tab === i} onClick={() => setTab(i)} className={`m-chip ${tab === i ? "bg-[rgb(34_211_238_/_0.18)] text-[var(--m-text-strong)]" : ""}`}>{t} ({i === 0 ? rows.length : rows.filter((r) => tabCol !== undefined && text(r[tabCol]) === t).length})</button>)}
+          {tabs.map((t, i) => <button key={t} type="button" role="tab" aria-selected={tab === i} onClick={() => setTab(i)} className={`m-chip ${tab === i ? "bg-[color-mix(in_srgb,var(--m-accent)_18%,transparent)] text-[var(--m-text-strong)]" : ""}`}>{t} ({i === 0 ? rows.length : rows.filter((r) => tabCol !== undefined && text(r[tabCol]) === t).length})</button>)}
         </div>
       )}
       <div className="overflow-x-auto">
         <table className="w-full text-left text-sm" data-widget="table">
           <thead className="m-muted text-xs"><tr>{cols.map((c) => <th key={c} className="whitespace-nowrap py-1 pr-3 font-medium">{c}</th>)}</tr></thead>
           <tbody>{shown.map(([r, i]) => (
-            <tr key={i} onClick={onSelect ? () => onSelect(i) : undefined} className={`border-t border-[var(--m-border)] ${onSelect ? "cursor-pointer hover:bg-white/5" : ""} ${selected === i ? "bg-[rgb(34_211_238_/_0.10)]" : ""}`}>
+            <tr key={i} onClick={onSelect ? () => onSelect(i) : undefined} className={`border-t border-[var(--m-border)] ${onSelect ? "cursor-pointer hover:bg-white/5" : ""} ${selected === i ? "bg-[color-mix(in_srgb,var(--m-accent)_10%,transparent)]" : ""}`}>
               {r.map((c, j) => <td key={j} className={`py-1.5 pr-3 align-top ${j === 0 ? "whitespace-nowrap" : ""}`}><Badge c={c} /></td>)}
             </tr>))}
           </tbody>
@@ -328,12 +328,12 @@ export function Phone({ tabs, children }: { tabs: string[]; children: (tab: stri
   const nav = (bottom: boolean) => (
     <nav
       className={bottom
-        ? `${narrow ? "fixed inset-x-0 bottom-0 pb-[max(0.5rem,env(safe-area-inset-bottom))]" : "sticky bottom-0"} z-30 grid gap-1 border-t border-[var(--m-border)] bg-[rgb(4_16_28_/_0.94)] px-2 pt-2 backdrop-blur`
+        ? `${narrow ? "fixed inset-x-0 bottom-0 pb-[max(0.5rem,env(safe-area-inset-bottom))]" : "sticky bottom-0"} z-30 grid gap-1 border-t border-[var(--m-border)] bg-[color-mix(in_srgb,var(--m-bg)_94%,transparent)] px-2 pt-2 backdrop-blur`
         : "grid gap-1 rounded-xl border border-[var(--m-border)] bg-[var(--m-panel-strong)] p-1"}
       style={{ gridTemplateColumns: `repeat(${tabs.length},1fr)` }} aria-label="Navigare aplicație" data-phone-nav>
       {tabs.map((t) => (
         <button key={t} type="button" aria-current={tab === t ? "page" : undefined} onClick={() => { setTab(t); if (narrow) window.scrollTo({ top: 0 }); }}
-          className={`min-h-11 rounded-xl px-1 text-[13px] font-semibold transition-colors ${tab === t ? "bg-[var(--m-accent)] text-[#04101c]" : "m-muted hover:text-white"}`}>{t}</button>
+          className={`min-h-11 rounded-xl px-1 text-[13px] font-semibold transition-colors ${tab === t ? "bg-[var(--m-accent)] text-[var(--m-bg)]" : "m-muted hover:text-white"}`}>{t}</button>
       ))}
     </nav>
   );

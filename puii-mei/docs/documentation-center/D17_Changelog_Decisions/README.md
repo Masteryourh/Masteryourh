@@ -101,3 +101,7 @@ celelalte facturi rămân la alte permisiuni. Acte legate de comandă prin câmp
 `invoiceKind` (fără migrare). VAMA client: `clientMayOpen` (pur, testat) + `requireClientResource` (server, audit la refuz).
 Paletele temporare pe roluri: PR separat (MASTER = Amethyst, Admin = Royal Sapphire, decizie fondator).
 
+## Palete temporare pe roluri — 01.12.2026
+Handoff #62: registru central de teme, tokenuri semantice, tema din layout-ul rolului activ, numele rolului în antet.
+MASTER = Amethyst, Admin = Royal Sapphire (decizia fondatorului, 21:15). Detalii în D15. Grafica finală: la lansare.
+

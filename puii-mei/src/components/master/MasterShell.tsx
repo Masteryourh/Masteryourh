@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { masterTokens } from "@/lib/themes/role-themes";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { DeviceFrame, DeviceProvider, DeviceSwitch } from "./device";
@@ -55,8 +56,8 @@ export function MasterShell({ children }: { children: ReactNode }) {
 
   return (
     <DeviceProvider>
-    <div className="master flex min-h-dvh">
-      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col overflow-y-auto border-r border-[var(--m-border)] bg-[rgb(4_16_28_/_0.85)] px-2 py-4 lg:flex" aria-label="Modulele MASTER">
+    <div className="master flex min-h-dvh" style={masterTokens() as React.CSSProperties} data-role-theme="master">
+      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col overflow-y-auto border-r border-[var(--m-border)] bg-[color-mix(in_srgb,var(--m-bg)_85%,transparent)] px-2 py-4 lg:flex" aria-label="Modulele MASTER">
         <Link href="/master" className="px-3 pb-4">
           <span className="block font-display text-2xl font-bold tracking-wide text-white">PUII MEI</span>
           <span className="m-muted block text-[11px] uppercase tracking-[0.18em]">Administrator de gospodării</span>
@@ -74,7 +75,7 @@ export function MasterShell({ children }: { children: ReactNode }) {
                 <ul className="mt-0.5 mb-1 ml-[1.15rem] space-y-0.5 border-l border-[var(--m-border)] pl-2" aria-label={`Paginile modulului ${m}`} data-master-page-tree>
                   {PAGES.filter((p) => p.module === m).map((p) => (
                     <li key={p.id}>
-                      <Link href={pageHref(p)} aria-current={pageId === p.id ? "page" : undefined} className={`flex items-center gap-2 rounded-md px-2 py-1 text-xs ${pageId === p.id ? "bg-[rgb(34_211_238_/_0.16)] text-white" : "text-[var(--m-muted)] hover:bg-white/5 hover:text-white"}`}>
+                      <Link href={pageHref(p)} aria-current={pageId === p.id ? "page" : undefined} className={`flex items-center gap-2 rounded-md px-2 py-1 text-xs ${pageId === p.id ? "bg-[color-mix(in_srgb,var(--m-accent)_16%,transparent)] text-white" : "text-[var(--m-muted)] hover:bg-white/5 hover:text-white"}`}>
                         <span className={`inline-block h-1.5 w-1.5 shrink-0 rounded-full ${statusDot(p.status)}`} aria-label={p.status} />
                         <span className="truncate">{p.id} {p.title}</span>
                       </Link>
@@ -119,7 +120,7 @@ export function MasterShell({ children }: { children: ReactNode }) {
       <div className="min-w-0 flex-1">
         {/* Antetul și bara paginilor stau fixe împreună, la derulare. */}
         <div className="sticky top-0 z-20">
-        <header className="flex items-center gap-2 border-b border-[var(--m-border)] bg-[rgb(4_16_28_/_0.92)] px-3 py-2 backdrop-blur lg:gap-3 lg:px-4 lg:py-2.5">
+        <header className="flex items-center gap-2 border-b border-[var(--m-border)] bg-[color-mix(in_srgb,var(--m-bg)_92%,transparent)] px-3 py-2 backdrop-blur lg:gap-3 lg:px-4 lg:py-2.5">
           {/* Telefon: meniul modulelor într-o foaie de jos (în loc de lista derulantă). */}
           <button type="button" onClick={() => setMenu(true)} aria-label="Modul" aria-expanded={menu} data-master-menu
             className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-[var(--m-border)] text-white lg:hidden">
@@ -143,11 +144,11 @@ export function MasterShell({ children }: { children: ReactNode }) {
         </header>
         {activeModule && (
           // PC: toate paginile modulului vizibile, pe mai multe rânduri. Telefon: un singur rând, derulat lateral.
-          <nav aria-label={`Paginile modulului ${activeModule}`} className="m-scroll-x flex gap-1 overflow-x-auto border-b border-[var(--m-border)] bg-[rgb(4_16_28_/_0.9)] px-3 py-1.5 text-[13px] backdrop-blur lg:flex-wrap lg:gap-x-1 lg:gap-y-0.5 lg:overflow-visible lg:text-xs" data-master-page-nav>
+          <nav aria-label={`Paginile modulului ${activeModule}`} className="m-scroll-x flex gap-1 overflow-x-auto border-b border-[var(--m-border)] bg-[color-mix(in_srgb,var(--m-bg)_90%,transparent)] px-3 py-1.5 text-[13px] backdrop-blur lg:flex-wrap lg:gap-x-1 lg:gap-y-0.5 lg:overflow-visible lg:text-xs" data-master-page-nav>
             {PAGES.filter((p) => p.module === activeModule).map((p) => (
               <Link key={p.id} href={pageHref(p)} aria-current={pageId === p.id ? "page" : undefined}
                 ref={pageId === p.id ? (el) => { if (el && window.matchMedia("(max-width: 1023px)").matches) el.scrollIntoView({ inline: "center", block: "nearest" }); } : undefined}
-                className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 lg:rounded-md lg:px-2 lg:py-1 ${pageId === p.id ? "bg-[var(--m-accent)] font-semibold text-[#04101c] lg:bg-[rgb(34_211_238_/_0.16)] lg:font-normal lg:text-white" : "m-muted hover:text-white"}`}>
+                className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 lg:rounded-md lg:px-2 lg:py-1 ${pageId === p.id ? "bg-[var(--m-accent)] font-semibold text-[var(--m-bg)] lg:bg-[color-mix(in_srgb,var(--m-accent)_16%,transparent)] lg:font-normal lg:text-white" : "m-muted hover:text-white"}`}>
                 <span className="hidden lg:inline">{p.id} </span>{p.title}
                 <span className={`ml-1 hidden h-1.5 w-1.5 rounded-full align-middle lg:inline-block ${statusDot(p.status)}`} aria-label={p.status} title={STATUS_LABEL[p.status] ?? p.status} />
               </Link>
@@ -168,7 +169,7 @@ export function MasterShell({ children }: { children: ReactNode }) {
                 {(Object.keys(MODULES) as ModuleId[]).map((m) => (
                   <li key={m}>
                     <Link href={moduleHref(m)} onClick={() => setMenu(false)} aria-current={activeModule === m ? "page" : undefined}
-                      className={`flex min-h-14 items-center gap-2 rounded-2xl border px-3 py-2 text-sm ${activeModule === m ? "border-[var(--m-accent)] bg-[rgb(34_211_238_/_0.14)] text-white" : "border-[var(--m-border)] text-[var(--m-text)]"}`}>
+                      className={`flex min-h-14 items-center gap-2 rounded-2xl border px-3 py-2 text-sm ${activeModule === m ? "border-[var(--m-accent)] bg-[color-mix(in_srgb,var(--m-accent)_14%,transparent)] text-white" : "border-[var(--m-border)] text-[var(--m-text)]"}`}>
                       <Icon d={ICONS[m]} />
                       <span className="min-w-0 leading-tight">{MODULES[m].name.replace(/ \(.*\)$/, "")}</span>
                     </Link>

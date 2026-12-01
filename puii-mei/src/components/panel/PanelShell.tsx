@@ -9,6 +9,7 @@ import { MobileTabBar } from "./MobileTabBar";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { DemoPerspectiveBar } from "@/components/panel/DemoPerspectiveBar";
 import { InboxBell } from "./InboxBell";
+import { ROLE_THEMES, roleThemeStyle, themeKeyForRole } from "@/lib/themes/role-themes";
 
 /** „Ajutor”: manualul profilului, în același spațiu (adminul → Documentation Center din MASTER). */
 const helpHref = (home: string) => (home.startsWith("/cont/") ? `${home}/ajutor` : "/master/docs");
@@ -33,14 +34,22 @@ export function PanelShell({
   /** Meniul ca bară îngustă cu iconițe în dreapta ecranului (admin). */
   rail?: boolean;
 }) {
+  // Tema rolului activ (palete temporare de review, registrul din src/lib/themes/role-themes.ts).
+  const themeKey = themeKeyForRole(user.role);
+  const theme = { style: roleThemeStyle(themeKey) as React.CSSProperties, "data-role-theme": themeKey };
+  const roleChip = (
+    <span className="ml-2 inline-flex items-center rounded-full border border-slate-300 px-2 py-0.5 align-middle text-[10px] font-semibold uppercase tracking-wider text-slate-600" data-role-chip title={`Paleta: ${ROLE_THEMES[themeKey].palette}`}>
+      {ROLE_THEMES[themeKey].role}
+    </span>
+  );
   if (rail) {
     return (
       // overflow-x-clip: un tabel lat nu are voie să lărgească pagina (pe telefon ar împinge bara de jos în afara
       // ecranului); conținutul lat se derulează în propriul container. „clip” (nu „hidden”) păstrează antetul sticky.
-      <div className="panou panou-rail flex min-h-dvh flex-1 flex-col overflow-x-clip bg-slate-100 text-slate-900">
+      <div {...theme} className="panou panou-rail flex min-h-dvh flex-1 flex-col overflow-x-clip bg-slate-100 text-slate-900">
         <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-slate-200 bg-slate-50 px-4 py-2.5 print:hidden sm:px-6 lg:px-8">
           <Link href={home} className="min-w-0">
-            <span className="block text-sm font-bold">Puii mei</span>
+            <span className="block text-sm font-bold">Puii mei{roleChip}</span>
             <span className="block truncate text-xs text-slate-500">{title}</span>
           </Link>
           <div className="flex items-center gap-2 text-sm">
@@ -71,11 +80,11 @@ export function PanelShell({
     );
   }
   return (
-    <div className={`panou flex min-h-dvh flex-1 flex-col bg-slate-100 text-slate-900 lg:flex-row`}>
+    <div {...theme} className={`panou flex min-h-dvh flex-1 flex-col bg-slate-100 text-slate-900 lg:flex-row`}>
       <aside className="border-b border-slate-200 bg-slate-50 print:hidden lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-60 lg:shrink-0 lg:flex-col lg:border-r lg:border-b-0">
         <div className="flex items-center justify-between gap-3 px-4 py-3 lg:block lg:py-5">
           <Link href={home} className="block">
-            <span className="block text-sm font-bold">Puii mei</span>
+            <span className="block text-sm font-bold">Puii mei{roleChip}</span>
             <span className="block text-xs text-slate-500">{title}</span>
           </Link>
           <div className="flex items-center gap-2 lg:hidden">
