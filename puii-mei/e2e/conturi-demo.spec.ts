@@ -66,8 +66,10 @@ test("fiecare rol: intră în propriul domeniu, e refuzat în afara lui, revine 
 test("flux între conturi: comenzile clientului apar la gospodar și la manager; investiția la investitor", async ({ browser }) => {
   const a = await admin(browser);
   await become(a, "demo-client-1", "/cont/client");
-  await expect(a.locator("[data-comanda]")).toHaveCount(2);
-  const lot = (await a.locator("[data-comanda] .font-mono").nth(1).innerText().catch(() => "")) || "";
+  // Telecomanda (01.12.2026): o comandă afișată, celelalte în selectorul de comenzi.
+  await expect(a.locator("[data-comanda]")).toHaveCount(1);
+  await expect(a.getByLabel("Alege comanda").locator("option")).toHaveCount(2);
+  const lot = (await a.locator("[data-comanda] .font-mono").first().innerText().catch(() => "")) || "";
   await back(a);
   await become(a, "demo-gospodar-1", "/cont/gospodar");
   await expect(a.locator("[data-cycle-hero]")).toBeVisible();

@@ -92,3 +92,12 @@ creare. Fără date personale pe hartă.
 Observația fondatorului (capturi de pe telefon): „neatractiv și neintuitiv”. Fără ramă „telefon în telefon” pe ecran
 îngust, antet compact cu meniu în foaie de jos, taburi pe un rând, sarcini cu pași atingibili și progres, hartă A01
 centrată pe România. Detalii în D15.
+
+## Telecomanda Client (mobile-first) — 01.12.2026
+Handoff GPT în #62 (19:10), confirmat de fondator (21:10). `/cont/client`: Comanda mea · Creștere · Ajutor; selector de
+comenzi; cartonașe pe țarc; țarc → jurnal, fotografii, gospodărie; livrarea ca acțiune principală la plecarea coletului.
+Decizia fondatorului (21:15): clientul vede **factura de avans** și **contractul client – gospodărie** ale comenzii lui;
+celelalte facturi rămân la alte permisiuni. Acte legate de comandă prin câmpurile opționale `preorderId` /
+`invoiceKind` (fără migrare). VAMA client: `clientMayOpen` (pur, testat) + `requireClientResource` (server, audit la refuz).
+Paletele temporare pe roluri: PR separat (MASTER = Amethyst, Admin = Royal Sapphire, decizie fondator).
+

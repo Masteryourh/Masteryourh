@@ -7,6 +7,7 @@ import { documentCategoryLabels, expenseCategoryLabels, isIncomeCategory } from 
 import { requireRole } from "@/server/auth";
 import { canManageFarm } from "@/server/delivery";
 import { lotRepository } from "@/server/repositories/catalog";
+import { preorderRepository } from "@/server/repositories/preorders";
 import { documentRepository, expenseRepository, saveUpload } from "@/server/repositories/documents";
 import { auditedAction } from "@/server/audit";
 
@@ -23,6 +24,21 @@ async function checkLot(farmSlug: string, lotCode: string) {
   const lot = await lotRepository.byCode(lotCode, { all: true });
   if (!lot || lot.farmSlug !== farmSlug) throw new Error("Lot invalid");
   return lot.code;
+}
+
+/** Actul comenzii unui client: doar factura de avans și contractul, pentru o comandă din această gospodărie. */
+async function checkOrder(farmSlug: string, numberInput: string, category: DocumentCategory, avans: boolean) {
+  const nr = numberInput.trim().toUpperCase();
+  if (!nr) {
+    if (avans) throw new Error("Pentru factura de avans scrie numărul comenzii.");
+    return {};
+  }
+  const order = await preorderRepository.byNumber(nr);
+  const lot = order?.lotCode ? await lotRepository.byCode(order.lotCode, { all: true }) : null;
+  if (!order || !lot || lot.farmSlug !== farmSlug) throw new Error("Comanda nu e alocată în această gospodărie.");
+  if (category === "factura" && avans) return { preorderId: order.id, invoiceKind: "avans" as const, lotCode: lot.code };
+  if (category === "contract") return { preorderId: order.id, lotCode: lot.code };
+  throw new Error("La o comandă se atașează doar factura de avans sau contractul cu clientul.");
 }
 
 const refresh = () => {
@@ -46,10 +62,13 @@ async function uploadDocumentAction__impl(formData: FormData) {
     const lotCode = await checkLot(farmSlug, t(formData, "lotCode"));
     const expiresOn = t(formData, "expiresOn");
     if (expiresOn && (!/^\d{4}-\d{2}-\d{2}$/.test(expiresOn) || expiresOn < date)) throw new Error("Data de valabilitate trebuie să fie după data documentului.");
+    const orderLink = await checkOrder(farmSlug, t(formData, "orderNumber"), category, t(formData, "invoiceKind") === "avans");
     const file = await saveUpload(formData.get("file") as File, actor(user));
     await documentRepository.create({
       farmSlug,
-      lotCode,
+      lotCode: orderLink.lotCode ?? lotCode,
+      ...(orderLink.preorderId ? { preorderId: orderLink.preorderId } : {}),
+      ...(orderLink.invoiceKind ? { invoiceKind: orderLink.invoiceKind } : {}),
       category,
       title,
       number: t(formData, "number") || undefined,
@@ -215,7 +234,7 @@ async function verifyDocumentAction__impl(formData: FormData) {
 }
 
 /* AUD-001: fiecare acțiune lasă un eveniment de audit, în aceeași tranzacție cu modificarea. */
-export const uploadDocumentAction = auditedAction({ action: "household.documente.uploadDocument", workspace: "household", resourceType: "documente", fields: ["status", "lotCode", "reason", "decision", "category", "title", "amount", "date", "mode", "received", "choice", "declaredM2", "totalBirds", "startDate", "role", "standing", "kind", "pen", "type", "hours", "how"] }, uploadDocumentAction__impl);
+export const uploadDocumentAction = auditedAction({ action: "household.documente.uploadDocument", workspace: "household", resourceType: "documente", fields: ["orderNumber", "invoiceKind", "status", "lotCode", "reason", "decision", "category", "title", "amount", "date", "mode", "received", "choice", "declaredM2", "totalBirds", "startDate", "role", "standing", "kind", "pen", "type", "hours", "how"] }, uploadDocumentAction__impl);
 export const addExpenseAction = auditedAction({ action: "household.documente.addExpense", workspace: "household", resourceType: "documente", fields: ["status", "lotCode", "reason", "decision", "category", "title", "amount", "date", "mode", "received", "choice", "declaredM2", "totalBirds", "startDate", "role", "standing", "kind", "pen", "type", "hours", "how"] }, addExpenseAction__impl);
 export const updateDraftExpenseAction = auditedAction({ action: "household.documente.updateDraftExpense", workspace: "household", resourceType: "documente", fields: ["status", "lotCode", "reason", "decision", "category", "title", "amount", "date", "mode", "received", "choice", "declaredM2", "totalBirds", "startDate", "role", "standing", "kind", "pen", "type", "hours", "how"] }, updateDraftExpenseAction__impl);
 export const voidExpenseAction = auditedAction({ action: "household.documente.voidExpense", workspace: "household", resourceType: "documente", fields: ["status", "lotCode", "reason", "decision", "category", "title", "amount", "date", "mode", "received", "choice", "declaredM2", "totalBirds", "startDate", "role", "standing", "kind", "pen", "type", "hours", "how"] }, voidExpenseAction__impl);

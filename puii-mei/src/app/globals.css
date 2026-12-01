@@ -245,6 +245,9 @@
 [data-theme="dark"] .panou .text-slate-900, [data-theme="dark"] .panou .text-ink, [data-theme="dark"] .panou .text-forest-900, [data-theme="dark"] .panou .text-forest-800 { color: var(--pd-text) !important; }
 [data-theme="dark"] .panou .text-slate-700, [data-theme="dark"] .panou .text-slate-600, [data-theme="dark"] .panou .text-slate-500, [data-theme="dark"] .panou .text-slate-400, [data-theme="dark"] .panou .text-muted { color: var(--pd-muted) !important; }
 [data-theme="dark"] .panou .text-forest-700, [data-theme="dark"] .panou a.underline { color: var(--pd-green) !important; }
+/* Bara de jos pe telefon: fundal închis (altfel textul tabului activ, deschis, dispărea pe alb). */
+[data-theme="dark"] .panou nav.panel-tabbar { background-color: rgba(4, 16, 28, 0.94) !important; }
+[data-theme="dark"] .panou nav.panel-tabbar a[aria-current="page"] { color: var(--pd-gold) !important; }
 [data-theme="dark"] .panou .bg-green-50, [data-theme="dark"] .panou .bg-forest-50 { background-color: rgba(34, 197, 94, 0.14) !important; color: #bbf7d0 !important; }
 [data-theme="dark"] .panou .bg-red-50 { background-color: rgba(239, 68, 68, 0.14) !important; color: #fecaca !important; }
 [data-theme="dark"] .panou .bg-amber-50 { background-color: rgba(230, 192, 104, 0.14) !important; color: #f3dfae !important; }

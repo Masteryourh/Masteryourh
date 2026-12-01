@@ -44,3 +44,15 @@ test("🔒 facturile, contractele, actele contabile și de proprietate nu devin 
   }
   assert.equal(documentVisibleTo(null, { farmSlug: "a", investmentId: "inv-1", category: "altele", publicDisplay: shown }), false, "actele investiției nu");
 });
+
+test("clientul vede doar factura de avans și contractul comenzilor lui, nu și alte facturi", () => {
+  const c = { role: "client" as const };
+  const avans = { farmSlug: "a", category: "factura" as const, invoiceKind: "avans" as const, preorderId: "o-1" };
+  const contract = { farmSlug: "a", category: "contract" as const, preorderId: "o-1" };
+  assert.equal(documentVisibleTo(c, avans, [], ["o-1"]), true);
+  assert.equal(documentVisibleTo(c, contract, [], ["o-1"]), true);
+  assert.equal(documentVisibleTo(c, avans, [], ["o-2"]), false, "comanda altui client");
+  assert.equal(documentVisibleTo(c, { ...avans, invoiceKind: undefined }, [], ["o-1"]), false, "altă factură");
+  assert.equal(documentVisibleTo(c, { farmSlug: "a", category: "aviz" as const, preorderId: "o-1" }, [], ["o-1"]), false);
+  assert.equal(documentVisibleTo({ role: "gospodar" as const, farmSlug: "b" }, avans), false);
+});

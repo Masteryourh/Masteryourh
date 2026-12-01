@@ -33,3 +33,18 @@ Verifică starea salvării, raportează diferențele cu ID și dată (fără sec
 ### Pașaportul comenzii (as-built, 30.11.2026)
 Pe pagina comenzii vezi tot drumul ei: precomanda, alocarea, avansul, lotul, cântărirea, predarea din gospodărie,
 ridicarea, predarea, confirmarea ta și decontul, cu numărul de fotografii-dovadă la fiecare pas. Estimările sunt marcate.
+
+### Telecomanda clientului (as-built, 01.12.2026, PR #62)
+În contul de client (`/cont/client`), pe telefon, bara de jos are trei secțiuni: **Comanda mea · Creștere · Ajutor**.
+- **Comanda mea** (ecranul de intrare): numărul comenzii, numărul de pui, starea, livrarea estimată sau confirmată și,
+  dacă ai mai multe comenzi, selectorul de comenzi. La schimbarea comenzii se reîncarcă tot pentru comanda aleasă
+  (aleasă se ține minte pe dispozitiv). Tot aici: **Factura mea** (factura de avans; până o emite gospodăria scrie
+  „nu e emisă încă”) și **Contractul cu gospodarul**. Fișierele se deschid doar când apeși pe ele.
+- **Creștere**: câte un cartonaș pe fiecare țarc în care stau puii comenzii (fotografia recentă, gospodăria, puii tăi din
+  țarc, ziua din ciclu, ultima actualizare). Fără alocare: „Țarcul va apărea după alocare”. Din cartonaș: jurnalul zilnic,
+  istoricul și fotografiile țarcului; de acolo, gospodăria (identitatea producătorului, informații legale, performanță,
+  rapoartele periodice ale țarcurilor tale).
+- **Livrarea** devine butonul principal când coletul pleacă (fluxul QR existent, cu fotografia produsului primit).
+- Pe PC: comanda și documentele în stânga, țarcurile în dreapta.
+- Vezi doar comenzile tale. Jurnalul unui țarc îl văd toți clienții care au pui în el; facturile și contractele sunt ale
+  fiecăruia. O adresă de țarc / gospodărie care nu ține de comanda selectată răspunde „nu există” și se notează în audit.

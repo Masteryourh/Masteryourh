@@ -82,8 +82,8 @@ Starea fiecărei pagini: **as-built** = ecran real în aplicație; **parțial** 
 |---|---|---|---|---|
 | C01 | Acasă / Comanda mea | as-built | `/cont/client`, `/comanda/[token]` | V05.002 |
 | C02 | Comenzile mele | as-built | `/cont/client` | V05.002, V05.013 |
-| C03 | Urmărire creștere și trasabilitate | as-built | `/comanda/[token]`, `/trasabilitate/[cod]` | V04.003, V13.002 |
-| C04 | Plăți și documente | parțial | `/comanda/[token]/contract` | V06.006, V13.006 |
+| C03 | Urmărire creștere și trasabilitate | as-built | `/cont/client/crestere`, `/cont/client/crestere/tarc/[lot]/[pen]`, `/cont/client/crestere/gospodarie/[slug]`, `/comanda/[token]`, `/trasabilitate/[cod]` | V04.003, V13.002 |
+| C04 | Plăți și documente | parțial | `/cont/client/contract`, `/comanda/[token]/contract` | V06.006, V13.006, V13.006 |
 | C05 | Livrare | as-built | `/livrare/[token]`, `/confirmare/[token]` | V10.002, V10.005 |
 | C06 | Ajutor și reclamații | parțial | `/contact`, `/evaluare/[token]` | V05.012, V05.014 |
 | C07 | Notificări | lipsă | — | V14.001 |

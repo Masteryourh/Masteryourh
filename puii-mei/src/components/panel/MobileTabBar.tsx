@@ -41,7 +41,7 @@ export function MobileTabBar({ items, label }: { items: PanelNavItem[]; label: s
   return (
     <>
       {open && <MenuSheet items={items} path={path} onClose={closeMenu} />}
-      <nav aria-label={label} className="fixed inset-x-0 bottom-0 z-50 border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:hidden print:hidden">
+      <nav aria-label={label} className="panel-tabbar fixed inset-x-0 bottom-0 z-50 border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:hidden print:hidden">
         <ul className="grid" style={{ gridTemplateColumns: `repeat(${tabs.length + (all ? 0 : 1)}, minmax(0, 1fr))` }}>
           {tabs.map((i) => (
             <li key={i.href}>
