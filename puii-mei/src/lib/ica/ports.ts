@@ -205,6 +205,19 @@ export const PORTS: readonly Port[] = [
     },
   },
   {
+    id: "documents.order",
+    label: "Actele comenzii (factura de avans, contractul client – gospodărie)",
+    branch: "Documente",
+    kind: "document",
+    sources: ["documents", "files", "preorders"],
+    plugs: {
+      client: { lens: 3, caps: RD, scope: "comenzile lui (doar avans + contract)", enforcedBy: "documentVisibleTo · clientMayOpen" },
+      gospodar: { lens: 3, caps: RDW, scope: "comenzile din gospodăria lui", enforcedBy: "uploadDocumentAction · checkOrder" },
+      admin: { lens: 3, caps: ALL, scope: "toate", enforcedBy: "requireAdmin" },
+    },
+    locks: (["public", "manager-local", "manager-zonal", "curier", "investitor"] as const).map((socket) => ({ socket, maxLens: 0 as Lens, why: "🔒 actele comenzii sunt ale clientului și ale gospodăriei" })),
+  },
+  {
     id: "documents.investment",
     label: "Actele investiției (contracte, rapoarte)",
     branch: "Documente",

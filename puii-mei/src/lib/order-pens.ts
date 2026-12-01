@@ -1,5 +1,5 @@
 import type { Lot, Preorder } from "./domain";
-import { GROWTH } from "./growth";
+import { GROWTH } from "./growth.ts";
 
 /**
  * Țarcurile în care stau puii unei comenzi: țarcurile se umplu în ordinea precomenzilor

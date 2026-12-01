@@ -581,6 +581,13 @@ export interface FarmDocument {
   lotCode?: string;
   /** Investiția la care e atașat (contracte, rapoarte). */
   investmentId?: string;
+  /**
+   * Comanda clientului la care se referă (factura de avans, contractul client – gospodărie): doar aceste două
+   * tipuri le vede clientul comenzii; celelalte facturi rămân la gospodar / admin.
+   */
+  preorderId?: string;
+  /** Pentru facturi: „avans” = factura avansului (pui de o zi + furaj) emisă clientului. */
+  invoiceKind?: "avans";
   category: DocumentCategory;
   title: string;
   /** Numărul documentului (factură, aviz etc.). */

@@ -39,3 +39,12 @@ link. Banda „Under construction” e oprită implicit (repornire doar cu `UNDE
 Plăcile hărții vin din `tile.openstreetmap.org` și `server.arcgisonline.com` (deja în CSP `img-src`). Căutarea
 localităților se face doar pe server (Nominatim, identificare PuiiMei, 4 s, o dată per localitate), cu numele satului și
 județul — fără date personale. Pe hartă apar doar nume publice de gospodării și localități.
+
+## VAMA client — telecomanda (01.12.2026)
+- Fiecare pagină din `/cont/client` validează pe server: utilizatorul, comanda selectată (doar a lui; cookie-ul ține
+  minte doar numărul, verificat la fiecare cerere), resursa (țarc al comenzii, gospodăria comenzii, actul comenzii) și
+  acțiunea. Regula pură: `src/lib/client-remote.ts › clientMayOpen`; aplicarea: `src/server/client-remote.ts ›
+  requireClientResource` (404 + eveniment de audit `client.vama.refuz`).
+- Documente: `documentVisibleTo` — clientul deschide doar `factura` cu `invoiceKind = avans` și `contract`, cu
+  `preorderId` al unei comenzi proprii; descărcarea trece prin `/fisiere/<id>` (`canViewDocument`).
+- Fotografiile jurnalului: ca înainte, cu codul comenzii pe lot (`/foto/<id>?o=…`).

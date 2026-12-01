@@ -110,6 +110,11 @@ _Ultima actualizare: 28 noiembrie 2026_
 - [ ] (30.11.2026) Investitorul își rezervă singur contribuția din panou (acum adminul confirmă banii primiți în Regim › Finanțare).
 - [ ] (30.11.2026) Canal propriu de cont pentru client la precomandă („vreau cont”), pe lângă invitația din Admin.
 
+- [ ] **Paletele temporare pe roluri** (handoff #62, 01.12.2026): PR separat după telecomanda Client; registru central
+      de teme, tokenuri semantice, numele rolului în antet. MASTER = Amethyst, Admin = Royal Sapphire (decizie fondator).
+- [ ] **Telecomanda Client — rest**: desktop rafinat după primul feedback; legarea contractului semnat (încărcat de
+      gospodar cu numărul comenzii) e gata, dar gospodarii trebuie anunțați să atașeze factura de avans la comandă.
+
 ## De configurat (Vercel / servicii)
 
 - [ ] **SMS pentru PIN-ul clientului** (Twilio): `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM` în Vercel. Până atunci
@@ -168,6 +173,9 @@ _Ultima actualizare: 28 noiembrie 2026_
 - [ ] GDPR: poziții GPS, fotografii, semnături, documente.
 
 ## La lansare
+
+- [ ] **Grafica finală aprobată** (handoff #62): se aplică din aceeași configurație de teme înainte de lansare; până
+      atunci paletele temporare rămân în preview.
 
 - [ ] Scoaterea ramei „UNDER CONSTRUCTION” (bandă negru-galben + text transparent): în Vercel `UNDER_CONSTRUCTION=0`,
       apoi Redeploy. Site-ul e live între timp („under construction live”).
