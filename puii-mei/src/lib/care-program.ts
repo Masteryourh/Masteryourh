@@ -8,7 +8,7 @@
  * medicul veterinar, nu se inventează aici.
  */
 
-export type CareTaskKey = "hrana-dimineata" | "hrana-seara" | "stare" | "adapost" | "mutare" | "poza";
+export type CareTaskKey = "hrana-dimineata" | "hrana-seara" | "stare" | "adapost" | "mutare" | "asternut" | "poza";
 
 export interface CareTask {
   key: CareTaskKey;
@@ -17,6 +17,7 @@ export interface CareTask {
   hint: string;
   /** Unde se face, dacă are loc propriu în panou (ex. mutarea cu GPS în jurnal). */
   where?: "jurnal";
+  pen?: number;
 }
 
 const TASKS: Record<CareTaskKey, Omit<CareTask, "key">> = {
@@ -25,6 +26,7 @@ const TASKS: Record<CareTaskKey, Omit<CareTask, "key">> = {
   stare: { title: "Verifică starea puilor", hint: "Comportament, apetit, pui slăbiți sau morți (pe cei morți îi notezi în jurnal)." },
   adapost: { title: "Adăpostul: așternut și căldură", hint: "Așternut uscat, temperatură potrivită, fără curent." },
   mutare: { title: "Mută țarcul pe pășune proaspătă", hint: "Mutarea se confirmă cu poziția GPS, în jurnal.", where: "jurnal" },
+  asternut: { title: "Schimbă așternutul", hint: "Confirmă schimbarea așternutului pentru acest țarc, în jurnal.", where: "jurnal" },
   poza: { title: "Poza săptămânii", hint: "O fotografie a puilor, încărcată în jurnal.", where: "jurnal" },
 };
 
@@ -32,15 +34,25 @@ const TASKS: Record<CareTaskKey, Omit<CareTask, "key">> = {
  * Pașii zilei `day` a lotului (0 = ziua sosirii puilor). În afara creșterii (înainte de 0, după ultima zi): nimic.
  * Valorile implicite sunt cele din `GROWTH` (src/lib/growth.ts); apelanții din server le trimit explicit.
  */
-export function careProgram(day: number, { growthDays = 60, indoorDays = 21 }: { growthDays?: number; indoorDays?: number } = {}): CareTask[] {
+export function careProgram(day: number, { growthDays = 60, indoorDays = 21, penWork }: {
+  growthDays?: number;
+  indoorDays?: number;
+  penWork?: { key: "mutare" | "asternut"; pen: number }[];
+} = {}): CareTask[] {
   if (!Number.isInteger(day) || day < 0 || day > growthDays) return [];
   const keys: CareTaskKey[] = ["hrana-dimineata", "hrana-seara", "stare"];
-  keys.push(day < indoorDays ? "adapost" : "mutare");
-  if (day > 0 && day % 7 === 0) keys.push("poza");
-  return keys.map((key) => ({ key, ...TASKS[key] }));
+  if (day < indoorDays || penWork?.length === 0) keys.push("adapost");
+  else if (!penWork) keys.push("mutare"); // compatibilitate pentru apelanții fără date despre țarcuri
+  const rows: CareTask[] = keys.map((key) => ({ key, ...TASKS[key] }));
+  for (const { key, pen } of penWork ?? []) {
+    rows.push({ key, pen, ...TASKS[key], title: `${TASKS[key].title} · Țarcul ${pen}` });
+  }
+  if (day > 0 && day % 7 === 0) rows.push({ key: "poza", ...TASKS.poza });
+  return rows;
 }
 
-export const isCareTaskKey = (k: string): k is CareTaskKey => k in TASKS;
+export const isCareTaskKey = (k: string): k is CareTaskKey => Object.hasOwn(TASKS, k);
+export const careTaskId = (task: Pick<CareTask, "key" | "pen">) => task.pen === undefined ? task.key : `${task.key}:${task.pen}`;
 
 /** Identificatorul unei confirmări: un singur „Făcut” pe lot, zi și pas. */
 export const careCheckId = (lotCode: string, date: string, key: CareTaskKey) => `${lotCode}:${date}:${key}`;
@@ -65,12 +77,12 @@ export interface CareCheck {
 export function careStatus(
   tasks: CareTask[],
   checks: Pick<CareCheck, "task" | "note" | "at">[],
-  journalToday: { type: string; at: string }[] = [],
+  journalToday: { type: string; at: string; pen?: number }[] = [],
 ) {
   const confirmed = new Map(checks.map((c) => [c.task, c]));
   const rows = tasks.map((t) => {
     if (t.where === "jurnal") {
-      const entry = journalToday.find((e) => e.type === t.key);
+      const entry = journalToday.find((e) => e.type === t.key && (t.pen === undefined || e.pen === t.pen));
       return { ...t, check: entry ? { task: t.key, at: entry.at, note: undefined } : null };
     }
     return { ...t, check: confirmed.get(t.key) ?? null };

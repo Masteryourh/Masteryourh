@@ -1,8 +1,9 @@
 import "server-only";
 import { todayRo } from "@/lib/today-ro";
 import type { LotDay } from "@/lib/ica/signals";
-import { careProgram, careStatus } from "@/lib/care-program";
+import { careProgram, careStatus, careTaskId } from "@/lib/care-program";
 import { GROWTH } from "@/lib/growth";
+import { dailyPenWork } from "@/lib/growth-log";
 import { isApproved, lotDay, lotStatus } from "@/lib/lots";
 import type { Lot } from "@/lib/domain";
 import { lotRepository } from "./repositories/catalog";
@@ -15,7 +16,14 @@ export { todayRo };
 export type CareLotToday = { lot: Lot; day: number } & ReturnType<typeof careStatus>;
 
 /** Pașii programului pentru ziua `day` a lotului, cu parametrii modelului de creștere. */
-export const careTasksFor = (lot: Lot, day: number) => careProgram(day, { growthDays: lot.growthDays, indoorDays: GROWTH.indoorDays });
+export const careTasksFor = (lot: Lot, day: number, now = new Date()) => careProgram(day, {
+  growthDays: lot.growthDays,
+  indoorDays: GROWTH.indoorDays,
+  penWork: (lot.penStarts ?? []).flatMap((start) => {
+    const key = dailyPenWork(lot, start.date, now);
+    return key ? [{ key, pen: start.n }] : [];
+  }),
+});
 
 /**
  * Îngrijirea de azi pentru gospodăriile date: loturile aprobate în creștere, pașii zilei și ce s-a confirmat.
@@ -38,7 +46,7 @@ export async function careToday(
   for (const lot of lots) {
     const day = Math.max(0, lotDay(lot, now));
     const status = careStatus(
-      careTasksFor(lot, day),
+      careTasksFor(lot, day, now),
       checks.filter((c) => c.lotCode === lot.code),
       journal.filter((e) => e.lotCode === lot.code),
     );
@@ -65,12 +73,13 @@ export async function careHistory(farmSlugs: string[], { now = new Date(), days 
     const date = keys[i];
     for (const lot of all) {
       if (lotStatus(lot, d) !== "in-crestere") continue;
-      const tasks = careTasksFor(lot, Math.max(0, lotDay(lot, d)));
-      const done = new Set([
-        ...checks.filter((c) => c.lotCode === lot.code && c.date === date).map((c) => c.task as string),
-        ...journal.filter((e) => e.lotCode === lot.code && e.date === date).map((e) => e.type as string),
-      ]);
-      out.push({ farmSlug: lot.farmSlug, lotCode: lot.code, date, tasks: tasks.map((t) => ({ key: t.key, title: t.title })), done: tasks.filter((t) => done.has(t.key)).map((t) => t.key) });
+      const tasks = careTasksFor(lot, Math.max(0, lotDay(lot, d)), d);
+      const { rows } = careStatus(
+        tasks,
+        checks.filter((c) => c.lotCode === lot.code && c.date === date),
+        journal.filter((e) => e.lotCode === lot.code && e.date === date),
+      );
+      out.push({ farmSlug: lot.farmSlug, lotCode: lot.code, date, tasks: tasks.map((t) => ({ key: careTaskId(t), title: t.title })), done: rows.filter((t) => t.check).map(careTaskId) });
     }
   });
   return out;

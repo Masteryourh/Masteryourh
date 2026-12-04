@@ -1,8 +1,9 @@
 import type { Lot } from "./domain";
-import { GROWTH } from "./growth";
+import { GROWTH } from "./growth.ts";
+import { seasonOf } from "./economy-v2.ts";
 
 /** Ce notează gospodarul în jurnalul de creștere (transparență totală). */
-export type GrowthEntryType = "mutare" | "hranire" | "apa" | "tratament" | "curatenie" | "mortalitate" | "poza" | "veterinar" | "altele";
+export type GrowthEntryType = "mutare" | "hranire" | "apa" | "tratament" | "curatenie" | "asternut" | "mortalitate" | "poza" | "veterinar" | "altele";
 
 export const growthEntryLabels: Record<GrowthEntryType, string> = {
   mutare: "Mutarea țarcului",
@@ -10,6 +11,7 @@ export const growthEntryLabels: Record<GrowthEntryType, string> = {
   apa: "Apă",
   tratament: "Tratament / vaccin",
   curatenie: "Curățenie",
+  asternut: "Schimbarea așternutului",
   mortalitate: "Pierderi (pui morți)",
   poza: "Poza săptămânii",
   veterinar: "Verificare veterinară",
@@ -39,11 +41,20 @@ export interface GrowthEntry {
 }
 
 const DAY = 86_400_000;
-const d = (iso: string) => new Date(`${iso.slice(0, 10)}T12:00:00`).getTime();
+const d = (iso: string) => Date.parse(`${iso.slice(0, 10)}T12:00:00Z`);
 const today = (now: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Bucharest" }).format(now); // ziua din România, nu UTC
 
 /** Ziua de viață a puilor din țarc (de la pornire). */
 export const penAgeDays = (startDate: string, now = new Date()) => Math.floor((d(today(now)) - d(startDate)) / DAY);
+
+/** Acțiunea de teren datorată în ziua cerută pentru un țarc deja pornit. */
+export function dailyPenWork(lot: Lot, startDate: string, now = new Date()): "mutare" | "asternut" | null {
+  const age = penAgeDays(startDate, now);
+  if (!Number.isFinite(age) || age < 0 || age >= lot.growthDays) return null;
+  const season = seasonOf(lot);
+  if (season === "iarna") return "asternut";
+  return season === "vara" && age >= GROWTH.indoorDays ? "mutare" : null;
+}
 
 export interface GrowthAlert {
   id: string;
@@ -70,7 +81,7 @@ export function growthAlerts(lots: Lot[], entries: GrowthEntry[], now = new Date
 
     for (const s of starts) {
       const age = penAgeDays(s.date, now);
-      if (age <= GROWTH.indoorDays || age >= lot.growthDays) continue;
+      if (age <= GROWTH.indoorDays || dailyPenWork(lot, s.date, now) !== "mutare") continue;
       const last = mine.filter((e) => e.type === "mutare" && e.pen === s.n).map((e) => e.date).sort().at(-1);
       // Prima mutare e datorată de a doua zi pe pășune; apoi zilnic (alertă dacă lipsește și ieri).
       const since = last ? penAgeDays(last, now) : age - GROWTH.indoorDays;

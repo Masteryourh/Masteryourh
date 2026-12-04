@@ -44,3 +44,8 @@ Ce poate face azi managerul local (doar în comuna lui, verificat pe server):
 ### Încheiere și suport
 Verifică starea salvării, raportează diferențele cu ID și dată (fără secrete), deconectează la terminare pe dispozitive comune. Capturi as-built, rute și procedură de recuperare: restante.
 
+
+### Îngrijirea de azi pe țarc
+Din **Astăzi în teritoriu**, deschide gospodăria. Rezumatul arată totalul lucrărilor confirmate; în fișa gospodăriei
+vezi, pe fiecare lot, care țarc are lucrarea sezonieră **Făcut** sau **În așteptare**. Confirmarea vine din jurnalul
+Gospodarului; nu confirmă automat celelalte țarcuri.

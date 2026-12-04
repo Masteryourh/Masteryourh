@@ -2,7 +2,7 @@
 
 import { todayRo } from "@/lib/today-ro";
 import { revalidatePath } from "next/cache";
-import { growthEntryLabels, type GrowthEntryType } from "@/lib/growth-log";
+import { dailyPenWork, growthEntryLabels, type GrowthEntryType } from "@/lib/growth-log";
 import { lotPens } from "@/lib/growth";
 import { requireRole } from "@/server/auth";
 import { canManageFarm } from "@/server/delivery";
@@ -27,12 +27,19 @@ async function addGrowthEntryAction__impl(_p: GrowthFormState, formData: FormDat
   const lot = await lotRepository.byCode(String(formData.get("lotCode") ?? ""), { all: true });
   if (!lot || !canManageFarm(user, lot.farmSlug)) return { status: "error", error: "Neautorizat." };
   const type = String(formData.get("type") ?? "") as GrowthEntryType;
-  if (!(type in growthEntryLabels)) return { status: "error", error: "Alege ce ai făcut." };
+  if (!Object.hasOwn(growthEntryLabels, type)) return { status: "error", error: "Alege ce ai făcut." };
   const penRaw = num(formData.get("pen"));
-  const pen = penRaw && penRaw >= 1 && penRaw <= lotPens(lot) ? Math.round(penRaw) : undefined;
-  if (type === "mutare" && !pen) return { status: "error", error: "Alege țarcul mutat." };
+  const pen = penRaw !== undefined && Number.isInteger(penRaw) && penRaw >= 1 && penRaw <= lotPens(lot) ? penRaw : undefined;
   const date = String(formData.get("date") ?? "").trim() || todayRo();
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return { status: "error", error: "Data nu e validă." };
+  if (type === "mutare" || type === "asternut") {
+    const when = new Date(`${date}T12:00:00Z`);
+    const start = lot.penStarts?.find((p) => p.n === pen);
+    if (!start) return { status: "error", error: "Alege un țarc pornit." };
+    if (!Number.isFinite(when.getTime()) || when.toISOString().slice(0, 10) !== date || date > todayRo() || dailyPenWork(lot, start.date, when) !== type) {
+      return { status: "error", error: "Lucrarea nu se aplică acestui țarc la data aleasă." };
+    }
+  }
   const photo = formData.get("photo") as File | null;
   if (type === "poza" && !(photo && photo.size > 0)) return { status: "error", error: "Fă poza (puii și țarcul)." };
   if (photo && photo.size > 3.5 * 1024 * 1024) return { status: "error", error: "Poza e prea mare." };
@@ -50,13 +57,14 @@ async function addGrowthEntryAction__impl(_p: GrowthFormState, formData: FormDat
     date,
     note: String(formData.get("note") ?? "").trim().slice(0, 500),
     count: type === "mortalitate" ? Math.round(count!) : undefined,
-    lat: num(formData.get("lat")),
-    lng: num(formData.get("lng")),
+    lat: type === "asternut" ? undefined : num(formData.get("lat")),
+    lng: type === "asternut" ? undefined : num(formData.get("lng")),
     photoId,
     vetName: type === "veterinar" ? vetName : undefined,
     by: `${user.name} (${user.role})`,
   });
   revalidatePath("/cont/gospodar", "layout");
+  revalidatePath("/cont/manager", "layout");
   revalidatePath("/admin", "layout");
   revalidatePath("/comanda", "layout");
   return { status: "ok", message: `${growthEntryLabels[type]}${pen ? ` · țarcul ${pen}` : ""}: notat.` };

@@ -101,3 +101,9 @@ celelalte facturi rămân la alte permisiuni. Acte legate de comandă prin câmp
 `invoiceKind` (fără migrare). VAMA client: `clientMayOpen` (pur, testat) + `requireClientResource` (server, audit la refuz).
 Paletele temporare pe roluri: PR separat (MASTER = Amethyst, Admin = Royal Sapphire, decizie fondator).
 
+## Jurnalul Gospodarului pe sezon și pe țarc (04.12.2026)
+Mutarea în sezonul de vară și așternutul în sezonul de iarnă folosesc sezonul lotului și ziua fiecărui țarc pornit.
+Azi și detaliul Managerului citesc aceleași notări pe țarc; iarna nu apar alerte de mutare. Confirmarea schimbării
+așternutului nu colectează poziția. Nu se modifică notările existente, durata implicită sau rutele. Probe mobile:
+`e2e/ingrijire.spec.ts`. Schema de stocare rămâne aceeași (un tip nou în jurnalul existent).
+

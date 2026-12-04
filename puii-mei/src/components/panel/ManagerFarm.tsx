@@ -2,7 +2,7 @@ import Link from "next/link";
 import { cn } from "@/lib/cn";
 import { growthProgress, lotDay, lotStatus, statusLabels } from "@/lib/lots";
 import type { FarmRecord, Lot, User } from "@/lib/domain";
-import type { CareCheck } from "@/lib/care-program";
+import { careTaskId, type CareCheck } from "@/lib/care-program";
 import type { TodayItem } from "@/lib/today";
 import type { CareLotToday } from "@/server/care";
 
@@ -88,12 +88,21 @@ export function ManagerFarmDetail({ farm, lot, items, farmer, care: farmCare, no
                     <div className="mt-3 border-t border-slate-100 pt-3" data-care-farm={farm.slug}>
                       <Label>Îngrijirea de azi</Label>
                       {farmCare.map((c) => (
-                        <p key={c.lot.code} className="mt-1 text-sm">
-                          <span className="font-mono">{c.lot.code}</span>:{" "}
-                          <span className={cn("font-semibold tabular-nums", c.done === c.total ? "text-green-700" : "text-slate-900")}>
-                            {c.done}/{c.total} făcute
-                          </span>
-                        </p>
+                        <div key={c.lot.code} data-manager-care-lot={c.lot.code} className="mt-1 text-sm">
+                          <p>
+                            <span className="font-mono">{c.lot.code}</span>:{" "}
+                            <span className={cn("font-semibold tabular-nums", c.done === c.total ? "text-green-700" : "text-slate-900")}>
+                              {c.done}/{c.total} făcute
+                            </span>
+                          </p>
+                          <ul className="mt-1 space-y-1">
+                            {c.rows.filter((r) => r.pen !== undefined).map((r) => (
+                              <li key={careTaskId(r)} data-manager-care-pen={r.pen}>
+                                {r.title}: <span className={r.check ? "text-green-700" : "text-slate-600"}>{r.check ? "Făcut" : "În așteptare"}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
                       ))}
                       {notes.length > 0 && (
                         <ul className="mt-1.5 space-y-1" aria-label="Observațiile gospodarului">
