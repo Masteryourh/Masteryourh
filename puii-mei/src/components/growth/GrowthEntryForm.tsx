@@ -41,7 +41,10 @@ export function GrowthEntryForm({
       onSubmit={(e) => {
         e.preventDefault();
         const form = e.currentTarget;
-        start(async () => action(await prepareForm(form, undefined, { location: fixedType !== "asternut" })));
+        start(async () => {
+          const data = await prepareForm(form, undefined, { location: fixedType !== "asternut" });
+          start(() => action(data));
+        });
       }}
       className={compact ? "flex flex-wrap items-center gap-2" : "grid gap-3 sm:grid-cols-2 lg:grid-cols-3"}
     >
@@ -83,7 +86,7 @@ export function GrowthEntryForm({
           {pending ? "Se salvează…" : fixedType === "mutare" ? "Am mutat țarcul" : fixedType === "asternut" ? "Am schimbat așternutul" : fixedType === "poza" ? "Trimite poza" : "Notează"}
         </button>
         {state.status === "ok" && <span className="ml-2 text-sm text-green-700">✓ {state.message}</span>}
-        {state.status === "error" && <span className="ml-2 text-sm text-red-700">{state.error}</span>}
+        {state.status === "error" && <span role="alert" className="ml-2 text-sm text-red-700">{state.error}</span>}
       </div>
     </form>
   );
