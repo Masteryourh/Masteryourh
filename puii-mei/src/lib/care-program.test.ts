@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { careCheckId, careProgram, careStatus, isCareTaskKey } from "./care-program.ts";
+import { careCheckId, careTaskId, careProgram, careStatus, isCareTaskKey } from "./care-program.ts";
 
 const keys = (day: number) => careProgram(day).map((t) => t.key);
 
@@ -49,4 +49,28 @@ test("mutarea și poza se bifează din jurnal, nu prin „Făcut”", () => {
   const s = careStatus(tasks, [{ task: "mutare", at: "x" }], [{ type: "poza", at: "2026-11-28T08:00:00Z" }]);
   assert.equal(s.rows.find((r) => r.key === "mutare")?.check, null, "o confirmare „Făcut” nu înlocuiește mutarea cu GPS");
   assert.equal(s.rows.find((r) => r.key === "poza")?.check?.at, "2026-11-28T08:00:00Z");
+});
+
+test("fiecare țarc are propria confirmare, chiar dacă primul are notări duplicate", () => {
+  const tasks = careProgram(26, { penWork: [{ key: "mutare", pen: 1 }, { key: "mutare", pen: 2 }] });
+  const first = { type: "mutare", pen: 1, at: "08:40" };
+  const duplicate = { ...first, at: "08:42" };
+  const missingPen = { type: "mutare", at: "08:45" };
+  const partial = careStatus(tasks, [], [first, duplicate, missingPen]);
+  assert.equal(partial.total, 5);
+  assert.equal(partial.done, 1);
+  assert.deepEqual(partial.rows.filter((r) => r.check).map(careTaskId), ["mutare:1"]);
+  const full = careStatus(tasks, [], [first, { ...first, pen: 2 }]);
+  assert.equal(full.done, 2);
+});
+
+test("notarea mutării nu ține loc de schimbarea așternutului", () => {
+  const tasks = careProgram(26, { penWork: [{ key: "asternut", pen: 2 }] });
+  assert.ok(!tasks.some((t) => t.key === "mutare"));
+  assert.equal(careStatus(tasks, [], [{ type: "mutare", pen: 2, at: "08:42" }]).done, 0);
+  assert.equal(careStatus(tasks, [], [{ type: "asternut", pen: 2, at: "08:42" }]).done, 1);
+});
+
+test("fără țarcuri eligibile nu se cere mutarea în programul zilei", () => {
+  assert.ok(!careProgram(26, { penWork: [] }).some((t) => t.key === "mutare"));
 });

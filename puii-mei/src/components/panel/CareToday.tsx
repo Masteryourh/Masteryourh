@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { careTaskId } from "@/lib/care-program";
 import { cn } from "@/lib/cn";
 import type { CareLotToday } from "@/server/care";
 import { CareTaskForm } from "./CareTaskForm";
@@ -26,7 +27,7 @@ export function CareToday({ lots, journalHref, readOnly = false }: { lots: CareL
           </p>
           <ul className="mt-2 space-y-2">
             {rows.map((r) => (
-              <li key={r.key} data-care-task={r.key} data-done={r.check ? "1" : "0"} className={cn("rounded-xl p-3 ring-1", r.check ? "bg-green-50 ring-green-200" : "bg-slate-50 ring-slate-200")}>
+              <li key={careTaskId(r)} data-care-task={r.key} data-care-pen={r.pen} data-done={r.check ? "1" : "0"} className={cn("rounded-xl p-3 ring-1", r.check ? "bg-green-50 ring-green-200" : "bg-slate-50 ring-slate-200")}>
                 <p className="font-medium">
                   {r.check ? "✓ " : ""}
                   {r.title}
@@ -39,7 +40,7 @@ export function CareToday({ lots, journalHref, readOnly = false }: { lots: CareL
                   </p>
                 ) : r.where === "jurnal" ? (
                   !readOnly && (
-                    <Link href={journalHref} className="mt-2 inline-block rounded-xl bg-slate-900 px-4 py-3 text-base font-semibold text-white">
+                    <Link href={r.pen === undefined ? journalHref : `${journalHref}#tarc-${encodeURIComponent(lot.code)}-${r.pen}`} className="mt-2 inline-block rounded-xl bg-slate-900 px-4 py-3 text-base font-semibold text-white">
                       Deschide jurnalul
                     </Link>
                   )

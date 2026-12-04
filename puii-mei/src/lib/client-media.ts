@@ -31,7 +31,7 @@ export function currentPosition(): Promise<{ lat: number; lng: number; accuracy:
  * Pregătește FormData: comprimă fotografiile (câmpurile de tip fișier) și
  * adaugă poziția GPS în `lat`, `lng`, `accuracy`.
  */
-export async function prepareForm(form: HTMLFormElement, extra?: Record<string, Blob | null>) {
+export async function prepareForm(form: HTMLFormElement, extra?: Record<string, Blob | null>, { location = true }: { location?: boolean } = {}) {
   const fd = new FormData(form);
   for (const [key, value] of [...fd.entries()]) {
     if (value instanceof File && value.size > 0 && value.type.startsWith("image/")) {
@@ -39,7 +39,7 @@ export async function prepareForm(form: HTMLFormElement, extra?: Record<string, 
     }
   }
   for (const [k, v] of Object.entries(extra ?? {})) if (v) fd.set(k, v, `${k}.png`);
-  const pos = await currentPosition();
+  const pos = location ? await currentPosition() : null;
   if (pos) {
     fd.set("lat", String(pos.lat));
     fd.set("lng", String(pos.lng));
